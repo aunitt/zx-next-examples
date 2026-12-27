@@ -16,14 +16,15 @@ From this directory, run `make run` to build and open the demo in JNEXT, or `mak
 
 **Change the pose as the fox moves.** The fox advances one screen pixel per refresh. Every four pixels the program selects the next pattern. After 32 pixels the two-step cycle repeats. Pattern 8 is the front view, shown when the fox turns at each end of the path.
 
-**Use the fifth attribute.** The [bouncing ball](../01-bouncing-ball/) used four sprite attribute bytes. Here, bit 6 of the fourth byte tells the Next to expect a fifth. That byte sets both axes to 4× magnification, so each source pixel becomes a 4×4 square. A 16×16 drawing now occupies 64×64 pixels.
+**Use the fifth attribute.** The [bouncing ball](../01-bouncing-ball/) used four sprite attribute bytes. Here, bit 6 of the fourth byte tells the Next to expect a fifth. That byte sets both axes to 2× magnification, so each source pixel becomes a 2×2 square. A 16×16 drawing now occupies 32×32 pixels.
 
-**Turn at X = 256.** The rightmost position is 320 − 64 = 256. It needs the ninth X bit even though every other position fits in one byte. That bit shares the third attribute byte with the horizontal mirror flag.
+**Turn at X = 288.** The rightmost position is 320 − 32 = 288. Positions from 256 to 288 need the ninth X bit. That bit shares the third attribute byte with the horizontal mirror flag.
 
 | Position | Third attribute | What you see |
 | --- | --- | --- |
 | X = 128, walking right | `0x00` | Original artwork |
-| X = 256, turning | `0x01` | Front view at the right edge |
+| X = 288, turning | `0x01` | Front view at the right edge |
+| X = 287, walking left | `0x09` | Mirrored artwork with the ninth X bit set |
 | X = 128, walking left | `0x08` | Horizontally mirrored artwork |
 
 The [sprite attribute reference](https://wiki.specnext.dev/NextPort%3A%24xx57) covers all five bytes.
@@ -40,6 +41,6 @@ The [sprite attribute reference](https://wiki.specnext.dev/NextPort%3A%24xx57) c
 
 ## What the tests check
 
-JNEXT starts the test clock at the first step, so the time spent preparing the scene can vary. The test follows the fox through both turns and the first step of the next lap. It checks coordinates, direction, pose and five complete pictures. The two centre captures show the same pose facing opposite ways.
+JNEXT starts the test clock at the first step, so the time spent preparing the scene can vary. The test follows the fox through both turns and the first step of the next lap. It checks coordinates, direction, pose and five complete pictures. The two captures at X = 128 show the same pose facing opposite ways.
 
-The preview contains one 530-refresh cycle captured in JNEXT at 50 Hz. The program needs no SD card, external artwork or core 3.03 features. Physical hardware is unverified.
+The preview contains one 594-refresh cycle captured in JNEXT at 50 Hz. The program needs no SD card, external artwork or core 3.03 features. The 2× version still needs a hardware test.
