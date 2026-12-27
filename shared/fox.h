@@ -1,9 +1,3 @@
-/* Index 0 is transparent. Dark outline, rust, orange, gold, cream,
-   deep teal, mint, pink and dark rust. Each colour is RRRGGGBB. */
-static const uint8_t fox_colours[] = {
-    0x21, 0xa4, 0xf0, 0xf8, 0xfe, 0x12, 0x7f, 0xf6, 0x85
-};
-
 /* Eight right-facing poses and two idle expressions. Adjacent lines form a single C string. */
 static const char fox[][257] = {
     /* 0 */

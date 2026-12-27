@@ -1,0 +1,62 @@
+# Allow time for the scenery and all 40 fox patterns to load.
+on frame 64 do
+    assert mem16[@x] == 144 and mem[@pose] == 8 "Start in the centre"
+    screenshot "build/idle.png"
+    press "p"
+end
+
+# The right-hand pieces cross X = 256 before the anchor does.
+on frame 160 do
+    assert mem16[@x] == 240 and mem[@pose] == 7 "Right column starts at 256"
+    screenshot "build/split.png"
+end
+on frame 176 do
+    assert mem16[@x] == 256 and mem[@pose] == 3 "Anchor reaches 256"
+    screenshot "build/right.png"
+end
+on frame 208 do
+    assert mem16[@x] == 288 and mem[@direction] == 1 "Last step to the right"
+end
+on frame 210 do
+    assert mem16[@x] == 288 and mem[@direction] == 0 "Idle at the right wall"
+    screenshot "build/edge.png"
+    release "p"
+    joystick 1 0x02
+end
+
+# The mirrored anchor is now 16 pixels to the right of x.
+on frame 211 do
+    assert mem16[@x] == 287 and mem[@pose] == 0 "Turn and step away immediately"
+    screenshot "build/turn.png"
+end
+on frame 258 do
+    assert mem16[@x] == 240 and mem[@pose] == 3 "Mirrored anchor at 256"
+    screenshot "build/left.png"
+end
+on frame 259 do
+    assert mem16[@x] == 239 and mem[@pose] == 4 "Mirrored anchor back at 255"
+    screenshot "build/cross.png"
+end
+on frame 498 do
+    assert mem16[@x] == 0 and mem[@direction] == 255 "Last mirrored step"
+    screenshot "build/home.png"
+end
+on frame 500 do
+    assert mem16[@x] == 0 and mem[@direction] == 0 "Stop at the left wall"
+    joystick 1 0x01
+end
+on frame 644 do
+    assert mem16[@x] == 144 "Back in the centre"
+    joystick 1 0
+end
+on frame 645 do
+    assert mem[@pose] == 8 "Face forward on release"
+end
+on frame 767 do
+    assert mem[@pose] == 9 "Blink after 122 idle refreshes"
+    screenshot "build/blink.png"
+end
+on frame 773 do
+    assert mem[@pose] == 8 and mem16[@x] == 144 "Reopen eyes in place"
+    exit 0
+end

@@ -20,6 +20,7 @@ jobs:
       ball: ${{ steps.ball.outputs.artifact-url }}
       walk: ${{ steps.walk.outputs.artifact-url }}
       player: ${{ steps.player.outputs.artifact-url }}
+      group: ${{ steps.group.outputs.artifact-url }}
     env:
       # z88dk revision 3e7b1f9af0, pinned to the published multi-platform image.
       Z88DK_IMAGE: z88dk/z88dk@sha256:59feb03408d239f04ca91e8538eed8b9debf4f13e6e72678b7adedfb1e8d5dea
@@ -83,6 +84,14 @@ jobs:
           path: examples/03-player-movement/build/player.nex
           if-no-files-found: error
 
+      - name: Save the grouped fox
+        id: group
+        uses: actions/upload-artifact@v7
+        with:
+          name: grouped-fox
+          path: examples/04-grouped-fox/build/group.nex
+          if-no-files-found: error
+
   preview:
     name: Publish JNEXT screenshots
     needs: test
@@ -113,5 +122,6 @@ jobs:
           BALL_URL: ${{ needs.test.outputs.ball }}
           WALK_URL: ${{ needs.test.outputs.walk }}
           PLAYER_URL: ${{ needs.test.outputs.player }}
+          GROUP_URL: ${{ needs.test.outputs.group }}
         with:
           script: await require('./.github/preview.cjs')({ github, context })

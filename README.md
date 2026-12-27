@@ -22,10 +22,16 @@ Animate one sprite with eight walking poses, a front-facing turn and hardware mi
 
 Use **O** and **P**, the cursor keys or a Kempston joystick. Release to stop immediately. [Read the walkthrough](examples/03-player-movement/) or [jump to the C code](examples/03-player-movement/player.c).
 
+## [04 · Grouped fox](examples/04-grouped-fox/)
+
+[![A more detailed fox walks and blinks using four linked sprites.](examples/04-grouped-fox/preview.gif)](examples/04-grouped-fox/)
+
+Keep the 32×32 footprint and draw four times as many pixels. Move, animate and mirror four unscaled sprites by updating just the anchor. [Read the walkthrough](examples/04-grouped-fox/) or [jump to the C code](examples/04-grouped-fox/group.c).
+
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
-2. While signed in to GitHub, download **bouncing-ball**, **walking-character** or **player-movement**. Unzip the artifact to get `ball.nex`, `walk.nex` or `player.nex`.
+2. While signed in to GitHub, download **bouncing-ball**, **walking-character**, **player-movement** or **grouped-fox**. Unzip the artifact to get `ball.nex`, `walk.nex`, `player.nex` or `group.nex`.
 3. In JNEXT, choose **Open** and select the file. From a terminal, use `jnext --no-sdcard --load player.nex` or substitute another example’s filename. The demo loops until you reset the machine or close the emulator.
 
 ## Build and run
@@ -42,6 +48,7 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run` | Launch the bouncing ball in JNEXT |
 | `make run EXAMPLE=02-walking-character` | Launch the walking fox in JNEXT |
 | `make run EXAMPLE=03-player-movement` | Control the fox in JNEXT |
+| `make run EXAMPLE=04-grouped-fox` | Control the four-sprite fox |
 | `make test` | Rebuild all examples, test motion and input, and compare rendered frames |
 | `make clean` | Remove local build output |
 

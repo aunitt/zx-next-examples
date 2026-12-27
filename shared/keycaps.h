@@ -63,8 +63,8 @@ static void keycap(uint8_t slot, uint8_t left, uint8_t pattern, uint8_t held)
     IO_SPRITE_ATTRIBUTE = SCALE_2X;
 }
 
-static void show_keycaps(uint8_t left, uint8_t right)
+static void show_keycaps(uint8_t first_slot, uint8_t left, uint8_t right)
 {
-    keycap(1, 124, O_PATTERN, left);
-    keycap(2, 164, P_PATTERN, right);
+    keycap(first_slot, 124, O_PATTERN, left);
+    keycap(first_slot + 1, 164, P_PATTERN, right);
 }
