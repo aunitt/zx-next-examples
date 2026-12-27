@@ -1,4 +1,4 @@
-EXAMPLES = 01-bouncing-ball 02-walking-character
+EXAMPLES = 01-bouncing-ball 02-walking-character 03-player-movement
 EXAMPLE ?= 01-bouncing-ball
 
 .PHONY: all test clean run

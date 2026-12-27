@@ -4,7 +4,7 @@
 
 Watch the fox’s feet and scarf. At the far edge the fox turns towards you for ten refreshes, then the Next mirrors the same eight walking poses for the return journey.
 
-[Program](walk.c) · [Pixel art](fox.h) · [Background](scenery.h) · [Emulator tests](tests/walk.jds)
+[Program](walk.c) · [Sprite code](../../shared/fox_sprite.h) · [Pixel art](../../shared/fox.h) · [Background](../../shared/scenery.h) · [Emulator tests](tests/walk.jds)
 
 ## Try it
 
@@ -12,9 +12,9 @@ From this directory, run `make run` to build and open the demo in JNEXT, or `mak
 
 ## How it works
 
-**Upload nine patterns once.** Each drawing in [fox.h](fox.h) is made of sixteen strings of sixteen digits. C joins adjacent strings. Subtracting `'0'` gives a palette index for each pixel. Index zero is transparent. The nine 8-bit patterns use 9 × 256 = 2,304 bytes of sprite memory. Only sprite 0 is visible.
+**Load the shared fox once.** Each drawing in [fox.h](../../shared/fox.h) is made of sixteen strings of sixteen digits. C joins adjacent strings. Subtracting `'0'` gives a palette index for each pixel. Index zero is transparent. The ten 8-bit patterns use 10 × 256 = 2,560 bytes of sprite memory. This demo uses the first nine. [Player movement](../03-player-movement/) also uses the blink. Only sprite 0 is visible.
 
-**Change the pose as the fox moves.** The fox advances one screen pixel per refresh. Every four pixels the program selects the next pattern. After 32 pixels the two-step cycle repeats. Pattern 8 is the front view, used only at the two ends of the path.
+**Change the pose as the fox moves.** The fox advances one screen pixel per refresh. Every four pixels the program selects the next pattern. After 32 pixels the two-step cycle repeats. Pattern 8 is the front view, shown when the fox turns at each end of the path.
 
 **Use the fifth attribute.** The [bouncing ball](../01-bouncing-ball/) used four sprite attribute bytes. Here, bit 6 of the fourth byte tells the Next to expect a fifth. That byte sets both axes to 4× magnification, so each source pixel becomes a 4×4 square. A 16×16 drawing now occupies 64×64 pixels.
 
@@ -30,12 +30,12 @@ The [sprite attribute reference](https://wiki.specnext.dev/NextPort%3A%24xx57) c
 
 ## The scenery
 
-[scenery.h](scenery.h) draws a static sunset into a [320×256 Layer 2 bitmap](https://wiki.specnext.dev/Layer_2) before the walk starts. The bitmap occupies banks 9–13. Each column is 256 bytes long. The code maps 32 columns at a time into the 8 KiB window at `$4000`, then restores the previous mapping. The walk loop only updates sprite attributes.
+[scenery.h](../../shared/scenery.h) draws a static sunset into a [320×256 Layer 2 bitmap](https://wiki.specnext.dev/Layer_2) before the walk starts. The bitmap occupies banks 9–13. Each column is 256 bytes long. The code maps 32 columns at a time into the 8 KiB window at `$4000`, then restores the previous mapping. The walk loop only updates sprite attributes.
 
 ## Experiments
 
 - Change `TURN_FRAMES` from 10 to 25 and watch the fox wait for half a second on a 50 Hz display.
-- Remove the `MIRROR_X` flag in `show_fox`. The fox will slide backwards on the return journey. Check which screenshot fails.
+- Remove the `MIRROR_X` flag in [`show_fox`](../../shared/fox_sprite.h). This affects both fox examples. The fox will slide backwards on the return journey. Check which screenshot fails.
 - Comment out the call to `draw_scenery()` to isolate the sprite against black.
 
 ## What the tests check

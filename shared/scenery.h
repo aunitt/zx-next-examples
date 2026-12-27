@@ -1,5 +1,5 @@
-/* Draw the sunset once, one vertical column at a time. The walk loop only
-   moves the sprite. Skip draw_scenery() to see the fox against black. */
+/* Draw the sunset once, one vertical column at a time. Movement only
+   changes sprite attributes. Skip draw_scenery() to see the fox against black. */
 #include <string.h>
 
 enum { SCENE_WIDTH = 320, SCENE_HEIGHT = 256, FOREST_Y = 149, GROUND = 192 };
