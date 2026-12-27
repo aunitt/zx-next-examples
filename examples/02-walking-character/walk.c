@@ -13,6 +13,10 @@ uint8_t pose;
 int main(void)
 {
     uint8_t pause = 0;
+
+    /* z88dk emits the Z80 DI instruction to disable maskable interrupts.
+       The display keeps running, so wait_for_frame() can read the current
+       scanline to time the animation without an interrupt handler. */
     intrinsic_di();
     ZXN_WRITE_REG(REG_TURBO_MODE, 3);  /* Run at 28 MHz. */
     zx_border(INK_BLACK);

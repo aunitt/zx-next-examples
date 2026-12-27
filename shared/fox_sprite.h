@@ -44,9 +44,11 @@ static void show_fox(uint16_t x, uint8_t pose, int8_t direction)
     IO_SPRITE_ATTRIBUTE = SCALE_4X;
 }
 
-/* Line 224 is just below the visible sprite area. Wait for its next visit. */
 static void wait_for_frame(void)
 {
+    /* The 192 picture lines and 32 lower border lines end just before
+       line 224. If we're still on 224, wait for it to pass first so
+       we can't count the same frame twice. */
     IO_NEXTREG_REG = REG_ACTIVE_VIDEO_LINE_L;
     while (IO_NEXTREG_DAT == 224) {}
     while (IO_NEXTREG_DAT != 224) {}

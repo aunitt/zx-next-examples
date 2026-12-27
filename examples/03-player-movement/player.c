@@ -68,6 +68,11 @@ static void update_player(uint8_t held)
 int main(void)
 {
     uint8_t held;
+
+    /* z88dk emits the Z80 DI instruction to disable maskable interrupts.
+       The display keeps running, so wait_for_frame() can still read the
+       current scanline. read_controls() reads the keyboard and joystick
+       directly, so we don't rely on the ROM to scan the keys each frame. */
     intrinsic_di();
     ZXN_WRITE_REG(REG_TURBO_MODE, 3);  /* 28 MHz */
     zx_border(INK_BLACK);
