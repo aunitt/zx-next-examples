@@ -1,6 +1,6 @@
 /* Two small input indicators. A held key sinks two pixels and lights up.
    Both can light up even though the two directions cancel each other. */
-enum { O_PATTERN = FOX_PATTERNS, P_PATTERN, SCALE_2X = (1 << 3) | (1 << 1) };
+enum { O_PATTERN = FOX_PATTERNS, P_PATTERN };
 
 static const char keycaps[2][257] = {
     "0000000000000000"

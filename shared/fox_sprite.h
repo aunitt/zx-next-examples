@@ -3,10 +3,10 @@
 #include "fox.h"
 
 enum {
-    FOX_SIZE = 16 * 4,
+    FOX_SIZE = 16 * 2,
     WALK_POSES = 8, FRONT = WALK_POSES, BLINK, FOX_PATTERNS,
     MIRROR_X = 0x08, VISIBLE = 0x80, EXTENDED = 0x40,
-    SCALE_4X = (2 << 3) | (2 << 1)
+    SCALE_2X = (1 << 3) | (1 << 1)  /* Fifth attribute: double both axes. */
 };
 
 /* Each drawing is a string of 256 palette digits, one per pixel. */
@@ -41,7 +41,7 @@ static void show_fox(uint16_t x, uint8_t pose, int8_t direction)
     IO_SPRITE_ATTRIBUTE = (uint8_t)(GROUND - FOX_SIZE);
     IO_SPRITE_ATTRIBUTE = (x >> 8) | (direction < 0 && pose < WALK_POSES ? MIRROR_X : 0);
     IO_SPRITE_ATTRIBUTE = VISIBLE | EXTENDED | pose;
-    IO_SPRITE_ATTRIBUTE = SCALE_4X;
+    IO_SPRITE_ATTRIBUTE = SCALE_2X;
 }
 
 static void wait_for_frame(void)

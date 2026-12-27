@@ -15,7 +15,7 @@ run: all
 test: all
 	$(RM) build/*.png
 	$(EMULATOR) --headless --map build/walk.map --script tests/walk.jds \
-		--delayed-automatic-exit-frames 580
+		--delayed-automatic-exit-frames 650
 	@set -e; for pose in stride passing turn return home; do \
 		echo "Comparing $$pose.png"; \
 		$(COMPARE) -metric AE tests/$$pose.png build/$$pose.png null:; \

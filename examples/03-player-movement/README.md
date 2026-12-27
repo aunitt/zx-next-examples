@@ -16,7 +16,7 @@ For a gamepad in JNEXT, select the controller as the input source for joystick 1
 
 1. **Read the controls.** Bits 0 and 1 of keyboard row `$DFFE` correspond to P and O. A pressed key reads as zero. Invert the row and the bits now line up with the Next cursor keys and Kempston directions. The code also recognises Caps Shift + 5 and Caps Shift + 8.
 2. **Combine the inputs.** A bitwise OR lets any source request a direction. Two devices asking for right still produce one step. Opposite directions cancel, even across devices.
-3. **Move or idle.** The fox moves one pixel per refresh. The limits are X = 0 and X = 256 because the sprite is 64 pixels wide on a 320-pixel display. At a wall the fox waits for you to move away. Changing direction resets the animation immediately.
+3. **Move or idle.** The fox moves one pixel per refresh. The limits are X = 0 and X = 288 because the 2× sprite is 32 pixels wide on a 320-pixel display. At a wall the fox waits for you to move away. Changing direction resets the animation immediately.
 4. **Draw the result.** Sprite 0 uses one of eight walking poses for four refreshes at a time. When idle it faces you and blinks for six refreshes out of every 128. Sprites 1 and 2 show the input. Watch the key light up even when the fox is blocked at an edge.
 
 | Left bit | Right bit | Result away from an edge |
@@ -32,7 +32,7 @@ The [fox](../../shared/fox.h), [sprite routines](../../shared/fox_sprite.h) and 
 
 Run `make test`. The [script](tests/player.jds) presses and releases keys and changes the joystick state at specific frames. It reads the position, direction and pose from the emulator. The two joystick pictures are compared against the **same** reference images as the keyboard pictures. This also checks the mirror flag and key indicators.
 
-The preview is a JNEXT recording at 50 Hz. It uses P, then both keys, then O. The final walk back to the centre uses joystick 1. The tests exercise emulated input. A physical Next and controller have yet to be tested.
+The preview is a JNEXT recording at 50 Hz. It uses P, then both keys, then O. The final walk back to the centre uses joystick 1. The tests exercise emulated input. The 2× version still needs a hardware test.
 
 ## References
 

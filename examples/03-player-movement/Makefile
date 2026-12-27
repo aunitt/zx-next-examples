@@ -15,7 +15,7 @@ run: all
 test: all
 	$(RM) build/*.png
 	$(EMULATOR) --headless --map build/player.map --script tests/player.jds \
-		--delayed-automatic-exit-frames 760
+		--delayed-automatic-exit-frames 810
 	@set -e; for pose in idle right both left blink edge joy-right joy-left; do \
 		echo "Comparing $$pose.png"; \
 		$(COMPARE) -metric AE tests/$${pose#joy-}.png build/$$pose.png null:; \
