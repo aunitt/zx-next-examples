@@ -58,6 +58,8 @@ static void draw_scenery(void)
             d = col < 80 ? 80 - col : col - 80;
             h = sun[d];
             memset(p + 79 - h, 9, 2 * h);
+            /* Give the lower half of the sun its synthwave stripes.
+               Every sixth row, restore the sky's 16-pixel colour band (i >> 4). */
             for (i = 83; i < 106; i += 6)
                 if (p[i] == 9) p[i] = i >> 4;
         }
