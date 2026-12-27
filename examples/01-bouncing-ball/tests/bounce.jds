@@ -1,0 +1,48 @@
+# JNEXT 1.5.46 with --no-sdcard. At frame F the ball has moved F+1 times.
+# The high byte of x is stored at @x+1. A signed -2 reads as 254.
+
+on frame 14 do
+    assert mem[@x] == 254 and mem[@x+1] == 0 "Approaching the 8-bit boundary"
+end
+on frame 15 do
+    assert mem[@x] == 0 and mem[@x+1] == 1 "X should cross 255 without wrapping"
+end
+
+on frame 23 do
+    screenshot "build/bottom.png"
+    assert mem[@frame] == 24 "Expected one movement per refresh"
+    assert mem[@y] == 240 and mem[@dy] == 254 "Turn up at the bottom"
+end
+on frame 24 do
+    assert mem[@y] == 238 "Move up after bouncing"
+end
+
+on frame 39 do
+    screenshot "build/right.png"
+    assert mem[@x] == 48 and mem[@x+1] == 1 and mem[@dx] == 254 "Turn left at X=304"
+end
+on frame 40 do
+    assert mem[@x] == 46 and mem[@x+1] == 1 "Move left after bouncing"
+end
+
+on frame 143 do
+    screenshot "build/top.png"
+    assert mem[@y] == 0 and mem[@dy] == 2 "Turn down at the top"
+end
+on frame 144 do
+    assert mem[@y] == 2 "Move down after bouncing"
+end
+
+on frame 191 do
+    screenshot "build/left.png"
+    assert mem[@x] == 0 and mem[@x+1] == 0 and mem[@dx] == 2 "Turn right at X=0"
+end
+on frame 192 do
+    assert mem[@x] == 2 "Move right after bouncing"
+    assert mem[@frame] == 193 "Expected one movement per refresh"
+end
+
+# Leave time for the last PNG to be written.
+on frame 194 do
+    exit 0
+end
