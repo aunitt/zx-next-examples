@@ -1,25 +1,74 @@
-/* A still backdrop, drawn once. The walk itself only uses sprite hardware.
-   Replace draw_scenery() with an empty function to work against black. */
+/* Draw the sunset once, one vertical column at a time. The walk loop only
+   moves the sprite. Skip draw_scenery() to see the fox against black. */
 #include <string.h>
 
-enum { GROUND = 192 };
+enum { SCENE_WIDTH = 320, SCENE_HEIGHT = 256, FOREST_Y = 149, GROUND = 192 };
 
-/* Layer 2 uses 9-bit RRRGGGBBB colours, uploaded in two writes. */
-static const uint16_t dusk[] = {
-    0x04a, 0x08b, 0x0cb, 0x10c, 0x154, 0x19c, 0x1a4, 0x1ec,
-    0x1fc, 0x1fe, 0x114, 0x0cb, 0x08b, 0x0dc, 0x049, 0x04a,
-    0x0a4, 0x12c, 0x1ed, 0x1fe
+/* Palette indices. The first eight colours form the sky, from top to bottom. */
+enum {
+    SKY_BANDS = 8, SUN = 9, MOUNTAINS, FOOTHILLS, PINES, MEADOW,
+    GRASS, SHADE, PATH, HIGHLIGHT, RIM, STAR
 };
 
-/* Linear interpolation between the peaks of a mountain ridge. */
-static uint8_t height(const uint8_t *ridge, uint16_t x)
+static void load_dusk_palette(void)
 {
-    uint8_t i = x / 16, t = x % 16;
-    uint16_t sum = ridge[i] * (16 - t) + ridge[i + 1] * t;
-    return sum >> 4;
+    static const uint16_t dusk[] = {
+        0x04a, 0x08b, 0x0cb, 0x10c, 0x154, 0x19c, 0x1a4, 0x1ec, /* sky */
+        0x1fc, 0x1fe,                    /* spare, sun */
+        0x114, 0x0cb, 0x08b, 0x0dc,     /* mountains to meadow */
+        0x049, 0x04a, 0x0a4, 0x12c, 0x1ed, 0x1fe  /* grass to star */
+    };
+    uint8_t i;
+
+    ZXN_WRITE_REG(REG_PALETTE_CONTROL, RPC_SELECT_LAYER_2_PALETTE_0);
+    ZXN_WRITE_REG(REG_PALETTE_INDEX, 0);
+    for (i = 0; i < sizeof dusk / sizeof dusk[0]; ++i) {
+        /* Send RRRGGGBBB in two writes, high eight bits first. */
+        ZXN_WRITE_REG(REG_PALETTE_VALUE_16, dusk[i] >> 1);
+        ZXN_WRITE_REG(REG_PALETTE_VALUE_16, dusk[i] & 1);
+    }
 }
 
-static void draw_scenery(void)
+static void draw_sky(uint8_t *column, uint16_t x, uint16_t noise)
+{
+    enum {
+        BAND_HEIGHT = 16, STAR_LIMIT = 76,
+        SUN_X = 80, SUN_Y = 79, RADIUS = 26, STRIPE_GAP = 6
+    };
+    /* Vertical half-height of the disc at each distance from its centre. */
+    static const uint8_t half_height[] = {
+        26, 26, 26, 26, 26, 26, 25, 25, 25, 24, 24, 24, 23, 22,
+        22, 21, 20, 19, 18, 17, 16, 15, 13, 11, 9, 6, 3
+    };
+    uint16_t distance = x < SUN_X ? SUN_X - x : x - SUN_X;
+    uint16_t y;
+    uint8_t band, radius_y;
+
+    for (band = 0; band < SKY_BANDS; ++band)
+        memset(column + band * BAND_HEIGHT, band, BAND_HEIGHT);
+    if (noise % 8 == 0) column[(noise >> 8) % STAR_LIMIT] = STAR;
+
+    if (distance > RADIUS) return;
+    radius_y = half_height[distance];
+    memset(column + SUN_Y - radius_y, SUN, 2 * radius_y);
+
+    /* Synthwave stripes. Restore the sky colour every sixth row across
+       the lower half of the sun, starting four pixels below its centre. */
+    for (y = SUN_Y + 4; y < SUN_Y + radius_y; y += STRIPE_GAP)
+        column[y] = y / BAND_HEIGHT;
+}
+
+/* Each ridge gives the Y coordinate every 16 pixels. Interpolate between
+   neighbouring points, including the last point just off the right edge. */
+static uint8_t ridge_y(const uint8_t *ridge, uint16_t x)
+{
+    enum { SPACING = 16 };
+    uint8_t i = x / SPACING, offset = x % SPACING;
+    uint16_t sum = ridge[i] * (SPACING - offset) + ridge[i + 1] * offset;
+    return sum / SPACING;
+}
+
+static void draw_mountains(uint8_t *column, uint16_t x, uint16_t noise)
 {
     static const uint8_t distant[] = {
         101, 87, 99, 104, 96, 115, 108, 99, 80, 94, 103,
@@ -29,79 +78,94 @@ static void draw_scenery(void)
         106, 113, 123, 115, 124, 131, 127, 133, 121, 118, 105,
         113, 102, 112, 124, 128, 120, 114, 102, 101, 108
     };
-    static const uint8_t sun[] = {
-        26,26,26,26,26,26,25,25,25,24,24,24,23,22,22,21,20,19,18,17,16,15,13,11,9,6,3
+    uint8_t roughness = noise >> 15;  /* Add up to one pixel to each ridge. */
+    uint8_t top = ridge_y(distant, x) + roughness;
+    memset(column + top, MOUNTAINS, FOREST_Y - top);
+    top = ridge_y(foothills, x) + roughness;
+    memset(column + top, FOOTHILLS, FOREST_Y - top);
+}
+
+static void draw_forest(uint8_t *column, uint16_t x, uint16_t noise)
+{
+    enum { TREE_WIDTH = 16, MEADOW_Y = 161 };
+    /* One treetop per 16-pixel strip. Taller trees frame the path. */
+    static const uint8_t treetops[] = {
+        102, 115, 107, 138, 130, 122, 135, 127, 140, 132,
+        124, 137, 129, 121, 134, 126, 139, 113, 105, 118
+    };
+    uint8_t top = treetops[x / TREE_WIDTH];
+    uint8_t offset = x % TREE_WIDTH;
+    uint8_t distance = offset < TREE_WIDTH / 2 ? TREE_WIDTH / 2 - offset
+                                                : offset - TREE_WIDTH / 2;
+    uint8_t tier, meadow = MEADOW_Y + (x / 8) % 4 + (noise >> 14);
+
+    memset(column + FOREST_Y, PINES, meadow - FOREST_Y);
+    /* Three triangular tiers, each wider than the one above. */
+    for (tier = 0; tier < 3; ++tier) {
+        uint8_t half_width = 4 + tier * 2;
+        uint8_t y = top + tier * 8 + distance * 2;
+        if (distance < half_width)
+            memset(column + y, PINES, (half_width - distance) * 2);
+    }
+    if (distance < 2) memset(column + top, PINES, FOREST_Y - top);
+    memset(column + meadow, MEADOW, GROUND - meadow);
+}
+
+static void draw_path(uint8_t *column, uint16_t x, uint16_t noise)
+{
+    /* The path starts at the fox's feet. Offsets below are relative to it. */
+    enum { LIP = 2, SURFACE = 6, SHADOW = 18, GRASS_LINE = 31 };
+    uint8_t *path = column + GROUND;
+    uint8_t texture = noise >> 13;  /* 0 to 7 */
+    uint8_t grass = GRASS_LINE + texture;
+
+    memset(path, RIM, LIP);
+    memset(path + LIP, HIGHLIGHT, SURFACE - LIP);
+    memset(path + SURFACE, PATH, SHADOW - SURFACE);
+    memset(path + SHADOW, SHADE, grass - SHADOW);
+    memset(path + grass, GRASS, SCENE_HEIGHT - GROUND - grass);
+
+    /* Two blades of grass every 24 pixels and occasional sunlit flecks. */
+    if (x % 24 == 5 || x % 24 == 7) {
+        column[GROUND - 2] = HIGHLIGHT;
+        column[GROUND - 1] = PATH;
+    }
+    if (noise % 4 == 0) path[SURFACE + 2 + texture] = HIGHLIGHT;
+}
+
+static void draw_scenery(void)
+{
+    enum {
+        LAYER2_CONTROL = 0x70, MODE_320_256 = 0x10, FIRST_BANK = 9,
+        MMU2_BASE = 0x4000, COLUMNS_PER_PAGE = 8192 / SCENE_HEIGHT
     };
     uint8_t old_page = ZXN_READ_MMU2();
-    uint16_t col, seed = 341;
-    uint8_t i, *p;
+    uint16_t x, noise = 341;
 
-    ZXN_WRITE_REG(REG_PALETTE_CONTROL, RPC_SELECT_LAYER_2_PALETTE_0);
-    ZXN_WRITE_REG(REG_PALETTE_INDEX, 0);
-    for (i = 0; i < sizeof dusk / sizeof dusk[0]; ++i) {
-        ZXN_WRITE_REG(REG_PALETTE_VALUE_16, dusk[i] >> 1);
-        ZXN_WRITE_REG(REG_PALETTE_VALUE_16, dusk[i] & 1);
-    }
+    load_dusk_palette();
+    ZXN_WRITE_REG(REG_LAYER_2_RAM_BANK, FIRST_BANK);
+    ZXN_WRITE_REG(LAYER2_CONTROL, MODE_320_256);
 
-    /* 320x256 Layer 2 is column-major. Map 32 columns at a time at $4000. */
-    ZXN_WRITE_REG(REG_LAYER_2_RAM_BANK, 9);
-    ZXN_WRITE_REG(0x70, 0x10);
-    for (col = 0; col < 320; ++col) {
-        uint8_t h, d, pine;
-        if (col % 32 == 0) ZXN_WRITE_MMU2(18 + col / 32);
-        p = (uint8_t *)(0x4000 + (col % 32) * 256);
-        seed = seed * 109 + 89;
+    /* Each 16 KiB bank spans two 8 KiB pages. Map 32 columns at a time. */
+    for (x = 0; x < SCENE_WIDTH; ++x) {
+        uint8_t offset = x % COLUMNS_PER_PAGE;
+        uint8_t *column = (uint8_t *)(MMU2_BASE + offset * SCENE_HEIGHT);
+        if (offset == 0) ZXN_WRITE_MMU2(2 * FIRST_BANK + x / COLUMNS_PER_PAGE);
 
-        for (i = 0; i < 8; ++i) memset(p + 16 * i, i, 16);
-        if ((seed & 7) == 0) p[(seed >> 8) % 76] = 19;
-        if (col >= 54 && col <= 106) {
-            d = col < 80 ? 80 - col : col - 80;
-            h = sun[d];
-            memset(p + 79 - h, 9, 2 * h);
-            /* Give the lower half of the sun its synthwave stripes.
-               Every sixth row, restore the sky's 16-pixel colour band (i >> 4). */
-            for (i = 83; i < 106; i += 6)
-                if (p[i] == 9) p[i] = i >> 4;
-        }
-        h = height(distant, col) + (seed >> 15);
-        memset(p + h, 10, 140 - h);
-        h = height(foothills, col) + (seed >> 15);
-        memset(p + h, 11, 160 - h);
-
-        /* A line of conifers. Taller trees frame the two ends of the walk. */
-        d = (col + 8) % 16;
-        if (d > 8) d = 16 - d;
-        pine = 120 + (col / 16 * 13) % 21;
-        if (col < 48 || col >= 272) pine -= 18;
-        memset(p + 149, 12, 25);
-        for (i = 0; i < 3; ++i) {
-            if (d <= 3 + i * 2) {
-                h = pine + i * 8 + d * 2;
-                memset(p + h, 12, (4 + i * 2 - d) * 2);
-            }
-        }
-        if (d < 2) memset(p + pine, 12, 150 - pine);
-        h = 161 + (col / 8 % 4) + (seed >> 14);
-        memset(p + h, 13, GROUND - h);
-
-        /* A sunlit path with tufts of grass below it. */
-        memset(p + GROUND, 18, 2);
-        memset(p + GROUND + 2, 17, 4);
-        memset(p + GROUND + 6, 16, 12);
-        memset(p + GROUND + 18, 15, 46);
-        h = 223 + (seed >> 13);
-        memset(p + h, 14, 256 - h);
-        if (col % 24 == 5 || col % 24 == 7) {
-            p[GROUND - 2] = 17;
-            p[GROUND - 1] = 16;
-        }
-        if ((seed & 3) == 0) p[GROUND + 8 + (seed >> 13)] = 17;
+        /* A fixed seed and a 16-bit recurrence keep the texture repeatable. */
+        noise = noise * 109 + 89;
+        draw_sky(column, x, noise);
+        draw_mountains(column, x, noise);
+        draw_forest(column, x, noise);
+        draw_path(column, x, noise);
     }
     ZXN_WRITE_MMU2(old_page);
+
+    /* Show the full bitmap. Horizontal clip coordinates count pixel pairs. */
     ZXN_WRITE_REG(REG_CLIP_WINDOW_CONTROL, RCWC_RESET_LAYER_2_CLIP_INDEX);
     ZXN_WRITE_REG(REG_CLIP_WINDOW_LAYER_2, 0);
-    ZXN_WRITE_REG(REG_CLIP_WINDOW_LAYER_2, 159);
+    ZXN_WRITE_REG(REG_CLIP_WINDOW_LAYER_2, (uint8_t)(SCENE_WIDTH / 2 - 1));
     ZXN_WRITE_REG(REG_CLIP_WINDOW_LAYER_2, 0);
-    ZXN_WRITE_REG(REG_CLIP_WINDOW_LAYER_2, 255);
+    ZXN_WRITE_REG(REG_CLIP_WINDOW_LAYER_2, (uint8_t)(SCENE_HEIGHT - 1));
     IO_LAYER_2_CONFIG = IL2C_SHOW_LAYER_2;
 }
