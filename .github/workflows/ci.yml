@@ -19,6 +19,7 @@ jobs:
       results: ${{ steps.results.outputs.artifact-url }}
       ball: ${{ steps.ball.outputs.artifact-url }}
       walk: ${{ steps.walk.outputs.artifact-url }}
+      player: ${{ steps.player.outputs.artifact-url }}
     env:
       # z88dk revision 3e7b1f9af0, pinned to the published multi-platform image.
       Z88DK_IMAGE: z88dk/z88dk@sha256:59feb03408d239f04ca91e8538eed8b9debf4f13e6e72678b7adedfb1e8d5dea
@@ -40,11 +41,11 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends imagemagick "$RUNNER_TEMP/jnext.deb"
 
-      - name: Compile and test both examples
+      - name: Compile and test all examples
         shell: bash
         run: |
-          # Each sub-make expands CURDIR to its own example directory.
-          compiler="docker run --rm --user $(id -u):$(id -g) -v \$(CURDIR):/src $Z88DK_IMAGE zcc"
+          # Mount the checkout so each example can include ../../shared.
+          compiler="docker run --rm --user $(id -u):$(id -g) -v $PWD:$PWD -w \$(CURDIR) $Z88DK_IMAGE zcc"
           make test ZCC="$compiler" 2>&1 | tee test.log
 
       - name: Save logs and screenshots
@@ -72,6 +73,14 @@ jobs:
         with:
           name: walking-character
           path: examples/02-walking-character/build/walk.nex
+          if-no-files-found: error
+
+      - name: Save player movement
+        id: player
+        uses: actions/upload-artifact@v7
+        with:
+          name: player-movement
+          path: examples/03-player-movement/build/player.nex
           if-no-files-found: error
 
   preview:
@@ -103,5 +112,6 @@ jobs:
           RESULTS_URL: ${{ needs.test.outputs.results }}
           BALL_URL: ${{ needs.test.outputs.ball }}
           WALK_URL: ${{ needs.test.outputs.walk }}
+          PLAYER_URL: ${{ needs.test.outputs.player }}
         with:
           script: await require('./.github/preview.cjs')({ github, context })

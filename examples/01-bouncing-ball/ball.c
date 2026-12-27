@@ -60,8 +60,9 @@ static void show_ball(void)
 
 static void wait_for_frame(void)
 {
-    /* Line 224 follows the bottom border. Leave it before waiting for
-       the next occurrence so we never move twice on the same line. */
+    /* The 192 picture lines and 32 lower border lines end just before
+       line 224. If we're still on 224, wait for it to pass first so
+       we can't count the same frame twice. */
     IO_NEXTREG_REG = REG_ACTIVE_VIDEO_LINE_L;
     while (IO_NEXTREG_DAT == 224) {}
     while (IO_NEXTREG_DAT != 224) {}
@@ -69,7 +70,10 @@ static void wait_for_frame(void)
 
 int main(void)
 {
-    intrinsic_di();  /* We poll the raster and need no ROM interrupt handler. */
+    /* z88dk emits the Z80 DI instruction to disable maskable interrupts.
+       The display keeps running, so wait_for_frame() can read the current
+       scanline to time the animation without an interrupt handler. */
+    intrinsic_di();
     zx_border(INK_BLACK);
     zx_cls(PAPER_BLACK);
     load_ball();
