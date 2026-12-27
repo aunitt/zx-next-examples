@@ -1,8 +1,9 @@
-/* Draw the sunset once, one vertical column at a time. Movement only
-   changes sprite attributes. Skip draw_scenery() to see the fox against black. */
+/* Draw the sunset once. Each column is contiguous in 320×256 Layer 2. */
 #include <string.h>
 
 enum { SCENE_WIDTH = 320, SCENE_HEIGHT = 256, FOREST_Y = 149, GROUND = 192 };
+
+enum { STILL_SCENE, LOOPING_SCENE };
 
 /* Palette indices. The first eight colours form the sky, from top to bottom. */
 enum {
@@ -60,15 +61,20 @@ static void draw_sky(uint8_t *column, uint16_t x, uint16_t noise)
 
 /* Each ridge gives the Y coordinate every 16 pixels. Interpolate between
    neighbouring points, including the last point just off the right edge. */
-static uint8_t ridge_y(const uint8_t *ridge, uint16_t x)
+static uint8_t ridge_y(const uint8_t *ridge, uint16_t x, uint8_t scene)
 {
     enum { SPACING = 16 };
     uint8_t i = x / SPACING, offset = x % SPACING;
-    uint16_t sum = ridge[i] * (SPACING - offset) + ridge[i + 1] * offset;
+    uint8_t next = i + 1;
+    uint16_t sum;
+
+    /* Join the final slope to the first peak where the bitmap wraps. */
+    if (scene == LOOPING_SCENE && next == SCENE_WIDTH / SPACING) next = 0;
+    sum = ridge[i] * (SPACING - offset) + ridge[next] * offset;
     return sum / SPACING;
 }
 
-static void draw_mountains(uint8_t *column, uint16_t x, uint16_t noise)
+static void draw_mountains(uint8_t *column, uint16_t x, uint16_t noise, uint8_t scene)
 {
     static const uint8_t distant[] = {
         101, 87, 99, 104, 96, 115, 108, 99, 80, 94, 103,
@@ -79,9 +85,9 @@ static void draw_mountains(uint8_t *column, uint16_t x, uint16_t noise)
         113, 102, 112, 124, 128, 120, 114, 102, 101, 108
     };
     uint8_t roughness = noise >> 15;  /* Add up to one pixel to each ridge. */
-    uint8_t top = ridge_y(distant, x) + roughness;
+    uint8_t top = ridge_y(distant, x, scene) + roughness;
     memset(column + top, MOUNTAINS, FOREST_Y - top);
-    top = ridge_y(foothills, x) + roughness;
+    top = ridge_y(foothills, x, scene) + roughness;
     memset(column + top, FOOTHILLS, FOREST_Y - top);
 }
 
@@ -133,7 +139,7 @@ static void draw_path(uint8_t *column, uint16_t x, uint16_t noise)
     if (noise % 4 == 0) path[SURFACE + 2 + texture] = HIGHLIGHT;
 }
 
-static void draw_scenery(void)
+static void draw_scenery(uint8_t scene)
 {
     enum {
         LAYER2_CONTROL = 0x70, MODE_320_256 = 0x10, FIRST_BANK = 9,
@@ -155,7 +161,7 @@ static void draw_scenery(void)
         /* A fixed seed and a 16-bit recurrence keep the texture repeatable. */
         noise = noise * 109 + 89;
         draw_sky(column, x, noise);
-        draw_mountains(column, x, noise);
+        draw_mountains(column, x, noise, scene);
         draw_forest(column, x, noise);
         draw_path(column, x, noise);
     }

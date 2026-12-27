@@ -21,7 +21,7 @@ int main(void)
     ZXN_WRITE_REG(REG_TURBO_MODE, 3);  /* Run at 28 MHz. */
     zx_border(INK_BLACK);
     zx_cls(PAPER_BLACK);
-    draw_scenery();
+    draw_scenery(STILL_SCENE);
     load_fox();
     show_fox(x, pose, direction);
     ZXN_WRITE_REG(REG_SPRITE_LAYER_SYSTEM,

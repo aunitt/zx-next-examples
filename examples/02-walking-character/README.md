@@ -37,7 +37,7 @@ The [sprite attribute reference](https://wiki.specnext.dev/NextPort%3A%24xx57) c
 
 - Change `TURN_FRAMES` from 10 to 25 and watch the fox wait for half a second on a 50 Hz display.
 - Remove the `MIRROR_X` flag in [`show_fox`](../../shared/fox_sprite.h). This affects examples 02 and 03. The fox will slide backwards on the return journey. Check which screenshot fails.
-- Comment out the call to `draw_scenery()` to isolate the sprite against black.
+- Comment out the call to `draw_scenery(STILL_SCENE)` to isolate the sprite against black.
 
 ## What the tests check
 
