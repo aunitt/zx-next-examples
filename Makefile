@@ -1,3 +1,11 @@
+EXAMPLES = 01-bouncing-ball 02-walking-character
+EXAMPLE ?= 01-bouncing-ball
+
 .PHONY: all test clean run
-all test clean run:
-	$(MAKE) -C examples/01-bouncing-ball $@
+all test clean:
+	@set -e; for example in $(EXAMPLES); do \
+		$(MAKE) -C examples/$$example $@; \
+	done
+
+run:
+	$(MAKE) -C examples/$(EXAMPLE) run

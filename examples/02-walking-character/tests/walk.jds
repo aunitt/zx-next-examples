@@ -1,0 +1,39 @@
+# Start the clock on the first step. Initial drawing time varies by core.
+var origin = 1000
+on frame once when mem16[@x] == 1 and mem[@direction] == 1 do
+    set origin = FRAME - 1
+end
+
+on frame when FRAME == origin + 128 do
+    assert mem16[@x] == 128 and mem[@pose] == 0 "Rightward stride"
+    screenshot "build/stride.png"
+end
+on frame when FRAME == origin + 136 do
+    assert mem16[@x] == 136 and mem[@pose] == 2 "Advance two poses in eight pixels"
+    screenshot "build/passing.png"
+end
+on frame when FRAME == origin + 256 do
+    assert mem16[@x] == 256 and mem[@pose] == 8 "Face forward at the right edge"
+    screenshot "build/turn.png"
+end
+on frame when FRAME == origin + 265 do
+    assert mem16[@x] == 256 and mem[@pose] == 8 "Hold for ten refreshes"
+end
+on frame when FRAME == origin + 266 do
+    assert mem16[@x] == 255 and mem[@direction] == 255 "Start walking left"
+end
+on frame when FRAME == origin + 393 do
+    assert mem16[@x] == 128 and mem[@pose] == 0 "Mirror the same stride"
+    screenshot "build/return.png"
+end
+on frame when FRAME == origin + 521 do
+    assert mem16[@x] == 0 and mem[@pose] == 8 "Face forward at the left edge"
+    screenshot "build/home.png"
+end
+on frame when FRAME == origin + 531 do
+    assert mem16[@x] == 1 and mem[@direction] == 1 and mem[@pose] == 0 "Restart the cycle"
+    exit 0
+end
+on frame 570 do
+    assert false "Walk never started or completed"
+end
