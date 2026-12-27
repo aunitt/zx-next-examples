@@ -1,11 +1,19 @@
 const { existsSync, readFileSync } = require('node:fs')
 const { join } = require('node:path')
 
-const screens = [
+const ball = [
   ['bottom', 'Bottom edge'],
   ['right', 'Right edge'],
   ['top', 'Top edge'],
   ['left', 'Left edge'],
+]
+
+const walk = [
+  ['stride', 'Walking right'],
+  ['passing', 'Passing pose'],
+  ['turn', 'Turning at the right edge'],
+  ['return', 'Walking left'],
+  ['home', 'Turning at the left edge'],
 ]
 
 function screen(directory, [file, label]) {
@@ -20,7 +28,10 @@ function screen(directory, [file, label]) {
 }
 
 function report(sha, passed) {
-  const directory = join(process.env.RUNNER_TEMP, 'results', 'examples', '01-bouncing-ball', 'build')
+  const gallery = (folder, screens) => {
+    const directory = join(process.env.RUNNER_TEMP, 'results', 'examples', folder, 'build')
+    return screens.map(item => screen(directory, item)).join('\n')
+  }
 
   return `<!doctype html>
 <html lang="en">
@@ -47,7 +58,10 @@ function report(sha, passed) {
   ${passed ? '<strong class="pass">Tests passed</strong>' : '<strong>Build or tests failed</strong>'}
   <code>${sha.slice(0, 7)}</code>
 </header>
-<main>${screens.map(item => screen(directory, item)).join('\n')}</main>
+<h2>01 · Bouncing ball</h2>
+<main>${gallery('01-bouncing-ball', ball)}</main>
+<h2>02 · Walking character</h2>
+<main>${gallery('02-walking-character', walk)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {
@@ -73,7 +87,7 @@ module.exports = async ({ github, context }) => {
       ...target, name, type, body, commit_oid: pr.head.sha,
     })
 
-  const { TEST_RESULT, RESULTS_URL, PROGRAM_URL } = process.env
+  const { TEST_RESULT, RESULTS_URL, BALL_URL, WALK_URL } = process.env
   const passed = TEST_RESULT === 'success'
   await publish('JNEXT screenshots', 'embedded_html', report(pr.head.sha, passed))
 
@@ -81,6 +95,7 @@ module.exports = async ({ github, context }) => {
   const run = `${context.payload.repository.html_url}/actions/runs/${context.runId}`
   const links = [`[View workflow run](${run})`]
   if (RESULTS_URL) links.push(`[Logs and screenshots](${RESULTS_URL})`)
-  if (passed && PROGRAM_URL) links.push(`[Download ball.nex](${PROGRAM_URL})`)
+  if (passed && BALL_URL) links.push(`[Download ball.nex](${BALL_URL})`)
+  if (passed && WALK_URL) links.push(`[Download walk.nex](${WALK_URL})`)
   await publish('JNEXT downloads', 'generic', links.join(' · '))
 }

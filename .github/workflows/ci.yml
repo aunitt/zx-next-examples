@@ -17,7 +17,8 @@ jobs:
     timeout-minutes: 10
     outputs:
       results: ${{ steps.results.outputs.artifact-url }}
-      program: ${{ steps.program.outputs.artifact-url }}
+      ball: ${{ steps.ball.outputs.artifact-url }}
+      walk: ${{ steps.walk.outputs.artifact-url }}
     env:
       # z88dk revision 3e7b1f9af0, pinned to the published multi-platform image.
       Z88DK_IMAGE: z88dk/z88dk@sha256:59feb03408d239f04ca91e8538eed8b9debf4f13e6e72678b7adedfb1e8d5dea
@@ -39,10 +40,11 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends imagemagick "$RUNNER_TEMP/jnext.deb"
 
-      - name: Compile and test the bouncing ball
+      - name: Compile and test both examples
         shell: bash
         run: |
-          compiler="docker run --rm --user $(id -u):$(id -g) -v $PWD/examples/01-bouncing-ball:/src $Z88DK_IMAGE zcc"
+          # Each sub-make expands CURDIR to its own example directory.
+          compiler="docker run --rm --user $(id -u):$(id -g) -v \$(CURDIR):/src $Z88DK_IMAGE zcc"
           make test ZCC="$compiler" 2>&1 | tee test.log
 
       - name: Save logs and screenshots
@@ -54,14 +56,22 @@ jobs:
           path: |
             setup.log
             test.log
-            examples/01-bouncing-ball/build/*.png
+            examples/*/build/*.png
 
-      - name: Save the tested program
-        id: program
+      - name: Save the bouncing ball
+        id: ball
         uses: actions/upload-artifact@v7
         with:
           name: bouncing-ball
           path: examples/01-bouncing-ball/build/ball.nex
+          if-no-files-found: error
+
+      - name: Save the walking character
+        id: walk
+        uses: actions/upload-artifact@v7
+        with:
+          name: walking-character
+          path: examples/02-walking-character/build/walk.nex
           if-no-files-found: error
 
   preview:
@@ -91,6 +101,7 @@ jobs:
         env:
           TEST_RESULT: ${{ needs.test.result }}
           RESULTS_URL: ${{ needs.test.outputs.results }}
-          PROGRAM_URL: ${{ needs.test.outputs.program }}
+          BALL_URL: ${{ needs.test.outputs.ball }}
+          WALK_URL: ${{ needs.test.outputs.walk }}
         with:
           script: await require('./.github/preview.cjs')({ github, context })
