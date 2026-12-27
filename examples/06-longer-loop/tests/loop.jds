@@ -1,0 +1,68 @@
+# Start in the same place as 05. Each direction moves one column per refresh.
+on frame 64 do
+    assert mem16[@scroll_x] == 0 and mem[@strip_x] == 0 "Both parts start at column zero"
+    screenshot "build/idle.png"
+    press "p"
+end
+on frame 144 do
+    assert mem16[@scroll_x] == 80 and mem[@strip_x] == 0 "All 80 new columns are on screen"
+    screenshot "build/strip.png"
+end
+on frame 184 do
+    screenshot "build/hidden.png"
+end
+on frame 224 do
+    assert mem16[@scroll_x] == 160 and mem[@strip_x] == 0 "Cabin to the right of the fox"
+    screenshot "build/cabin.png"
+end
+on frame 320 do
+    assert mem16[@scroll_x] == 256 and mem[@strip_x] == 16 "Set the ninth bit"
+end
+on frame 384 do
+    assert mem16[@scroll_x] == 0 and mem[@strip_x] == 0 "Hardware wrap is not a lap"
+    screenshot "build/screen.png"
+end
+on frame 464 do
+    assert mem16[@scroll_x] == 80 and mem[@strip_x] == 0 "Complete the 400-pixel lap"
+    release "p"
+end
+on frame 465 do
+    screenshot "build/lap.png"
+    joystick 1 0x02
+end
+on frame 466 do
+    assert mem16[@scroll_x] == 79 and mem[@strip_x] == 79 "Step back through the join"
+    screenshot "build/reverse.png"
+end
+on frame 545 do
+    assert mem16[@scroll_x] == 0 and mem[@strip_x] == 0 "Back to the screen boundary"
+end
+on frame 546 do
+    assert mem16[@scroll_x] == 319 and mem[@strip_x] == 79 "Wrap both indices backwards"
+end
+on frame 865 do
+    assert mem16[@scroll_x] == 0 and mem[@strip_x] == 0 "Home after a full reverse lap"
+    joystick 1 0
+end
+on frame 866 do
+    screenshot "build/home.png"
+    press "o"
+end
+on frame 903 do
+    assert mem16[@scroll_x] == 283 and mem[@strip_x] == 43 "Partway through the strip"
+    press "p"
+end
+on frame 906 do
+    assert mem16[@scroll_x] == 283 and mem[@strip_x] == 43 "Opposite inputs freeze both indices"
+    release "o"
+end
+on frame 943 do
+    release "p"
+end
+on frame 944 do
+    assert mem16[@scroll_x] == 0 and mem[@strip_x] == 0 "Undo 37 steps"
+    screenshot "build/undo.png"
+end
+on frame 949 do
+    exit 0
+end
