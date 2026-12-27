@@ -27,6 +27,18 @@ const player = [
   ['joy-left', 'Kempston left'],
 ]
 
+const group = [
+  ['idle', 'Four unscaled sprites'],
+  ['split', 'Right column at X = 256'],
+  ['right', 'Anchor at X = 256'],
+  ['edge', 'Stopped at the right edge'],
+  ['turn', 'First step to the left'],
+  ['left', 'Mirrored anchor at X = 256'],
+  ['cross', 'Mirrored anchor at X = 255'],
+  ['home', 'Last step to the left'],
+  ['blink', 'Idle blink'],
+]
+
 function screen(directory, [file, label]) {
   const path = join(directory, file + '.png')
   if (!existsSync(path)) return `<section><h2>${label}</h2><p>No capture</p></section>`
@@ -75,6 +87,8 @@ function report(sha, passed) {
 <main>${gallery('02-walking-character', walk)}</main>
 <h2>03 · Player movement</h2>
 <main>${gallery('03-player-movement', player)}</main>
+<h2>04 · Grouped fox</h2>
+<main>${gallery('04-grouped-fox', group)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {
@@ -100,7 +114,7 @@ module.exports = async ({ github, context }) => {
       ...target, name, type, body, commit_oid: pr.head.sha,
     })
 
-  const { TEST_RESULT, RESULTS_URL, BALL_URL, WALK_URL, PLAYER_URL } = process.env
+  const { TEST_RESULT, RESULTS_URL, BALL_URL, WALK_URL, PLAYER_URL, GROUP_URL } = process.env
   const passed = TEST_RESULT === 'success'
   await publish('JNEXT screenshots', 'embedded_html', report(pr.head.sha, passed))
 
@@ -111,5 +125,6 @@ module.exports = async ({ github, context }) => {
   if (passed && BALL_URL) links.push(`[Download ball.nex](${BALL_URL})`)
   if (passed && WALK_URL) links.push(`[Download walk.nex](${WALK_URL})`)
   if (passed && PLAYER_URL) links.push(`[Download player.nex](${PLAYER_URL})`)
+  if (passed && GROUP_URL) links.push(`[Download group.nex](${GROUP_URL})`)
   await publish('JNEXT downloads', 'generic', links.join(' · '))
 }
