@@ -43,10 +43,10 @@ Extend the sunset by 80 pixels. Swap one column at a time to scroll a 400-pixel 
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
-2. While signed in to GitHub, download an artifact from the table below and unzip it.
-3. Open the `.nex` file in JNEXT or copy it to your Next’s SD card and launch it from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`.
+2. While signed in to GitHub, download **zx-next-examples** and unzip it. The archive contains all the numbered programs in one folder.
+3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`.
 
-| GitHub artifact | Program |
+| Example directory | Program |
 | --- | --- |
 | `01-bouncing-ball` | `01-ball.nex` |
 | `02-walking-character` | `02-walk.nex` |
@@ -77,7 +77,7 @@ From the repository root, use the commands below. Inside any example directory, 
 
 If JNEXT is outside your PATH, pass its executable path to Make. On macOS, for example, run `make run EXAMPLE=02-walking-character JNEXT=/Applications/jnext.app/Contents/MacOS/jnext`.
 
-The [workflow](.github/workflows/ci.yml) pins the compiler and emulator. Each run saves available logs and PNGs in **test-results**. A passing run also publishes all tested programs. Same-repository pull requests include a screenshot preview under **Artifacts**.
+The [workflow](.github/workflows/ci.yml) pins the compiler and emulator. Each run saves available logs and PNGs in **test-results**. After the tests pass, `make collect` checks each example listed in the root Makefile for its expected `.nex` file. The workflow publishes **zx-next-examples** only if every program is present, non-empty and uniquely named. Same-repository pull requests include a screenshot preview under **Artifacts**.
 
 Looking for a minimal project with keyboard input? See [Hello World for the Next](https://github.com/aunitt/zx-next-hello-world).
 

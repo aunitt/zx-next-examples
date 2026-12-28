@@ -7,5 +7,24 @@ all test clean:
 		$(MAKE) -C examples/$$example $@; \
 	done
 
+clean: clean-programs
+
 run:
 	$(MAKE) -C examples/$(EXAMPLE) run
+
+# Collect the tested programs without rebuilding them. Read OUTPUT from
+# each example's own Makefile so CI doesn't need a second list of filenames.
+UNLISTED = $(filter-out $(addprefix examples/,$(EXAMPLES)),$(wildcard examples/[0-9][0-9]-*))
+
+.PHONY: collect
+collect: clean-programs
+	@test -n "$(strip $(EXAMPLES))" || { echo "No examples listed" >&2; exit 1; }
+	@test -z "$(UNLISTED)" || { echo "Missing from EXAMPLES: $(UNLISTED)" >&2; exit 1; }
+	@mkdir -p build/programs
+	@set -e; for example in $(EXAMPLES); do \
+		$(MAKE) -C examples/$$example -f Makefile -f ../../shared/collect.mk collect-program; \
+	done
+
+.PHONY: clean-programs
+clean-programs:
+	$(RM) build/programs/*.nex
