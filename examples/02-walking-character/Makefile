@@ -1,4 +1,5 @@
-ZCC ?= zcc
+include ../../shared/compiler.mk
+
 JNEXT ?= jnext
 COMPARE ?= compare
 OUTPUT = build/02-walk
@@ -8,7 +9,7 @@ EMULATOR = "$(JNEXT)" --no-sdcard --no-nextpi --no-esp --load $(OUTPUT).nex
 all:
 	mkdir -p build
 	$(RM) $(OUTPUT).nex $(OUTPUT).map
-	$(ZCC) +zxn -clib=sdcc_iy -m walk.c -o $(OUTPUT) -subtype=nex -create-app -Cz--clean
+	$(ZCC) $(ZCCFLAGS) walk.c -o $(OUTPUT) -subtype=nex -create-app -Cz--clean
 
 run: all
 	$(EMULATOR)

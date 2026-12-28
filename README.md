@@ -59,7 +59,9 @@ Extend the sunset by 80 pixels. Swap one column at a time to scroll a 400-pixel 
 
 Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command.
 
-Keep the [shared artwork and drawing code](shared/) alongside `examples/` when building from source. Each example builds independently within the checkout and writes a numbered `.nex` file to its own `build/` directory. The programs include all their artwork, so you can copy just the six `.nex` files into one folder on the Next and sort by name.
+Keep [shared/](shared/) alongside `examples/` when building from source. The [shared compiler settings](shared/compiler.mk) make ZSDCC warnings fail the build locally and in CI.
+
+Each example builds independently within the checkout and writes a numbered `.nex` file to its own `build/` directory. The programs include all their artwork, so you can copy just the six `.nex` files into one folder on the Next and sort by name.
 
 From the repository root, use the commands below. Inside any example directory, `make`, `make run`, `make test` and `make clean` apply to that example alone.
 
