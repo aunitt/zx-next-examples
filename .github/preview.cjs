@@ -39,6 +39,18 @@ const group = [
   ['blink', 'Idle blink'],
 ]
 
+const scroll = [
+  ['idle', 'Starting view'],
+  ['moving', '32 pixels to the right'],
+  ['split', 'Sun across both edges'],
+  ['before', 'Offset 255'],
+  ['after', 'Offset 256'],
+  ['last', 'Offset 319'],
+  ['lap', 'Back to offset 0'],
+  ['reverse', 'Reverse through the wrap'],
+  ['stopped', 'Stopped at offset 255'],
+]
+
 function screen(directory, [file, label]) {
   const path = join(directory, file + '.png')
   if (!existsSync(path)) return `<section><h2>${label}</h2><p>No capture</p></section>`
@@ -89,6 +101,8 @@ function report(sha, passed) {
 <main>${gallery('03-player-movement', player)}</main>
 <h2>04 · Grouped fox</h2>
 <main>${gallery('04-grouped-fox', group)}</main>
+<h2>05 · Horizontal scrolling</h2>
+<main>${gallery('05-horizontal-scrolling', scroll)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {
@@ -114,7 +128,7 @@ module.exports = async ({ github, context }) => {
       ...target, name, type, body, commit_oid: pr.head.sha,
     })
 
-  const { TEST_RESULT, RESULTS_URL, BALL_URL, WALK_URL, PLAYER_URL, GROUP_URL } = process.env
+  const { TEST_RESULT, RESULTS_URL, BALL_URL, WALK_URL, PLAYER_URL, GROUP_URL, SCROLL_URL } = process.env
   const passed = TEST_RESULT === 'success'
   await publish('JNEXT screenshots', 'embedded_html', report(pr.head.sha, passed))
 
@@ -126,5 +140,6 @@ module.exports = async ({ github, context }) => {
   if (passed && WALK_URL) links.push(`[Download walk.nex](${WALK_URL})`)
   if (passed && PLAYER_URL) links.push(`[Download player.nex](${PLAYER_URL})`)
   if (passed && GROUP_URL) links.push(`[Download group.nex](${GROUP_URL})`)
+  if (passed && SCROLL_URL) links.push(`[Download scroll.nex](${SCROLL_URL})`)
   await publish('JNEXT downloads', 'generic', links.join(' · '))
 }

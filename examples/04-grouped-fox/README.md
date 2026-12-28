@@ -4,7 +4,7 @@
 
 Try **O** and **P**, the cursor keys or a Kempston joystick on socket 1. Release to stop and watch for the blink. Compare the fox's eyes, ears and tail with [Example 03](../03-player-movement/). Both foxes occupy 32×32 pixels and move one pixel per refresh.
 
-[Group code](group.c) · [Pixel art](artwork.h) · [Movement and input](../../shared/movement.h) · [Emulator tests](tests/group.jds)
+[Program](group.c) · [Group code](../../shared/grouped_fox.h) · [Pixel art](../../shared/grouped_fox_art.h) · [Movement](../../shared/movement.h) · [Input and animation](../../shared/controls.h) · [Emulator tests](tests/group.jds)
 
 Run `make run` here or `make run EXAMPLE=04-grouped-fox` from the [repository root](../../README.md#build-and-run). On a Next, open `group.nex` in the Browser. All the artwork is in the file.
 
@@ -25,7 +25,7 @@ A **pattern** is a picture in sprite memory. A **slot** tells the Next which pat
 
 ## Build a pose
 
-Every drawing in [artwork.h](artwork.h) has 32 rows of 32 characters. A dot leaves the scenery visible. Each other character selects a colour. At startup, `load_square()` reads 16 pixels from each of 16 rows and sends them to one 8-bit pattern. We repeat that for all four quarters of each drawing.
+Every drawing in [grouped_fox_art.h](../../shared/grouped_fox_art.h) has 32 rows of 32 characters. A dot leaves the scenery visible. Each other character selects a colour. At startup, `load_square()` reads 16 pixels from each of 16 rows and sends them to one 8-bit pattern. We repeat that for all four quarters of each drawing.
 
 For pose 3, the first pattern is 3 × 4 = 12. Here is the arrangement before mirroring.
 

@@ -21,7 +21,7 @@ int main(void)
     zx_border(INK_BLACK);
     zx_cls(PAPER_BLACK);
     configure_joystick();
-    draw_scenery();
+    draw_scenery(STILL_SCENE);
     load_fox();
     load_keycaps();
     show_fox(x, pose, direction);

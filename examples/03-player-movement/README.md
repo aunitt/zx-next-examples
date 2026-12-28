@@ -4,7 +4,7 @@
 
 **Hold O to walk left or P to walk right.** The cursor keys and a Kempston joystick on socket 1 also work. Release to stop immediately. Press both directions and the fox stands still. Leave it alone for a couple of seconds and watch it blink.
 
-[Program](player.c) · [Movement and input](../../shared/movement.h) · [Input indicators](../../shared/keycaps.h) · [JNEXT script](tests/player.jds) · [Setup](../../README.md#build-and-run)
+[Program](player.c) · [Movement](../../shared/movement.h) · [Input and animation](../../shared/controls.h) · [Input indicators](../../shared/keycaps.h) · [JNEXT script](tests/player.jds) · [Setup](../../README.md#build-and-run)
 
 ## Try it
 
