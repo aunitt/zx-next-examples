@@ -1,0 +1,5 @@
+# Read the same two bytes as the on-screen badges, twice a second at 50 Hz.
+# Zero means there is no sample yet. Convert ticks at a nominal 28 MHz.
+on frame when FRAME >= 75 and FRAME % 25 == 0 do
+    log "CTC ticks  memcpy %u  DMA %u   |   Approx us  memcpy %u  DMA %u", mem[@memcpy_ticks], mem[@dma_ticks], (mem[@memcpy_ticks] * 256 + 14) / 28, (mem[@dma_ticks] * 256 + 14) / 28
+end

@@ -1,3 +1,11 @@
+enum {
+    FOX_X = (SCENE_WIDTH - FOX_SIZE) / 2,
+    LAYER_2_X_MSB = 0x71, MMU3_BASE = 0x6000,
+    STRIP_WIDTH = 80,
+    SCREEN_PAGE = 2 * FIRST_BANK,
+    STRIP_PAGE = SCREEN_PAGE + SCENE_WIDTH / COLUMNS_PER_PAGE
+};
+
 /* Carry the last column's two ridges on through the extra 80 pixels,
    ending each at its height on the left edge of the original sunset. */
 static void draw_pass(uint8_t *column, uint8_t x, uint16_t noise)
