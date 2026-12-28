@@ -1,0 +1,96 @@
+# Reconstruct the AY settings from actual port writes, independently
+# of the C tables and the text on screen.
+var selected = 0
+var fine = 0
+var coarse = 0
+var noise = 0
+var mixer = 0
+var volume = 0
+var starts = 0
+
+on io_write 0xfffd do
+    set selected = VALUE
+    assert VALUE == 255 or VALUE <= 10 "Only AY 0 and its sound registers"
+end
+on io_write 0xbffd do
+    if selected == 0 then
+        set fine = VALUE
+    end
+    if selected == 1 then
+        set coarse = VALUE
+    end
+    if selected == 6 then
+        set noise = VALUE
+    end
+    if selected == 7 then
+        set mixer = VALUE
+    end
+    if selected == 8 then
+        assert VALUE < 16 "Software volume only"
+        if volume == 0 and VALUE > 0 then
+            set starts = starts + 1
+        end
+        set volume = VALUE
+    end
+    if selected == 9 or selected == 10 then
+        assert VALUE == 0 "Channels B and C stay silent"
+    end
+end
+
+on frame 30 do
+    assert mixer == 63 and volume == 0 "Silent at startup"
+    screenshot "build/idle.png"
+end
+on frame 35 do press "1" for 25 end
+on frame 37 do
+    assert mixer == 62 and coarse * 256 + fine == 490 and volume == 12 "Jump starts with tone alone"
+    screenshot "build/jump.png"
+end
+on frame 49 do
+    assert coarse * 256 + fine < 200 and volume < 12 and volume > 0 "Jump rises and fades"
+end
+on frame 59 do
+    assert volume == 0 and starts == 1 "Holding a number does not repeat"
+end
+on frame 64 do press "2" for 4 end
+on frame 68 do
+    assert mixer == 54 and noise > 0 and coarse > 0 and volume > 0 "Landing mixes tone and noise"
+end
+on frame 80 do assert volume == 0 "Landing ends" end
+on frame 91 do press "3" for 4 end
+on frame 101 do
+    assert mixer == 62 and coarse == 0 and fine == 70 and volume > 0 "Apple rings out"
+end
+on frame 116 do assert volume == 0 "Apple ends" end
+on frame 122 do press "4" for 4 end
+on frame 129 do
+    assert mixer == 55 and noise > 0 and volume > 0 "Leaves use noise alone"
+    screenshot "build/leaves.png"
+end
+on frame 160 do assert volume == 0 "Leaves end" end
+on frame 168 do press "5" for 4 end
+on frame 169 do
+    assert mixer == 55 and noise >= 24 and volume == 8 "Quiet scuff before the thud"
+end
+on frame 171 do
+    assert mixer == 62 and coarse * 256 + fine >= 1000 and volume > 0 "Low first footfall"
+end
+on frame 180 do assert volume == 0 "Gap between steps" end
+on frame 185 do
+    assert mixer == 62 and coarse * 256 + fine >= 1000 and volume > 0 and starts == 6 "Low second footfall"
+end
+on frame 193 do
+    assert volume == 0 and mixer == 63 "Footsteps end"
+    press "4"
+end
+on frame 198 do press "1" end
+on frame 202 do
+    assert mixer == 62 and volume > 0 "A new key replaces the current effect"
+    press "SPACE"
+end
+on frame 204 do assert mixer == 63 and volume == 0 "SPACE stops the sound" end
+on frame 206 do release "SPACE" end
+on frame 210 do
+    assert volume == 0 "Releasing SPACE does not restart a held effect"
+    exit 0
+end

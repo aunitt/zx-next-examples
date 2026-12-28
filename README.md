@@ -46,6 +46,12 @@ Extend the sunset by 80 pixels. Swap one column at a time to scroll a 400-pixel 
 
 Hold **P** to walk, then tap **D** for DMA or **M** for `memcpy`. The two numbers show the last column swap in CTC ticks. Lower is faster. [Read the walkthrough](examples/07-dma-timing/) or [jump to the C code](examples/07-dma-timing/timing.c).
 
+## [08 · AY sound effects](examples/08-ay-sound/)
+
+[![Text soundboard showing the jump effect and its tone period, noise period and volume](examples/08-ay-sound/tests/jump.png)](examples/08-ay-sound/)
+
+Press **1–5** to play five effects on a single AY channel. **Space** stops the sound. Watch the pitch and volume change as the effect plays. [Read the walkthrough](examples/08-ay-sound/) or [explore the sound tables](examples/08-ay-sound/effects.h).
+
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
@@ -61,6 +67,7 @@ Hold **P** to walk, then tap **D** for DMA or **M** for `memcpy`. The two number
 | `05-horizontal-scrolling` | `05-scroll.nex` |
 | `06-longer-loop` | `06-loop.nex` |
 | `07-dma-timing` | `07-timing.nex` |
+| `08-ay-sound` | `08-sound.nex` |
 
 ## Build and run
 
@@ -82,7 +89,8 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=05-horizontal-scrolling` | Scroll the sunset under the fox |
 | `make run EXAMPLE=06-longer-loop` | Walk past the cabin on a longer loop |
 | `make run EXAMPLE=07-dma-timing` | Compare CPU and DMA timing on screen and in the debugger log |
-| `make test` | Rebuild all examples, test motion and input, and compare rendered frames |
+| `make run EXAMPLE=08-ay-sound` | Play five AY effects from the keyboard |
+| `make test` | Rebuild all examples, test motion, input and AY writes, and compare rendered frames |
 | `make clean` | Remove local build output |
 
 If JNEXT is outside your PATH, pass its executable path to Make. On macOS, for example, run `make run EXAMPLE=02-walking-character JNEXT=/Applications/jnext.app/Contents/MacOS/jnext`.
@@ -102,4 +110,4 @@ Looking for a minimal project with keyboard input? See [Hello World for the Next
 
 ## Licence
 
-[MIT](LICENSE) for the examples and artwork. The compiled programs use the [z88dk runtime](https://github.com/z88dk/z88dk/blob/master/LICENSE).
+[MIT](LICENSE) for the examples and artwork. The compiled programs use the [z88dk runtime and Clairsys font](https://github.com/z88dk/z88dk/blob/master/LICENSE).
