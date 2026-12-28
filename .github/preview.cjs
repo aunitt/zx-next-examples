@@ -63,6 +63,15 @@ const loop = [
   ['undo', 'Retrace 37 steps'],
 ]
 
+const timing = [
+  ['idle', 'M selects the CPU, D selects DMA'],
+  ['cpu', 'At the cabin with memcpy'],
+  ['lap', 'Select DMA while stopped'],
+  ['dma', 'At the cabin with DMA'],
+  ['home', 'Forward lap using DMA'],
+  ['reverse', 'Reverse lap with a mid-walk switch'],
+]
+
 function screen(directory, [file, label]) {
   const path = join(directory, file + '.png')
   if (!existsSync(path)) return `<section><h2>${label}</h2><p>No capture</p></section>`
@@ -117,6 +126,8 @@ function report(sha, passed) {
 <main>${gallery('05-horizontal-scrolling', scroll)}</main>
 <h2>06 · A longer loop</h2>
 <main>${gallery('06-longer-loop', loop)}</main>
+<h2>07 · Timing memcpy and DMA</h2>
+<main>${gallery('07-dma-timing', timing)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {

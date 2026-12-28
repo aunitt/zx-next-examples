@@ -1,0 +1,81 @@
+# Independently check the stopwatch against JNEXT's master clock.
+# Arm on the time constant, not the control word. Allow one tick for
+# quantisation and a few clocks for the I/O sampling points.
+var samples = 0
+on io_write 0x183b when VALUE == 0 do
+    snap timer
+end
+on io_read 0x183b do
+    assert depth(timer) == 1 "Each reading has its own start"
+    assert CYCLE - timer.CYCLE < 65536 "CTC must not wrap"
+    assert (256 - VALUE) * 256 <= CYCLE - timer.CYCLE + 16 "CTC ran fast"
+    assert (256 - VALUE) * 256 + 272 >= CYCLE - timer.CYCLE "CTC ran slow"
+    assert changed(timer, mmu) == 0 "Both memory mappings restored"
+    set samples = samples + 1
+    unsnap timer
+end
+
+# Two rightward laps, starting from rest so the same fox pose reaches
+# the cabin. Only the timing badges should differ between these runs.
+on frame 84 do
+    assert mem[@use_dma] == 0 and mem[@memcpy_ticks] == 0 and mem[@dma_ticks] == 0 "Start on CPU, no samples"
+    screenshot "build/idle.png"
+    press "p"
+end
+on frame 244 do
+    assert mem16[@scroll_x] == 160 and mem[@strip_x] == 0 "CPU at the cabin"
+    assert mem[@memcpy_ticks] > 0 and mem[@dma_ticks] == 0 "CPU sample only"
+    screenshot "build/cpu.png"
+end
+on frame 484 do
+    assert mem16[@scroll_x] == 80 "CPU lap"
+    release "p"
+    press "d"
+end
+on frame 485 do
+    assert mem[@use_dma] == 1 and mem[@dma_ticks] == 0 "Switch while idle without taking a sample"
+    screenshot "build/lap.png"
+    release "d"
+    press "p"
+end
+on frame 645 do
+    assert mem16[@scroll_x] == 240 and mem[@strip_x] == 0 "DMA at the cabin"
+    assert mem[@dma_ticks] > 0 and mem[@dma_ticks] < mem[@memcpy_ticks] "DMA completes sooner"
+    log "CTC ticks per column exchange: memcpy %u, DMA %u", mem[@memcpy_ticks], mem[@dma_ticks]
+    screenshot "build/dma.png"
+end
+on frame 885 do
+    assert mem16[@scroll_x] == 160 "DMA lap"
+    release "p"
+end
+on frame 886 do
+    screenshot "build/home.png"
+    joystick 1 0x02
+end
+
+# Switch on the move as both indices wrap backwards.
+on frame 1046 do
+    assert mem16[@scroll_x] == 0 and mem[@strip_x] == 0 "Back at the hardware boundary"
+    press "m"
+end
+on frame 1047 do
+    assert mem[@use_dma] == 0 and mem16[@scroll_x] == 319 and mem[@strip_x] == 79 "CPU takes over"
+    release "m"
+    press "d"
+end
+on frame 1048 do
+    assert mem[@use_dma] == 1 and mem16[@scroll_x] == 318 "DMA resumes"
+    release "d"
+end
+on frame 1286 do
+    joystick 1 0
+end
+on frame 1287 do
+    assert mem16[@scroll_x] == 80 and mem[@strip_x] == 0 "Reverse lap"
+    assert samples == 1200 "One timed exchange per step, none while idle"
+    assert depth(timer) == 0 "Stopwatch balanced"
+    screenshot "build/reverse.png"
+end
+on frame 1290 do
+    exit 0
+end

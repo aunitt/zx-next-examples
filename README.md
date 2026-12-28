@@ -40,6 +40,12 @@ Scroll a single 320×256 Layer 2 picture with two register writes per step. [Rea
 
 Extend the sunset by 80 pixels. Swap one column at a time to scroll a 400-pixel world through the same 320-pixel display. [Read the walkthrough](examples/06-longer-loop/) or [jump to the C code](examples/06-longer-loop/loop.c).
 
+## [07 · Timing memcpy and DMA](examples/07-dma-timing/)
+
+[![The fox walks past the cabin while two counters show the last CPU and DMA timings.](examples/07-dma-timing/preview.gif)](examples/07-dma-timing/)
+
+Hold **P** to walk, then tap **D** for DMA or **M** for `memcpy`. The two numbers show the last column swap in CTC ticks. Lower is faster. [Read the walkthrough](examples/07-dma-timing/) or [jump to the C code](examples/07-dma-timing/timing.c).
+
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
@@ -54,6 +60,7 @@ Extend the sunset by 80 pixels. Swap one column at a time to scroll a 400-pixel 
 | `04-grouped-fox` | `04-group.nex` |
 | `05-horizontal-scrolling` | `05-scroll.nex` |
 | `06-longer-loop` | `06-loop.nex` |
+| `07-dma-timing` | `07-timing.nex` |
 
 ## Build and run
 
@@ -61,7 +68,7 @@ Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installa
 
 Keep [shared/](shared/) alongside `examples/` when building from source. The [shared compiler settings](shared/compiler.mk) make ZSDCC warnings fail the build locally and in CI.
 
-Each example builds independently within the checkout and writes a numbered `.nex` file to its own `build/` directory. The programs include all their artwork, so you can copy just the six `.nex` files into one folder on the Next and sort by name.
+Each example builds independently within the checkout and writes a numbered `.nex` file to its own `build/` directory. The programs include all their artwork, so you can copy just the `.nex` files into one folder on the Next and sort by name.
 
 From the repository root, use the commands below. Inside any example directory, `make`, `make run`, `make test` and `make clean` apply to that example alone.
 
@@ -74,6 +81,7 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=04-grouped-fox` | Control the four-sprite fox |
 | `make run EXAMPLE=05-horizontal-scrolling` | Scroll the sunset under the fox |
 | `make run EXAMPLE=06-longer-loop` | Walk past the cabin on a longer loop |
+| `make run EXAMPLE=07-dma-timing` | Compare CPU and DMA timing on screen and in the debugger log |
 | `make test` | Rebuild all examples, test motion and input, and compare rendered frames |
 | `make clean` | Remove local build output |
 
