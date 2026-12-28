@@ -87,7 +87,16 @@ From the repository root, use the commands below. Inside any example directory, 
 
 If JNEXT is outside your PATH, pass its executable path to Make. On macOS, for example, run `make run EXAMPLE=02-walking-character JNEXT=/Applications/jnext.app/Contents/MacOS/jnext`.
 
-The [workflow](.github/workflows/ci.yml) pins the compiler and emulator. Each run saves available logs and PNGs in **test-results**. After the tests pass, `make collect` checks each example listed in the root Makefile for its expected `.nex` file. The workflow publishes **zx-next-examples** only if every program is present, non-empty and uniquely named. Same-repository pull requests include a screenshot preview under **Artifacts**.
+### Run the CI build with Docker
+
+The [workflow](.github/workflows/ci.yml) pins the [zx-next-ci](https://github.com/aunitt/zx-next-ci) image by digest. It includes z88dk, JNEXT and ImageMagick for Linux AMD64 and ARM64. With Docker running, you can build and test from the repository root without installing those tools locally.
+
+```sh
+docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  -v "$PWD:/src" ghcr.io/aunitt/zx-next-ci:0.1.2 make test collect
+```
+
+Each CI run saves available logs and PNGs in **test-results**. After the tests pass, `make collect` checks each example listed in the root Makefile for its expected `.nex` file. The workflow publishes **zx-next-examples** only if every program is present, non-empty and uniquely named. Same-repository pull requests include a screenshot preview under **Artifacts**.
 
 Looking for a minimal project with keyboard input? See [Hello World for the Next](https://github.com/aunitt/zx-next-hello-world).
 
