@@ -150,11 +150,11 @@ module.exports = async ({ github, context }) => {
   const run = `${context.payload.repository.html_url}/actions/runs/${context.runId}`
   const links = [`[View workflow run](${run})`]
   if (RESULTS_URL) links.push(`[Logs and screenshots](${RESULTS_URL})`)
-  if (passed && BALL_URL) links.push(`[Download ball.nex](${BALL_URL})`)
-  if (passed && WALK_URL) links.push(`[Download walk.nex](${WALK_URL})`)
-  if (passed && PLAYER_URL) links.push(`[Download player.nex](${PLAYER_URL})`)
-  if (passed && GROUP_URL) links.push(`[Download group.nex](${GROUP_URL})`)
-  if (passed && SCROLL_URL) links.push(`[Download scroll.nex](${SCROLL_URL})`)
-  if (passed && LOOP_URL) links.push(`[Download loop.nex](${LOOP_URL})`)
+  if (passed && BALL_URL) links.push(`[Download 01-ball.nex](${BALL_URL})`)
+  if (passed && WALK_URL) links.push(`[Download 02-walk.nex](${WALK_URL})`)
+  if (passed && PLAYER_URL) links.push(`[Download 03-player.nex](${PLAYER_URL})`)
+  if (passed && GROUP_URL) links.push(`[Download 04-group.nex](${GROUP_URL})`)
+  if (passed && SCROLL_URL) links.push(`[Download 05-scroll.nex](${SCROLL_URL})`)
+  if (passed && LOOP_URL) links.push(`[Download 06-loop.nex](${LOOP_URL})`)
   await publish('JNEXT downloads', 'generic', links.join(' · '))
 }

@@ -67,48 +67,48 @@ jobs:
         id: ball
         uses: actions/upload-artifact@v7
         with:
-          name: bouncing-ball
-          path: examples/01-bouncing-ball/build/ball.nex
+          name: 01-bouncing-ball
+          path: examples/01-bouncing-ball/build/01-ball.nex
           if-no-files-found: error
 
       - name: Save the walking character
         id: walk
         uses: actions/upload-artifact@v7
         with:
-          name: walking-character
-          path: examples/02-walking-character/build/walk.nex
+          name: 02-walking-character
+          path: examples/02-walking-character/build/02-walk.nex
           if-no-files-found: error
 
       - name: Save player movement
         id: player
         uses: actions/upload-artifact@v7
         with:
-          name: player-movement
-          path: examples/03-player-movement/build/player.nex
+          name: 03-player-movement
+          path: examples/03-player-movement/build/03-player.nex
           if-no-files-found: error
 
       - name: Save the grouped fox
         id: group
         uses: actions/upload-artifact@v7
         with:
-          name: grouped-fox
-          path: examples/04-grouped-fox/build/group.nex
+          name: 04-grouped-fox
+          path: examples/04-grouped-fox/build/04-group.nex
           if-no-files-found: error
 
       - name: Save horizontal scrolling
         id: scroll
         uses: actions/upload-artifact@v7
         with:
-          name: horizontal-scrolling
-          path: examples/05-horizontal-scrolling/build/scroll.nex
+          name: 05-horizontal-scrolling
+          path: examples/05-horizontal-scrolling/build/05-scroll.nex
           if-no-files-found: error
 
       - name: Save the longer loop
         id: loop
         uses: actions/upload-artifact@v7
         with:
-          name: longer-loop
-          path: examples/06-longer-loop/build/loop.nex
+          name: 06-longer-loop
+          path: examples/06-longer-loop/build/06-loop.nex
           if-no-files-found: error
 
   preview:

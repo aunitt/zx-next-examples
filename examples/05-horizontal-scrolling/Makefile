@@ -1,20 +1,21 @@
 ZCC ?= zcc
 JNEXT ?= jnext
 COMPARE ?= compare
-EMULATOR = "$(JNEXT)" --no-sdcard --no-nextpi --no-esp --load build/scroll.nex
+OUTPUT = build/05-scroll
+EMULATOR = "$(JNEXT)" --no-sdcard --no-nextpi --no-esp --load $(OUTPUT).nex
 
 .PHONY: all run test clean
 all:
 	mkdir -p build
-	$(RM) build/scroll.nex build/scroll.map
-	$(ZCC) +zxn -clib=sdcc_iy -m scroll.c -o build/scroll -subtype=nex -create-app -Cz--clean
+	$(RM) $(OUTPUT).nex $(OUTPUT).map
+	$(ZCC) +zxn -clib=sdcc_iy -m scroll.c -o $(OUTPUT) -subtype=nex -create-app -Cz--clean
 
 run: all
 	$(EMULATOR)
 
 test: all
 	$(RM) build/*.png
-	$(EMULATOR) --headless --map build/scroll.map --script tests/scroll.jds \
+	$(EMULATOR) --headless --map $(OUTPUT).map --script tests/scroll.jds \
 		--delayed-automatic-exit-frames 530
 	@set -e; for pose in idle moving split before after last lap reverse stopped; do \
 		echo "Comparing $$pose.png"; \

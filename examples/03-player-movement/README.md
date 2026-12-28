@@ -8,7 +8,7 @@
 
 ## Try it
 
-In this directory run `make run`. On macOS, if JNEXT is outside your PATH, run `make run JNEXT=/Applications/jnext.app/Contents/MacOS/jnext`. You can also open the compiled `build/player.nex` in JNEXT or load it on a Next. No artwork files are needed at runtime.
+In this directory run `make run`. On macOS, if JNEXT is outside your PATH, run `make run JNEXT=/Applications/jnext.app/Contents/MacOS/jnext`. You can also open the compiled `build/03-player.nex` in JNEXT or load it on a Next. No artwork files are needed at runtime.
 
 For a gamepad in JNEXT, select the controller as the input source for joystick 1. The demo selects Kempston 1 for the first socket unless it already uses Mega Drive 1. Both modes report directions through port `$1F`. The second socket and video settings keep their original values.
 
