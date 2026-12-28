@@ -1,0 +1,11 @@
+# Screen checks only. Listen to the uninterrupted tune with make record.
+on frame 40 do screenshot "build/playing.png" end
+on frame 48 do press "1" for 22 end
+on frame 65 do screenshot "build/muted.png" end
+on frame 78 do press "1" for 4 end
+on frame 113 do press "SPACE" for 15 end
+on frame 140 do screenshot "build/paused.png" end
+on frame 145 do press "SPACE" for 4 end
+on frame 161 do press "r" for 5 end
+on frame 166 do screenshot "build/restart.png" end
+on frame 171 do exit 0 end

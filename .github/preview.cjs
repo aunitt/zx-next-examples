@@ -88,6 +88,13 @@ const stereo = [
   ['stopped', 'Space stops playback'],
 ]
 
+const tune = [
+  ['playing', 'Foxglove Lane with all three parts'],
+  ['muted', 'Listen to the pluck and bass without the lead'],
+  ['paused', 'Paused in the second bar'],
+  ['restart', 'Back to the first bar'],
+]
+
 function screen(directory, [file, label]) {
   const path = join(directory, file + '.png')
   if (!existsSync(path)) return `<section><h2>${label}</h2><p>No capture</p></section>`
@@ -148,6 +155,8 @@ function report(sha, passed) {
 <main>${gallery('08-ay-sound', sound)}</main>
 <h2>09 · Stereo footsteps</h2>
 <main>${gallery('09-stereo', stereo)}</main>
+<h2>10 · An AY tune</h2>
+<main>${gallery('10-ay-tune', tune)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {
