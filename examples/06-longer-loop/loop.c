@@ -8,16 +8,7 @@
 #include "../../shared/grouped_fox.h"
 #include "../../shared/controls.h"
 #include "../../shared/keycaps.h"
-
-enum {
-    FOX_X = (SCENE_WIDTH - FOX_SIZE) / 2,
-    LAYER_2_X_MSB = 0x71, MMU3_BASE = 0x6000,
-    STRIP_WIDTH = 80,
-    SCREEN_PAGE = 2 * FIRST_BANK,
-    STRIP_PAGE = SCREEN_PAGE + SCENE_WIDTH / COLUMNS_PER_PAGE
-};
-
-#include "landscape.h"
+#include "../../shared/landscape.h"
 
 /* The world consists of 320 visible columns followed by 80 hidden ones.
    Each part has its own first column and wraps at its own width. */

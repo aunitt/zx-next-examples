@@ -4,7 +4,7 @@
 
 Hold **P** to walk right. A cabin appears among the trees and the sun disappears completely before coming back into view. Hold **O** to retrace your steps. The cursor keys and a Kempston joystick on socket 1 work too.
 
-[Program](loop.c) · [Extra scenery](landscape.h) · [Original sunset](../../shared/scenery.h) · [JNEXT tests](tests/loop.jds)
+[Program](loop.c) · [Extra scenery](../../shared/landscape.h) · [Original sunset](../../shared/scenery.h) · [JNEXT tests](tests/loop.jds)
 
 Run `make run` here or `make run EXAMPLE=06-longer-loop` from the [repository root](../../README.md#build-and-run). On the Next, open `06-loop.nex` in the Browser.
 
