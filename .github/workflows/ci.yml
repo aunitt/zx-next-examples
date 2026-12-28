@@ -20,8 +20,8 @@ jobs:
       results: ${{ steps.results.outputs.artifact-url }}
       programs: ${{ steps.programs.outputs.artifact-url }}
     env:
-      # z88dk revision 3e7b1f9af0, pinned to the published multi-platform image.
-      Z88DK_IMAGE: z88dk/z88dk@sha256:59feb03408d239f04ca91e8538eed8b9debf4f13e6e72678b7adedfb1e8d5dea
+      # z88dk revision e886e1e829, pinned to the published multi-platform image.
+      Z88DK_IMAGE: z88dk/z88dk@sha256:79f354d66a54f6bae85ced29b3d3b60cd4b608293e3b86edc2e4d30bd37c39fd
       JNEXT_VERSION: 1.5.46
       JNEXT_SHA256: 658d07367394c1aad569c51a781afc6d57b6c04313c02ad6023844a9eb7b0020
 
