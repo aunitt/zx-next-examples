@@ -40,12 +40,18 @@ The [counter/timer circuit](https://wiki.specnext.dev/CTC) counts down. Channel 
 
 At a nominal 28 MHz, one tick takes about 9.14 microseconds. The counter wraps after about 2.34 ms. Keep the timed region short. A longer measurement would need a slower sampling strategy or a second counter to count wraps.
 
-| Method | Example JNEXT reading | Approximate time per exchange |
-| --- | ---: | ---: |
-| M · CPU (`memcpy`) | 66 ticks | 603 µs |
-| D · DMA | 19 ticks | 174 µs |
+## Results on the Next and in JNEXT
 
-These are readings from JNEXT 1.5.46 in core 3.03.03 mode. The stopwatch resolves whole ticks and the master clock depends on video timing. Compare the counts on your own machine. A faster exchange leaves more of the frame for other work.
+We measured one column exchange on a physical Spectrum Next KS3 running core 3.03.03 and in JNEXT 1.5.46 using its experimental 3.03.03 mode. The times in parentheses are estimates at 28 MHz.
+
+| Method | Physical KS3 | JNEXT |
+| --- | ---: | ---: |
+| M · CPU (`memcpy`) | 66 ticks (603 µs) | 66 ticks (603 µs) |
+| D · DMA | 22 ticks (201 µs) | 19 ticks (174 µs) |
+
+On the KS3, DMA completed the exchange in one third of the time `memcpy` took. That frees up 44 ticks (about 402 µs) per step for other work. The fox still moves one pixel per refresh.
+
+The CPU readings matched. DMA took three more ticks on the KS3 than in JNEXT. Compare the counts on your own machine. The timer measures whole ticks and the master clock depends on video timing.
 
 ## How the copies differ
 
