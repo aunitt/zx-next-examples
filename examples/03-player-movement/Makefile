@@ -1,20 +1,21 @@
 ZCC ?= zcc
 JNEXT ?= jnext
 COMPARE ?= compare
-EMULATOR = "$(JNEXT)" --no-sdcard --no-nextpi --no-esp --load build/player.nex
+OUTPUT = build/03-player
+EMULATOR = "$(JNEXT)" --no-sdcard --no-nextpi --no-esp --load $(OUTPUT).nex
 
 .PHONY: all run test clean
 all:
 	mkdir -p build
-	$(RM) build/player.nex build/player.map
-	$(ZCC) +zxn -clib=sdcc_iy -m player.c -o build/player -subtype=nex -create-app -Cz--clean
+	$(RM) $(OUTPUT).nex $(OUTPUT).map
+	$(ZCC) +zxn -clib=sdcc_iy -m player.c -o $(OUTPUT) -subtype=nex -create-app -Cz--clean
 
 run: all
 	$(EMULATOR)
 
 test: all
 	$(RM) build/*.png
-	$(EMULATOR) --headless --map build/player.map --script tests/player.jds \
+	$(EMULATOR) --headless --map $(OUTPUT).map --script tests/player.jds \
 		--delayed-automatic-exit-frames 810
 	@set -e; for pose in idle right both left blink edge joy-right joy-left; do \
 		echo "Comparing $$pose.png"; \

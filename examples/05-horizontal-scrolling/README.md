@@ -6,7 +6,7 @@ Hold **P** to walk right or **O** to walk left. The cursor keys and a Kempston j
 
 [Program](scroll.c) · [Scenery](../../shared/scenery.h) · [Grouped fox](../../shared/grouped_fox.h) · [Controls and animation](../../shared/controls.h) · [JNEXT tests](tests/scroll.jds)
 
-Run `make run` here or `make run EXAMPLE=05-horizontal-scrolling` from the [repository root](../../README.md#build-and-run). On the Next, open `scroll.nex` in the Browser.
+Run `make run` here or `make run EXAMPLE=05-horizontal-scrolling` from the [repository root](../../README.md#build-and-run). On the Next, open `05-scroll.nex` in the Browser.
 
 ## One screen of scenery
 

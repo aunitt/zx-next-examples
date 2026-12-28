@@ -142,7 +142,7 @@ module.exports = async ({ github, context }) => {
       ...target, name, type, body, commit_oid: pr.head.sha,
     })
 
-  const { TEST_RESULT, RESULTS_URL, BALL_URL, WALK_URL, PLAYER_URL, GROUP_URL, SCROLL_URL, LOOP_URL } = process.env
+  const { TEST_RESULT, RESULTS_URL, PROGRAMS_URL } = process.env
   const passed = TEST_RESULT === 'success'
   await publish('JNEXT screenshots', 'embedded_html', report(pr.head.sha, passed))
 
@@ -150,11 +150,6 @@ module.exports = async ({ github, context }) => {
   const run = `${context.payload.repository.html_url}/actions/runs/${context.runId}`
   const links = [`[View workflow run](${run})`]
   if (RESULTS_URL) links.push(`[Logs and screenshots](${RESULTS_URL})`)
-  if (passed && BALL_URL) links.push(`[Download ball.nex](${BALL_URL})`)
-  if (passed && WALK_URL) links.push(`[Download walk.nex](${WALK_URL})`)
-  if (passed && PLAYER_URL) links.push(`[Download player.nex](${PLAYER_URL})`)
-  if (passed && GROUP_URL) links.push(`[Download group.nex](${GROUP_URL})`)
-  if (passed && SCROLL_URL) links.push(`[Download scroll.nex](${SCROLL_URL})`)
-  if (passed && LOOP_URL) links.push(`[Download loop.nex](${LOOP_URL})`)
+  if (passed && PROGRAMS_URL) links.push(`[Download all examples (ZIP)](${PROGRAMS_URL})`)
   await publish('JNEXT downloads', 'generic', links.join(' · '))
 }

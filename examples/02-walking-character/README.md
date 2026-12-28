@@ -8,7 +8,7 @@ Watch the fox’s feet and scarf. At the far edge the fox turns towards you for 
 
 ## Try it
 
-From this directory, run `make run` to build and open the demo in JNEXT, or `make test` to check one round trip. See the [setup instructions](../../README.md#build-and-run) for the tools and the macOS command. The program loops until you reset or close the emulator.
+From this directory, run `make run` to build and open the demo in JNEXT, or `make test` to check one round trip. See the [setup instructions](../../README.md#build-and-run) for the tools and the macOS command. On the Next, open `02-walk.nex` in the Browser. The program loops until you reset or close the emulator.
 
 ## How it works
 

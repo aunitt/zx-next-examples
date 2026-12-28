@@ -6,6 +6,8 @@ The ball moves two pixels along each axis every refresh. The black Spectrum scre
 
 [Source](ball.c) · [Build and run](../../README.md#build-and-run) · [Emulator test](tests/bounce.jds)
 
+Run `make run` here to try the demo in JNEXT. On the Next, open `01-ball.nex` in the Browser.
+
 ## Follow one frame
 
 1. **Load the picture once.** In `load_ball`, each digit in the 16×16 drawing becomes a palette index by subtracting `'0'`. Index 0 is transparent. The other eight entries shade the ball from deep blue to white. Each pixel takes one byte, so pattern 0 uses 256 bytes of dedicated sprite memory.

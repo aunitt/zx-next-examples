@@ -6,7 +6,7 @@ Hold **P** to walk right. A cabin appears among the trees and the sun disappears
 
 [Program](loop.c) · [Extra scenery](landscape.h) · [Original sunset](../../shared/scenery.h) · [JNEXT tests](tests/loop.jds)
 
-Run `make run` here or `make run EXAMPLE=06-longer-loop` from the [repository root](../../README.md#build-and-run). On the Next, open `loop.nex` in the Browser.
+Run `make run` here or `make run EXAMPLE=06-longer-loop` from the [repository root](../../README.md#build-and-run). On the Next, open `06-loop.nex` in the Browser.
 
 ## Where do the extra 80 pixels go?
 

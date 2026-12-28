@@ -6,7 +6,7 @@ Try **O** and **P**, the cursor keys or a Kempston joystick on socket 1. Release
 
 [Program](group.c) · [Group code](../../shared/grouped_fox.h) · [Pixel art](../../shared/grouped_fox_art.h) · [Movement](../../shared/movement.h) · [Input and animation](../../shared/controls.h) · [Emulator tests](tests/group.jds)
 
-Run `make run` here or `make run EXAMPLE=04-grouped-fox` from the [repository root](../../README.md#build-and-run). On a Next, open `group.nex` in the Browser. All the artwork is in the file.
+Run `make run` here or `make run EXAMPLE=04-grouped-fox` from the [repository root](../../README.md#build-and-run). On a Next, open `04-group.nex` in the Browser. All the artwork is in the file.
 
 ## Same size, four times the detail
 
