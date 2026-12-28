@@ -20,8 +20,8 @@ jobs:
       results: ${{ steps.results.outputs.artifact-url }}
       programs: ${{ steps.programs.outputs.artifact-url }}
     env:
-      # zx-next-ci 0.1.2 includes z88dk 28293, JNEXT 1.5.46 and ImageMagick.
-      CI_IMAGE: ghcr.io/aunitt/zx-next-ci@sha256:6858b2d934554ca92cec13c0c6729c1f104aac2e3e8ad2c296f411d2036fbed1
+      # zx-next-ci 0.1.3 includes z88dk 28293, JNEXT 1.5.46 (LTO + PGO) and ImageMagick.
+      CI_IMAGE: ghcr.io/aunitt/zx-next-ci@sha256:ae03b3103102a55578e2709f4d04fc8054e1dad587268250210fc39c5d46b1dd
 
     steps:
       - uses: actions/checkout@v7

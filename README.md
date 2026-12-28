@@ -101,7 +101,7 @@ The [workflow](.github/workflows/ci.yml) pins the [zx-next-ci](https://github.co
 
 ```sh
 docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
-  -v "$PWD:/src" ghcr.io/aunitt/zx-next-ci:0.1.2 make test collect
+  -v "$PWD:/src" ghcr.io/aunitt/zx-next-ci:0.1.3 make test collect
 ```
 
 Each CI run saves available logs and PNGs in **test-results**. After the tests pass, `make collect` checks each example listed in the root Makefile for its expected `.nex` file. The workflow publishes **zx-next-examples** only if every program is present, non-empty and uniquely named. Same-repository pull requests include a screenshot preview under **Artifacts**.
