@@ -10,6 +10,7 @@
 #include "../../shared/keycaps.h"
 #include "../../shared/landscape.h"
 
+#include "ctc.h"
 #include "dma.h"
 
 /* Export the last sample for each method to the JNEXT debugger. */
@@ -56,20 +57,13 @@ static void exchange_columns(void)
     ZXN_WRITE_MMU2(old_screen);
 }
 
-/* Channel 0, timer mode, no interrupts. Divide the master clock by
-   256 so even the slower exchange fits in a single 8-bit count. */
-__sfr __banked __at 0x183b CTC0;
-enum { CONTROL = 1, RESET_TIMER = 2, CONSTANT_FOLLOWS = 4, DIVIDE_256 = 32 };
-
 static void swap_columns(void)
 {
     uint8_t elapsed;
 
-    CTC0 = CONTROL | RESET_TIMER | CONSTANT_FOLLOWS | DIVIDE_256;
-    CTC0 = 0;  /* Time constant 0 means 256. Counting starts now. */
+    ctc_start();
     exchange_columns();
-    elapsed = (uint8_t)(0 - CTC0);  /* The CTC counts down. */
-    CTC0 = CONTROL | RESET_TIMER;  /* Stop before updating the badges. */
+    elapsed = ctc_stop();
 
     if (use_dma) dma_ticks = elapsed;
     else memcpy_ticks = elapsed;
@@ -112,9 +106,7 @@ int main(void)
     set_scroll();
     draw_scenery(LOOPING_SCENE);
     draw_strip();
-    /* Two resets cover a channel still expecting a time constant. */
-    CTC0 = CONTROL | RESET_TIMER;
-    CTC0 = CONTROL | RESET_TIMER;
+    ctc_init();
     configure_dma();
     load_group();
     load_keycaps();

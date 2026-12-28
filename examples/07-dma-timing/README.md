@@ -4,7 +4,7 @@
 
 How much time does it take to bring one new column of the landscape on screen? Walk past the cabin from [Example 06](../06-longer-loop/) and switch copying methods as you go.
 
-[Program](timing.c) · [DMA commands](dma.h) · [Timing badges](meter.h) · [JNEXT monitor](watch.jds) · [Tests](tests/timing.jds)
+[Program](timing.c) · [CTC stopwatch](ctc.h) · [DMA commands](dma.h) · [Timing badges](meter.h) · [JNEXT monitor](watch.jds) · [Tests](tests/timing.jds)
 
 ## Try it
 
@@ -24,7 +24,17 @@ memcpy(screen, strip,  SCENE_HEIGHT);
 memcpy(strip,  saved,  SCENE_HEIGHT);
 ```
 
-In [timing.c](timing.c), `swap_columns()` starts the timer, calls `exchange_columns()` and reads the timer. That covers address calculations, switching and restoring the MMU pages, and all three copies including the DMA commands for each. The one-time device configuration, frame wait, input, scroll registers, fox and badges are outside the measurement.
+In [timing.c](timing.c), `main()` calls `ctc_init()` once. Each step then runs these three lines in `swap_columns()`.
+
+```c
+ctc_start();
+exchange_columns();
+elapsed = ctc_stop();
+```
+
+The [timer helpers](ctc.h) use plain `inline`. In this build ZSDCC puts the timer instructions directly in `swap_columns()`. The measurement includes the call to `exchange_columns()` and, on the DMA path, all three calls to `dma_copy()`.
+
+Both paths include address calculations, switching and restoring the MMU pages and copying the columns. The one-time device configuration, frame wait, input, scroll registers, fox and badges are outside the measurement.
 
 The [counter/timer circuit](https://wiki.specnext.dev/CTC) counts down. Channel 0 at port `$183B` runs in timer mode with interrupts disabled. Writing `$27` resets it and requests a time constant. Writing zero then starts a 256-count period. Each tick takes 256 master clocks. If the counter reads 190, 66 ticks have elapsed. The subtraction in C gives the same result by wrapping to an unsigned byte.
 
