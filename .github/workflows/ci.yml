@@ -2,7 +2,7 @@ name: ZX Next examples
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
     # Stacked examples can target another example branch.
     branches: [main, 'example-*']
