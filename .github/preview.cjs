@@ -78,6 +78,16 @@ const sound = [
   ['leaves', 'Rustling leaves with noise only'],
 ]
 
+const stereo = [
+  ['idle', 'Choose a position'],
+  ['left', 'Left on A'],
+  ['centre', 'Centre on B in ABC mode'],
+  ['right', 'Right on C in ABC mode'],
+  ['walk', 'Walking through the centre on C in ACB mode'],
+  ['replaced', 'Right interrupts the walk'],
+  ['stopped', 'Space stops playback'],
+]
+
 function screen(directory, [file, label]) {
   const path = join(directory, file + '.png')
   if (!existsSync(path)) return `<section><h2>${label}</h2><p>No capture</p></section>`
@@ -136,6 +146,8 @@ function report(sha, passed) {
 <main>${gallery('07-dma-timing', timing)}</main>
 <h2>08 · AY sound effects</h2>
 <main>${gallery('08-ay-sound', sound)}</main>
+<h2>09 · Stereo footsteps</h2>
+<main>${gallery('09-stereo', stereo)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {

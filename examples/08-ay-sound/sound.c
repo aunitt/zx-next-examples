@@ -6,20 +6,8 @@
 #include <sys/ioctl.h>
 
 #include "../../shared/frame.h"
+#include "../../shared/ay.h"
 #include "effects.h"
-
-enum {
-    TONE_A_FINE = 0, TONE_A_COARSE = 1, NOISE_PERIOD = 6, MIXER = 7,
-    VOLUME_A = 8, VOLUME_B = 9, VOLUME_C = 10,
-    AY0_MONO = 0x20  /* NextReg $09, bit 5 */
-};
-
-/* Select the register at $FFFD, then write its value at $BFFD. */
-static void ay_write(uint8_t reg, uint8_t value)
-{
-    IO_AY_REG = reg;
-    IO_AY_DAT = value;
-}
 
 static void play_step(const Step *step)
 {

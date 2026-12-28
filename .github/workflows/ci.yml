@@ -48,6 +48,8 @@ jobs:
             setup.log
             test.log
             examples/*/build/*.png
+            examples/09-stereo/build/stereo.wav
+            examples/09-stereo/build/registers.csv
 
       - name: Save all examples in one ZIP
         id: programs

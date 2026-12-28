@@ -1,13 +1,3 @@
-/* Each row lasts a number of video frames. Zero in a period column
-   means "switch that source off" in our player. A zero duration ends
-   the effect. The AY keeps sounding between writes. */
-typedef struct {
-    uint8_t frames;
-    uint16_t tone;
-    uint8_t noise;
-    uint8_t volume;
-} Step;
-
 /*                      frames, tone, noise, volume */
 static const Step jump[] = {
     {2, 490, 0, 12}, {2, 405, 0, 12}, {2, 330, 0, 12},
@@ -34,12 +24,4 @@ static const Step leaves[] = {
     {3, 0, 5,  9}, {3, 0, 3,  7}, {4, 0, 2,  4}, {0}
 };
 
-/* A quiet scuff leads into a low, falling thud. Mix noise back in
-   as the tone fades. The second foot lands a little lower. */
-static const Step steps[] = {
-    {1,    0, 29,  8}, {1, 870, 0, 11}, {1, 1040, 0, 10},
-    {1, 1180, 31,  9}, {2,   0, 31, 6},
-    {8,    0,  0,  0},
-    {1,    0, 27,  8}, {1, 940, 0, 11}, {1, 1110, 0,  9},
-    {1, 1270, 30,  8}, {2,   0, 31, 6}, {0}
-};
+#include "../../shared/footsteps.h"
