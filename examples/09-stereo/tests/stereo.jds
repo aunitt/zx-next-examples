@@ -1,0 +1,24 @@
+# First play the three keys in the normal ABC order. Hold 1 past the end.
+on frame 30 do screenshot "build/idle.png" end
+on frame 35 do press "1" for 25 end
+on frame 40 do screenshot "build/left.png" end
+on frame 70 do press "2" for 4 end
+on frame 75 do screenshot "build/centre.png" end
+on frame 105 do press "3" for 4 end
+on frame 110 do screenshot "build/right.png" end
+
+# Now swap B and C and start from mono. The walk should still go L, C, R.
+on frame 132 do
+    set nextreg[8] = nextreg[8] | 0x20
+    set nextreg[9] = nextreg[9] | 0x20
+end
+on frame 140 do press "4" for 4 end
+on frame 173 do
+    assert (nextreg[9] & 0x20) == 0 "AY 0 is in stereo during the walk"
+    screenshot "build/walk.png"
+end
+on frame 225 do
+    assert (nextreg[9] & 0x20) == 0x20 "Restore mono after walking"
+    assert (nextreg[8] & 0x20) == 0x20 "Preserve ACB"
+end
+on frame 235 do exit 0 end

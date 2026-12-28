@@ -52,6 +52,12 @@ Hold **P** to walk, then tap **D** for DMA or **M** for `memcpy`. The two number
 
 Press **1–5** to play five effects on a single AY channel. **Space** stops the sound. Watch the pitch and volume change as the effect plays. [Read the walkthrough](examples/08-ay-sound/) or [explore the sound tables](examples/08-ay-sound/effects.h).
 
+## [09 · Stereo footsteps](examples/09-stereo/)
+
+[![The footsteps are playing on the left speaker](examples/09-stereo/tests/left.png)](examples/09-stereo/)
+
+Press **1**, **2** or **3** to hear the same footsteps on the left, in the centre or on the right. Press **4** to walk across the stereo field. [Read the walkthrough](examples/09-stereo/) or [see how the test checks the recorded sound](examples/09-stereo/tests/check_stereo.c).
+
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
@@ -68,10 +74,11 @@ Press **1–5** to play five effects on a single AY channel. **Space** stops the
 | `06-longer-loop` | `06-loop.nex` |
 | `07-dma-timing` | `07-timing.nex` |
 | `08-ay-sound` | `08-sound.nex` |
+| `09-stereo` | `09-stereo.nex` |
 
 ## Build and run
 
-Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command.
+Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. Example 09 also needs a native C99 compiler (`cc` or set `HOSTCC`) to test the recorded audio.
 
 Keep [shared/](shared/) alongside `examples/` when building from source. The [shared compiler settings](shared/compiler.mk) make ZSDCC warnings fail the build locally and in CI.
 
@@ -90,7 +97,8 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=06-longer-loop` | Walk past the cabin on a longer loop |
 | `make run EXAMPLE=07-dma-timing` | Compare CPU and DMA timing on screen and in the debugger log |
 | `make run EXAMPLE=08-ay-sound` | Play five AY effects from the keyboard |
-| `make test` | Rebuild all examples, test motion, input and AY writes, and compare rendered frames |
+| `make run EXAMPLE=09-stereo` | Listen to footsteps moving from left to right |
+| `make test` | Rebuild all examples, test motion, input, AY writes and stereo audio, and compare rendered frames |
 | `make clean` | Remove local build output |
 
 If JNEXT is outside your PATH, pass its executable path to Make. On macOS, for example, run `make run EXAMPLE=02-walking-character JNEXT=/Applications/jnext.app/Contents/MacOS/jnext`.
@@ -104,7 +112,7 @@ docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
   -v "$PWD:/src" ghcr.io/aunitt/zx-next-ci:0.1.3 make test collect
 ```
 
-Each CI run saves available logs and PNGs in **test-results**. After the tests pass, `make collect` checks each example listed in the root Makefile for its expected `.nex` file. The workflow publishes **zx-next-examples** only if every program is present, non-empty and uniquely named. Same-repository pull requests include a screenshot preview under **Artifacts**.
+Each CI run saves available logs, PNGs and the stereo WAV in **test-results**. After the tests pass, `make collect` checks each example listed in the root Makefile for its expected `.nex` file. The workflow publishes **zx-next-examples** only if every program is present, non-empty and uniquely named. Same-repository pull requests include a screenshot preview under **Artifacts**.
 
 Looking for a minimal project with keyboard input? See [Hello World for the Next](https://github.com/aunitt/zx-next-hello-world).
 

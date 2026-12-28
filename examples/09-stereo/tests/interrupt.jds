@@ -1,0 +1,20 @@
+# Interrupt a walk while playing from a mono starting configuration.
+on frame 28 do set nextreg[9] = nextreg[9] | 0x20 end
+on frame 30 do press "4" end
+on frame 33 do
+    assert (nextreg[9] & 0x20) == 0 "Walk started"
+    press "3"
+end
+on frame 36 do
+    screenshot "build/replaced.png"
+    press "SPACE"
+end
+on frame 39 do release "SPACE" end
+on frame 42 do
+    assert (nextreg[9] & 0x20) == 0x20 "Restore mono even after interruption"
+    screenshot "build/stopped.png"
+end
+on frame 64 do
+    assert (nextreg[9] & 0x20) == 0x20 "Held keys must not restart playback"
+    exit 0
+end
