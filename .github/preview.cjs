@@ -72,6 +72,12 @@ const timing = [
   ['reverse', 'Reverse lap with a mid-walk switch'],
 ]
 
+const sound = [
+  ['idle', 'Choose an effect'],
+  ['jump', 'Jump with tone only'],
+  ['leaves', 'Rustling leaves with noise only'],
+]
+
 function screen(directory, [file, label]) {
   const path = join(directory, file + '.png')
   if (!existsSync(path)) return `<section><h2>${label}</h2><p>No capture</p></section>`
@@ -128,6 +134,8 @@ function report(sha, passed) {
 <main>${gallery('06-longer-loop', loop)}</main>
 <h2>07 · Timing memcpy and DMA</h2>
 <main>${gallery('07-dma-timing', timing)}</main>
+<h2>08 · AY sound effects</h2>
+<main>${gallery('08-ay-sound', sound)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {
