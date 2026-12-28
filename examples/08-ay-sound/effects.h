@@ -34,8 +34,12 @@ static const Step leaves[] = {
     {3, 0, 5,  9}, {3, 0, 3,  7}, {4, 0, 2,  4}, {0}
 };
 
-/* A quiet gap separates two slightly different footfalls. */
+/* A quiet scuff leads into a low, falling thud. Mix noise back in
+   as the tone fades. The second foot lands a little lower. */
 static const Step steps[] = {
-    {1, 0,  9, 12}, {2, 0, 20, 11}, {3, 0, 24, 7}, {8, 0, 0, 0},
-    {1, 0, 12, 12}, {2, 0, 26, 10}, {3, 0, 30, 6}, {0}
+    {1,    0, 29,  8}, {1, 870, 0, 11}, {1, 1040, 0, 10},
+    {1, 1180, 31,  9}, {2,   0, 31, 6},
+    {8,    0,  0,  0},
+    {1,    0, 27,  8}, {1, 940, 0, 11}, {1, 1110, 0,  9},
+    {1, 1270, 30,  8}, {2,   0, 31, 6}, {0}
 };

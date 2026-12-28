@@ -69,9 +69,16 @@ on frame 129 do
 end
 on frame 160 do assert volume == 0 "Leaves end" end
 on frame 168 do press "5" for 4 end
-on frame 172 do assert mixer == 55 and volume > 0 "First footfall" end
+on frame 169 do
+    assert mixer == 55 and noise >= 24 and volume == 8 "Quiet scuff before the thud"
+end
+on frame 171 do
+    assert mixer == 62 and coarse * 256 + fine >= 1000 and volume > 0 "Low first footfall"
+end
 on frame 180 do assert volume == 0 "Gap between steps" end
-on frame 186 do assert volume > 0 and starts == 6 "Second footfall" end
+on frame 185 do
+    assert mixer == 62 and coarse * 256 + fine >= 1000 and volume > 0 and starts == 6 "Low second footfall"
+end
 on frame 193 do
     assert volume == 0 and mixer == 63 "Footsteps end"
     press "4"

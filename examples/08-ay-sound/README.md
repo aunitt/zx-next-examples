@@ -16,7 +16,7 @@ Run `make run` here or `make run EXAMPLE=08-ay-sound` from the [repository root]
 | **2** | Landing | A burst of noise over a falling tone |
 | **3** | Collect apple | A bright attack with a higher, ringing tail |
 | **4** | Rustling leaves | Two swells of noise |
-| **5** | Footsteps | Two different taps with a gap between them |
+| **5** | Footsteps | A quiet scuff and a low thud for each foot |
 | **Space** | Silence | Stops the current effect |
 
 Tap a number to play once. Holding it won't repeat the sound. Try pressing **4** and then **1** before the rustle finishes. The jump takes over immediately because there's only one voice.
