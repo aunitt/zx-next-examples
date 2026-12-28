@@ -34,10 +34,16 @@ Keep the 32×32 footprint and draw four times as many pixels. Move, animate and 
 
 Scroll a single 320×256 Layer 2 picture with two register writes per step. [Read the walkthrough](examples/05-horizontal-scrolling/) or [jump to the C code](examples/05-horizontal-scrolling/scroll.c).
 
+## [06 · A longer loop](examples/06-longer-loop/)
+
+[![A little cabin comes into view as the fox walks around a 400-pixel landscape.](examples/06-longer-loop/preview.gif)](examples/06-longer-loop/)
+
+Extend the sunset by 80 pixels. Swap one column at a time to scroll a 400-pixel world through the same 320-pixel display. [Read the walkthrough](examples/06-longer-loop/) or [jump to the C code](examples/06-longer-loop/loop.c).
+
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
-2. While signed in to GitHub, download **bouncing-ball**, **walking-character**, **player-movement**, **grouped-fox** or **horizontal-scrolling**. Unzip the artifact to get `ball.nex`, `walk.nex`, `player.nex`, `group.nex` or `scroll.nex`.
+2. While signed in to GitHub, download **bouncing-ball**, **walking-character**, **player-movement**, **grouped-fox**, **horizontal-scrolling** or **longer-loop**. Unzip the artifact to get `ball.nex`, `walk.nex`, `player.nex`, `group.nex`, `scroll.nex` or `loop.nex`.
 3. In JNEXT, choose **Open** and select the file. From a terminal, use `jnext --no-sdcard --load player.nex` or substitute another example’s filename. The demo loops until you reset the machine or close the emulator.
 
 ## Build and run
@@ -56,6 +62,7 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=03-player-movement` | Control the fox in JNEXT |
 | `make run EXAMPLE=04-grouped-fox` | Control the four-sprite fox |
 | `make run EXAMPLE=05-horizontal-scrolling` | Scroll the sunset under the fox |
+| `make run EXAMPLE=06-longer-loop` | Walk past the cabin on a longer loop |
 | `make test` | Rebuild all examples, test motion and input, and compare rendered frames |
 | `make clean` | Remove local build output |
 

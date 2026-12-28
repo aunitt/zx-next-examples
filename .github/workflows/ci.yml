@@ -4,7 +4,8 @@ on:
   push:
     branches: ['**']
   pull_request:
-    branches: [main]
+    # Stacked examples can target another example branch.
+    branches: [main, 'example-*']
 
 permissions:
   contents: read
@@ -22,6 +23,7 @@ jobs:
       player: ${{ steps.player.outputs.artifact-url }}
       group: ${{ steps.group.outputs.artifact-url }}
       scroll: ${{ steps.scroll.outputs.artifact-url }}
+      loop: ${{ steps.loop.outputs.artifact-url }}
     env:
       # z88dk revision 3e7b1f9af0, pinned to the published multi-platform image.
       Z88DK_IMAGE: z88dk/z88dk@sha256:59feb03408d239f04ca91e8538eed8b9debf4f13e6e72678b7adedfb1e8d5dea
@@ -101,6 +103,14 @@ jobs:
           path: examples/05-horizontal-scrolling/build/scroll.nex
           if-no-files-found: error
 
+      - name: Save the longer loop
+        id: loop
+        uses: actions/upload-artifact@v7
+        with:
+          name: longer-loop
+          path: examples/06-longer-loop/build/loop.nex
+          if-no-files-found: error
+
   preview:
     name: Publish JNEXT screenshots
     needs: test
@@ -133,5 +143,6 @@ jobs:
           PLAYER_URL: ${{ needs.test.outputs.player }}
           GROUP_URL: ${{ needs.test.outputs.group }}
           SCROLL_URL: ${{ needs.test.outputs.scroll }}
+          LOOP_URL: ${{ needs.test.outputs.loop }}
         with:
           script: await require('./.github/preview.cjs')({ github, context })

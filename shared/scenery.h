@@ -139,12 +139,15 @@ static void draw_path(uint8_t *column, uint16_t x, uint16_t noise)
     if (noise % 4 == 0) path[SURFACE + 2 + texture] = HIGHLIGHT;
 }
 
+/* Layer 2 starts at bank 9. Each 8 KiB page contains 32 whole columns.
+   Example 06 also uses this layout for its off-screen strip. */
+enum {
+    LAYER2_CONTROL = 0x70, MODE_320_256 = 0x10, FIRST_BANK = 9,
+    MMU2_BASE = 0x4000, COLUMNS_PER_PAGE = 8192 / SCENE_HEIGHT
+};
+
 static void draw_scenery(uint8_t scene)
 {
-    enum {
-        LAYER2_CONTROL = 0x70, MODE_320_256 = 0x10, FIRST_BANK = 9,
-        MMU2_BASE = 0x4000, COLUMNS_PER_PAGE = 8192 / SCENE_HEIGHT
-    };
     uint8_t old_page = ZXN_READ_MMU2();
     uint16_t x, noise = 341;
 
