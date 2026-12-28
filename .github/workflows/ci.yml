@@ -20,32 +20,23 @@ jobs:
       results: ${{ steps.results.outputs.artifact-url }}
       programs: ${{ steps.programs.outputs.artifact-url }}
     env:
-      # z88dk revision 3e7b1f9af0, pinned to the published multi-platform image.
-      Z88DK_IMAGE: z88dk/z88dk@sha256:59feb03408d239f04ca91e8538eed8b9debf4f13e6e72678b7adedfb1e8d5dea
-      JNEXT_VERSION: 1.5.46
-      JNEXT_SHA256: 658d07367394c1aad569c51a781afc6d57b6c04313c02ad6023844a9eb7b0020
+      # zx-next-ci 0.1.2 includes z88dk 28293, JNEXT 1.5.46 and ImageMagick.
+      CI_IMAGE: ghcr.io/aunitt/zx-next-ci@sha256:6858b2d934554ca92cec13c0c6729c1f104aac2e3e8ad2c296f411d2036fbed1
 
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - name: Install JNEXT and ImageMagick
+      - name: Pull the pinned build and test image
         shell: bash
-        run: |
-          exec > >(tee setup.log) 2>&1
-          package="jnext_${JNEXT_VERSION}_ubuntu24.04_amd64.deb"
-          curl -fsSL --retry 3 "https://github.com/jorgegv/jnext/releases/download/v${JNEXT_VERSION}/$package" -o "$RUNNER_TEMP/jnext.deb"
-          echo "$JNEXT_SHA256  $RUNNER_TEMP/jnext.deb" | sha256sum --check
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends imagemagick "$RUNNER_TEMP/jnext.deb"
+        run: docker pull "$CI_IMAGE" 2>&1 | tee setup.log
 
-      - name: Compile and test all examples
+      - name: Compile, test and collect all examples
         shell: bash
         run: |
-          # Mount the checkout so each example can include ../../shared.
-          compiler="docker run --rm --user $(id -u):$(id -g) -v $PWD:$PWD -w \$(CURDIR) $Z88DK_IMAGE zcc"
-          make test ZCC="$compiler" 2>&1 | tee test.log
+          docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$PWD:/src" "$CI_IMAGE" make test collect 2>&1 | tee test.log
 
       - name: Save logs and screenshots
         id: results
@@ -57,9 +48,6 @@ jobs:
             setup.log
             test.log
             examples/*/build/*.png
-
-      - name: Collect all tested programs
-        run: make collect
 
       - name: Save all examples in one ZIP
         id: programs
