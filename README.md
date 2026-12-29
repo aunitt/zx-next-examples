@@ -74,7 +74,13 @@ Press **A** to hear two birds answer each other, then **Space** to send a bird a
 
 [![Foxglove Lane with counters for elapsed and missed frames](examples/12-line-interrupt/tests/playing.png)](examples/12-line-interrupt/)
 
-Wake the CPU once per frame with a line interrupt. Pause the tune and watch the clock keep counting, then press **S** to skip three updates. Press **C** to clear the counters. [Read the walkthrough](examples/12-line-interrupt/) or [see the interrupt handler](examples/12-line-interrupt/interrupt.c).
+Wake the CPU once per frame with a line interrupt. Pause the tune and watch the clock keep counting, then press **S** to skip three updates. Press **C** to clear the counters. [Read the walkthrough](examples/12-line-interrupt/) or [see the interrupt handler](shared/line_interrupt.h).
+
+## [13 · CTC music clock](examples/13-ctc-music/)
+
+[![Foxglove Lane with separate counts for video frames, music ticks and missed updates](examples/13-ctc-music/tests/skipped.png)](examples/13-ctc-music/)
+
+Press **S** again. The screen skips three updates, but the music keeps playing in time. A pair of CTC channels now drives the tune independently of the display. [Read the walkthrough](examples/13-ctc-music/) or [see the music interrupt](examples/13-ctc-music/music.c).
 
 ## Try it without a compiler
 
@@ -96,6 +102,7 @@ Wake the CPU once per frame with a line interrupt. Pause the tune and watch the 
 | `10-ay-tune` | `10-tune.nex` |
 | `11-dac-birdsong` | `11-birds.nex` |
 | `12-line-interrupt` | `12-interrupt.nex` |
+| `13-ctc-music` | `13-ctc.nex` |
 
 ## Build and run
 
@@ -122,6 +129,7 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=10-ay-tune` | Play Foxglove Lane and mute individual voices |
 | `make run EXAMPLE=11-dac-birdsong` | Play sampled bird calls through the DACs |
 | `make run EXAMPLE=12-line-interrupt` | Play Foxglove Lane with a line interrupt and frame counters |
+| `make run EXAMPLE=13-ctc-music` | Keep the music playing through missed display updates |
 | `make test` | Rebuild all examples, check motion, input, AY writes, stereo audio, DAC transfers and interrupt timing, and compare rendered frames |
 | `make clean` | Remove local build output |
 

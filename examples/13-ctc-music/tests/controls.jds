@@ -1,0 +1,76 @@
+# Each tick writes AY volume A once. Anchor deadlines to the CTC start
+# write so a late tick cannot move the next deadline. Allow 16,000
+# master clocks for interrupt latency, new notes and the first volume.
+var selected = 0
+var due = 0
+var writes = 0
+var before = 0
+on io_write 0x183b when VALUE == 175 do
+    set due = CYCLE + 560000
+end
+on io_write 0xfffd do set selected = VALUE end
+on io_write 0xbffd when selected == 8 and due != 0 do
+    assert CYCLE >= due and CYCLE - due < 16000 "Expected one AY update per 560,000 clocks"
+    set due = due + 560000
+    set writes = writes + 1
+end
+
+on frame 40 do
+    assert (nextreg[0xc0] & 0xe7) == 5 "Hardware IM 2 with prefix zero"
+    assert nextreg[0xc4] == 2 and nextreg[0xc5] == 2 and nextreg[0xc6] == 0 "Only line and CTC 1 enabled"
+    assert mem16[@missed_frames] == 0 and writes > 35 "Music and screen running"
+    screenshot "build/playing.png"
+end
+
+# The main loop is asleep during the three skipped updates.
+on frame 55 do press "s" for 15 end
+on frame 56 do set before = writes end
+on frame 59 do
+    assert mem16[@elapsed_frames] == 56 "Display still waiting"
+    assert writes >= before + 2 "AY writes continued during the stall"
+end
+on frame 80 do
+    assert mem16[@elapsed_frames] == 80 and mem16[@missed_frames] == 3 "One skip for a held S"
+    screenshot "build/skipped.png"
+end
+
+# Switch the emulated display from 50 to 60 Hz. Deadlines stay fixed.
+on frame 400 do
+    assert writes > 395 and writes < 410 "About one tick per frame at 50 Hz"
+    set before = writes
+    set nextreg[5] = nextreg[5] | 4
+end
+on frame 520 do press "s" for 12 end
+on frame 600 do
+    assert writes - before > 160 and writes - before < 180 "Fewer music ticks than display frames at 60 Hz"
+    assert mem16[@missed_frames] == 6 "Three more skips at 60 Hz"
+    screenshot "build/faster.png"
+end
+on frame 650 do press "c" for 15 end
+on frame 660 do
+    assert mem16[@elapsed_frames] == 9 and mem16[@missed_frames] == 0 "C cleared once"
+    assert mem16[@music_ticks] > 5 and mem16[@music_ticks] < 10 "Music counter restarted while playing"
+end
+
+# The pause itself writes silence. Stop checking deadlines just before it.
+on frame 850 do
+    assert writes > 768 "More than one eight-bar loop"
+    log "Verified %u AY updates through two stalls and a refresh change", writes
+    set due = 0
+    press "SPACE" for 10
+end
+on frame 855 do set before = mem16[@music_ticks] end
+on frame 880 do
+    assert mem16[@music_ticks] == before "Pause freezes the tune"
+    screenshot "build/paused.png"
+end
+on frame 910 do press "c" for 12 end
+on frame 916 do
+    assert mem16[@elapsed_frames] == 5 and mem16[@music_ticks] == 0 "Clear while paused"
+    screenshot "build/cleared.png"
+end
+on frame 930 do press "r" for 4 end
+on frame 950 do
+    assert mem16[@music_ticks] > 10 and mem16[@elapsed_frames] == 39 "Restart resumes without clearing"
+    exit 0
+end
