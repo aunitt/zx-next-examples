@@ -1,4 +1,4 @@
-EXAMPLES = 01-bouncing-ball 02-walking-character 03-player-movement 04-grouped-fox 05-horizontal-scrolling 06-longer-loop 07-dma-timing 08-ay-sound 09-stereo 10-ay-tune 11-dac-birdsong
+EXAMPLES = 01-bouncing-ball 02-walking-character 03-player-movement 04-grouped-fox 05-horizontal-scrolling 06-longer-loop 07-dma-timing 08-ay-sound 09-stereo 10-ay-tune 11-dac-birdsong 12-line-interrupt
 EXAMPLE ?= 01-bouncing-ball
 
 .PHONY: all test clean run

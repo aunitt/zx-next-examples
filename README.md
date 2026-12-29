@@ -62,13 +62,19 @@ Press **1**, **2** or **3** to hear the same footsteps on the left, in the centr
 
 [![Foxglove Lane playing on three AY voices with the current column highlighted](examples/10-ay-tune/tests/playing.png)](examples/10-ay-tune/)
 
-Listen to **Foxglove Lane**, an original eight-bar loop. Follow the highlighted notes and press **1–3** to switch each part on or off. [Read the walkthrough](examples/10-ay-tune/) or [explore the score](examples/10-ay-tune/score.h).
+Listen to **Foxglove Lane**, an original eight-bar loop. Follow the highlighted notes and press **1–3** to switch each part on or off. [Read the walkthrough](examples/10-ay-tune/) or [explore the score](shared/foxglove_score.h).
 
 ## [11 · DAC birdsong](examples/11-dac-birdsong/)
 
 [![A bird flies past three perches as the right bird answers](examples/11-dac-birdsong/tests/reply.png)](examples/11-dac-birdsong/)
 
 Press **A** to hear two birds answer each other, then **Space** to send a bird across the sky. Timed DMA feeds the DACs while the CPU animates the sprites. [Read the walkthrough](examples/11-dac-birdsong/) or [see the DMA setup](examples/11-dac-birdsong/dac.h).
+
+## [12 · Line interrupts](examples/12-line-interrupt/)
+
+[![Foxglove Lane with counters for elapsed and missed frames](examples/12-line-interrupt/tests/playing.png)](examples/12-line-interrupt/)
+
+Wake the CPU once per frame with a line interrupt. Pause the tune and watch the clock keep counting, then press **S** to skip three updates. Press **C** to clear the counters. [Read the walkthrough](examples/12-line-interrupt/) or [see the interrupt handler](examples/12-line-interrupt/interrupt.c).
 
 ## Try it without a compiler
 
@@ -89,6 +95,7 @@ Press **A** to hear two birds answer each other, then **Space** to send a bird a
 | `09-stereo` | `09-stereo.nex` |
 | `10-ay-tune` | `10-tune.nex` |
 | `11-dac-birdsong` | `11-birds.nex` |
+| `12-line-interrupt` | `12-interrupt.nex` |
 
 ## Build and run
 
@@ -114,7 +121,8 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=09-stereo` | Listen to footsteps moving from left to right |
 | `make run EXAMPLE=10-ay-tune` | Play Foxglove Lane and mute individual voices |
 | `make run EXAMPLE=11-dac-birdsong` | Play sampled bird calls through the DACs |
-| `make test` | Rebuild all examples, check motion, input, AY writes, stereo audio and DAC transfers, and compare rendered frames |
+| `make run EXAMPLE=12-line-interrupt` | Play Foxglove Lane with a line interrupt and frame counters |
+| `make test` | Rebuild all examples, check motion, input, AY writes, stereo audio, DAC transfers and interrupt timing, and compare rendered frames |
 | `make clean` | Remove local build output |
 
 If JNEXT is outside your PATH, pass its executable path to Make. On macOS, for example, run `make run EXAMPLE=02-walking-character JNEXT=/Applications/jnext.app/Contents/MacOS/jnext`.
