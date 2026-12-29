@@ -1,0 +1,25 @@
+# Check the clock independently of the music and the screen.
+on frame 40 do
+    assert (nextreg[0xc0] & 0xe7) == 5 "Hardware IM 2 with vector prefix zero"
+    assert nextreg[0xc4] == 2 and nextreg[0xc5] == 0 and nextreg[0xc6] == 0 "Only the line source enabled"
+    assert (nextreg[0x22] & 7) == 6 and nextreg[0x23] == 224 "Line 224, ULA interrupt off"
+    assert mem16[@elapsed_frames] == 40 and mem16[@missed_frames] == 0 "One interrupt per frame"
+    screenshot "build/playing.png"
+end
+
+# Eight bars x 16 columns x six frames, plus the start of the next loop.
+on frame 775 do
+    assert mem16[@elapsed_frames] == 775 and mem16[@missed_frames] == 0 "No dropped updates over a loop"
+    press "SPACE" for 12
+end
+on frame 800 do
+    assert mem16[@elapsed_frames] == 800 and mem16[@missed_frames] == 0 "Clock runs through pause"
+    screenshot "build/paused.png"
+    press "r" for 4
+end
+on frame 810 do press "s" for 18 end
+on frame 835 do
+    assert mem16[@elapsed_frames] == 835 and mem16[@missed_frames] == 3 "One skip per press, even when held"
+    screenshot "build/skipped.png"
+end
+on frame 840 do exit 0 end

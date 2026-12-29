@@ -104,6 +104,12 @@ const birds = [
   ['stopped', 'Automatic mode off'],
 ]
 
+const interrupt = [
+  ['playing', 'One line interrupt per frame'],
+  ['paused', 'The clock keeps running through pause'],
+  ['skipped', 'Three missed updates after holding S'],
+]
+
 function screen(directory, [file, label]) {
   const path = join(directory, file + '.png')
   if (!existsSync(path)) return `<section><h2>${label}</h2><p>No capture</p></section>`
@@ -168,6 +174,8 @@ function report(sha, passed) {
 <main>${gallery('10-ay-tune', tune)}</main>
 <h2>11 · DAC birdsong</h2>
 <main>${gallery('11-dac-birdsong', birds)}</main>
+<h2>12 · Line interrupts</h2>
+<main>${gallery('12-line-interrupt', interrupt)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {
