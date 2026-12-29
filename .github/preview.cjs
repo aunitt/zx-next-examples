@@ -95,6 +95,15 @@ const tune = [
   ['restart', 'Back to the first bar'],
 ]
 
+const birds = [
+  ['idle', 'Three birds on their perches'],
+  ['left', 'Call on the left'],
+  ['centre', 'Both speakers while a bird flies past'],
+  ['right', 'Reply on the right'],
+  ['reply', 'Automatic call and response'],
+  ['stopped', 'Automatic mode off'],
+]
+
 function screen(directory, [file, label]) {
   const path = join(directory, file + '.png')
   if (!existsSync(path)) return `<section><h2>${label}</h2><p>No capture</p></section>`
@@ -157,6 +166,8 @@ function report(sha, passed) {
 <main>${gallery('09-stereo', stereo)}</main>
 <h2>10 · An AY tune</h2>
 <main>${gallery('10-ay-tune', tune)}</main>
+<h2>11 · DAC birdsong</h2>
+<main>${gallery('11-dac-birdsong', birds)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {

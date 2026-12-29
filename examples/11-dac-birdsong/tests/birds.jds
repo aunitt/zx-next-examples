@@ -1,0 +1,21 @@
+# Holding 1 past the last byte must still play the sample just once.
+on frame 80 do
+    assert (nextreg[8] & 8) == 8 "DACs enabled"
+    screenshot "build/idle.png"
+end
+on frame 90 do press "1" for 60 end
+on frame 100 do screenshot "build/left.png" end
+on frame 160 do press "2" for 3 end
+on frame 165 do press "SPACE" for 4 end
+on frame 193 do screenshot "build/centre.png" end
+on frame 227 do press "3" for 3 end
+on frame 241 do screenshot "build/right.png" end
+
+# Two exchanges, the second with a different DMA rate for each bird.
+on frame 300 do press "a" for 9 end
+on frame 315 do press "SPACE" for 4 end
+on frame 391 do screenshot "build/reply.png" end
+on frame 633 do press "a" for 3 end
+# Wait past the point where the next call would have started.
+on frame 800 do screenshot "build/stopped.png" end
+on frame 805 do exit 0 end

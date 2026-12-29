@@ -50,6 +50,8 @@ jobs:
             examples/*/build/*.png
             examples/09-stereo/build/stereo.wav
             examples/09-stereo/build/registers.csv
+            examples/11-dac-birdsong/build/birds.wav
+            examples/11-dac-birdsong/build/dac.csv
 
       - name: Save all examples in one ZIP
         id: programs
