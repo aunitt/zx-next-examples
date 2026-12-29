@@ -58,6 +58,12 @@ Press **1–5** to play five effects on a single AY channel. **Space** stops the
 
 Press **1**, **2** or **3** to hear the same footsteps on the left, in the centre or on the right. Press **4** to walk across the stereo field. [Read the walkthrough](examples/09-stereo/) or [see how the test checks the recorded sound](examples/09-stereo/tests/check_stereo.c).
 
+## [10 · An AY tune](examples/10-ay-tune/)
+
+[![Foxglove Lane playing on three AY voices with the current column highlighted](examples/10-ay-tune/tests/playing.png)](examples/10-ay-tune/)
+
+Listen to **Foxglove Lane**, an original eight-bar loop. Follow the highlighted notes and press **1–3** to switch each part on or off. [Read the walkthrough](examples/10-ay-tune/) or [explore the score](examples/10-ay-tune/score.h).
+
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
@@ -75,6 +81,7 @@ Press **1**, **2** or **3** to hear the same footsteps on the left, in the centr
 | `07-dma-timing` | `07-timing.nex` |
 | `08-ay-sound` | `08-sound.nex` |
 | `09-stereo` | `09-stereo.nex` |
+| `10-ay-tune` | `10-tune.nex` |
 
 ## Build and run
 
@@ -98,6 +105,7 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=07-dma-timing` | Compare CPU and DMA timing on screen and in the debugger log |
 | `make run EXAMPLE=08-ay-sound` | Play five AY effects from the keyboard |
 | `make run EXAMPLE=09-stereo` | Listen to footsteps moving from left to right |
+| `make run EXAMPLE=10-ay-tune` | Play Foxglove Lane and mute individual voices |
 | `make test` | Rebuild all examples, test motion, input, AY writes and stereo audio, and compare rendered frames |
 | `make clean` | Remove local build output |
 
