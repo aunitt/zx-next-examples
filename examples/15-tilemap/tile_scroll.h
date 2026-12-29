@@ -2,6 +2,7 @@
 #define TILE_SCROLL_H
 
 #include <stdint.h>
+#include <string.h>
 #include "../../shared/world.h"
 
 enum {
@@ -30,19 +31,20 @@ static void fill_map(MapRow *map)
    At offset 3 its first three pixels appear on the right, the other
    five on the left. Each byte stores two pixels, high nibble first. */
 static void split_tile(uint8_t *out, const uint8_t *left,
-                       const uint8_t *right, uint8_t offset)
+                       const uint8_t *right, uint8_t offset, int8_t step)
 {
-    uint8_t row, pair;
-    for (pair = 0; pair < ROW_BYTES; ++pair) {
-        /* Take both pixels, just the first pixel, or neither from the right. */
-        uint8_t mask = 0;
-        if (offset >= 2 * pair + 2) mask = 0xff;
-        else if (offset == 2 * pair + 1) mask = 0xf0;
-        for (row = 0; row < CELL; ++row) {
-            uint8_t i = row * ROW_BYTES + pair;
-            out[i] = (right[i] & mask) | (left[i] & ~mask);
-        }
-    }
+    /* Only one pixel per row changes sides on a single camera step.
+       On the first step off a boundary, start with the complete tile
+       that occupied the slot. Later steps reuse this temporary copy. */
+    uint8_t pixel = step > 0 ? offset - 1 : offset;
+    uint8_t mask = pixel & 1 ? 0x0f : 0xf0;
+    const uint8_t *source = step > 0 ? right : left;
+    uint8_t i;
+
+    if (step > 0 && offset == 1) memcpy(out, left, TILE_BYTES);
+    if (step < 0 && offset == CELL - 1) memcpy(out, right, TILE_BYTES);
+    for (i = pixel >> 1; i < TILE_BYTES; i += ROW_BYTES)
+        out[i] = (source[i] & mask) | (out[i] & ~mask);
 }
 
 /* Called after one pixel of movement. Both positions count pixels,
@@ -72,7 +74,7 @@ static void update_edge(MapRow *map, Tile *tiles, uint16_t camera,
         uint8_t left = level[y][first], right = level[y][last];
         if (left != right) {
             /* A temporary pattern per row keeps the original art intact. */
-            split_tile(tiles[EDGE_TILE + y], tiles[left], tiles[right], offset);
+            split_tile(tiles[EDGE_TILE + y], tiles[left], tiles[right], offset, step);
             left = EDGE_TILE + y;
         }
         map[FIRST_ROW + y][slot] = left;

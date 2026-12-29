@@ -38,6 +38,15 @@ on frame 627 do
     assert mem16[@world + 2] == 399 and mem16[@scroll_x] == 79 "Reverse across the world seam"
     screenshot "build/reverse.png"
 end
+# A changing pine tip touches the final pixel on these two reverse steps.
+on frame 651 do
+    assert mem16[@world + 2] == 375 "Pine tip enters the right edge"
+    screenshot "build/pine.png"
+end
+on frame 731 do
+    assert mem16[@world + 2] == 295 "Pine tip leaves the right edge"
+    screenshot "build/clearing.png"
+end
 on frame 1026 do
     assert mem16[@world + 2] == 0 and mem16[@scroll_x] == 0 "Both rings restored"
     release "o"

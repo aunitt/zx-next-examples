@@ -65,12 +65,17 @@ int main(void)
         step = held == RIGHT_HELD ? 1 : held == LEFT_HELD ? -1 : 0;
         camera_step = move_fox(&world, step);
         scroll_by(camera_step, exchange_columns);
-        if (camera_step) {
-            /* The DMA column exchange has restored bank 5 by now. */
-            update_edge(map, tiles, world.camera, scroll_x, camera_step);
-            set_tile_scroll();
-        }
+        if (camera_step) set_tile_scroll();
         animate_fox(step);
         draw_sprites(held);
+
+        if (camera_step) {
+            /* Update tile RAM in the empty sky, after the frame boundary
+               and before the first pine at display y=96. Raster line 0
+               is display y=32. Check both bytes to exclude line 256. */
+            while (ZXN_READ_REG(REG_ACTIVE_VIDEO_LINE_L) != 0 ||
+                   ZXN_READ_REG(REG_ACTIVE_VIDEO_LINE_H) != 0) {}
+            update_edge(map, tiles, world.camera, scroll_x, camera_step);
+        }
     }
 }

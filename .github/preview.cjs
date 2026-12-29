@@ -142,6 +142,8 @@ const tilemap = [
   ['edge', 'Final pixel before the hardware offset wraps'],
   ['lap', 'One lap with a different hardware offset'],
   ['reverse', 'Crossing the world seam backwards'],
+  ['pine', 'Pine tip at the right edge'],
+  ['clearing', 'The gap between the trees at the right edge'],
   ['home', 'Back at the original view'],
 ]
 

@@ -23,7 +23,7 @@ unit:
 test: unit all
 	$(RM) build/*.png
 	$(EMULATOR) --headless --script tests/tiles.jds --delayed-automatic-exit-frames 1200
-	@set -e; for pose in idle seven eight nine cabin backdrop restored edge reverse lap home; do \
+	@set -e; for pose in idle seven eight nine cabin backdrop restored edge reverse pine clearing lap home; do \
 		case "$$pose" in lap|home) ref=idle ;; *) ref=$$pose ;; esac; \
 		echo "Comparing $$pose.png"; \
 		$(COMPARE) -metric AE tests/$$ref.png build/$$pose.png null:; \

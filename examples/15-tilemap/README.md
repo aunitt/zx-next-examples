@@ -34,7 +34,9 @@ The world is 400 pixels wide, or 50 tiles. The hardware map is 40 tiles across, 
 | 5–316 | All of world tiles 1 to 39 |
 | 317–319 | First three pixels of world tile 40 |
 
-The hardware wraps, so both ends read map slot 0. [`update_edge()`](tile_scroll.h) combines those pieces in a temporary tile for each row where the two patterns differ. At the next tile boundary the slot goes back to a regular tile number. We keep all 320 pixels visible and leave the original artwork alone.
+The hardware wraps, so both ends read map slot 0. [`update_edge()`](tile_scroll.h) combines those pieces in a temporary tile for each row where the two patterns differ. Each step changes just one pixel per row in the split tile. At the next tile boundary the slot goes back to a regular tile number. We keep all 320 pixels visible and leave the original artwork alone.
+
+Timing matters here. The main loop sets both scroll offsets and the sprites after the bottom of the picture. It waits until raster line 0 (display row 32) to write the edge tiles for the new picture. The first 96 display rows have no foreground, so the hardware is still showing sky while those patterns change.
 
 The position in the level wraps at 400. The hardware offset wraps at 320. After one lap the picture is identical even though the hardware offset has advanced by 80.
 
