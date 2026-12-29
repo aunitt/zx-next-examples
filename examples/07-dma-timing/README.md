@@ -4,7 +4,7 @@
 
 How much time does it take to bring one new column of the landscape on screen? Walk past the cabin from [Example 06](../06-longer-loop/) and switch copying methods as you go.
 
-[Program](timing.c) · [CTC stopwatch](ctc.h) · [DMA commands](dma.h) · [Timing badges](meter.h) · [JNEXT monitor](watch.jds) · [Tests](tests/timing.jds)
+[Program](timing.c) · [CTC stopwatch](ctc.h) · [Column scrolling and DMA commands](../../shared/column_scroll.h) · [Timing badges](meter.h) · [JNEXT monitor](watch.jds) · [Tests](tests/timing.jds)
 
 ## Try it
 
@@ -57,7 +57,7 @@ The CPU readings matched. DMA took three more ticks on the KS3 than in JNEXT. Co
 
 For this build ZSDCC emits a Z80 `LDIR` instruction for each constant-size `memcpy`. The CPU performs each byte transfer.
 
-[DMA](https://wiki.specnext.dev/DMA) has two ports. We configure both for incrementing memory addresses, with two clocks for a read and two for a write. [dma_copy()](dma.h) sends the source, length and destination to the DMA controller through I/O port `$6B`, then loads and enables it. In continuous mode the CPU waits for the controller to finish. The next copy can safely reuse the same temporary buffer.
+[DMA](https://wiki.specnext.dev/DMA) has two ports. We configure both for incrementing memory addresses, with two clocks for a read and two for a write. [dma_copy()](../../shared/column_scroll.h) sends the source, length and destination to the DMA controller through I/O port `$6B`, then loads and enables it. In continuous mode the CPU waits for the controller to finish. The next copy can safely reuse the same temporary buffer.
 
 ## Watch it in JNEXT
 
