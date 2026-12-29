@@ -29,8 +29,12 @@ int main(void)
     draw_menu();
     show_status();
     for (;;) {
+        uint8_t keys;
         wait_for_frame();
-        read_keys();
+        keys = pressed_keys();
+        apply_keys(keys);
         if (!paused) tick();
+        snapshot_player();
+        draw_changes(keys);
     }
 }

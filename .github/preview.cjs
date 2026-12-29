@@ -111,6 +111,14 @@ const interrupt = [
   ['cleared', 'Eight frames since clearing the counters with C'],
 ]
 
+const ctcMusic = [
+  ['playing', 'Line interrupts count frames and CTC ticks advance the tune'],
+  ['skipped', 'The tune kept playing through three missed screen updates'],
+  ['faster', 'More screen frames than music ticks after switching to 60 Hz'],
+  ['paused', 'Paused music with the display still running'],
+  ['cleared', 'Clear all three counters while paused'],
+]
+
 function screen(directory, [file, label]) {
   const path = join(directory, file + '.png')
   if (!existsSync(path)) return `<section><h2>${label}</h2><p>No capture</p></section>`
@@ -177,6 +185,8 @@ function report(sha, passed) {
 <main>${gallery('11-dac-birdsong', birds)}</main>
 <h2>12 · Line interrupts</h2>
 <main>${gallery('12-line-interrupt', interrupt)}</main>
+<h2>13 · CTC music clock</h2>
+<main>${gallery('13-ctc-music', ctcMusic)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {

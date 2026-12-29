@@ -2,7 +2,7 @@
    Read across in groups of four. A pitch starts a note, TIE carries
    it on without another attack, and OFF gives the voice a rest. */
 enum { LEAD, PLUCK, BASS, VOICES };
-enum { COLUMNS = 16, FRAMES_PER_COLUMN = 6 };
+enum { COLUMNS = 16, TICKS_PER_COLUMN = 6 };
 
 enum {
     OFF, TIE, Fs2, Gs2, A2, B2, Cs3, D3, E3, Fs3, Gs3, A3, B3,
