@@ -64,7 +64,7 @@ static void draw_cabin(uint8_t *column, uint8_t x)
 }
 
 /* Store the strip in the pages immediately following the visible bitmap. */
-static void draw_strip(void)
+static void draw_strip(uint8_t scene)
 {
     uint8_t old_page = ZXN_READ_MMU2();
     uint16_t noise = 917;
@@ -78,9 +78,13 @@ static void draw_strip(void)
         noise = noise * 109 + 89;
         draw_sky(column, SCENE_WIDTH + x, noise);
         draw_pass(column, x, noise);
-        draw_forest(column, 128 + x, noise);
-        draw_path(column, SCENE_WIDTH + x, noise);
-        draw_cabin(column, x);
+        if (scene == BACKDROP_ONLY) {
+            finish_backdrop(column);
+        } else {
+            draw_forest(column, 128 + x, noise);
+            draw_path(column, SCENE_WIDTH + x, noise);
+            draw_cabin(column, x);
+        }
     }
     ZXN_WRITE_MMU2(old_page);
 }

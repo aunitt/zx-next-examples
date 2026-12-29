@@ -131,6 +131,20 @@ const camera = [
   ['home', 'Both scrolling offsets restored'],
 ]
 
+const tilemap = [
+  ['idle', 'The trail at sunset'],
+  ['seven', 'Seven pixels into the first tile'],
+  ['eight', 'A whole column of tiles'],
+  ['nine', 'One pixel into the next tile'],
+  ['cabin', 'The tiled cabin and path'],
+  ['backdrop', 'Holding T while walking'],
+  ['restored', 'Releasing T restores the foreground'],
+  ['edge', 'Final pixel before the hardware offset wraps'],
+  ['lap', 'One lap with a different hardware offset'],
+  ['reverse', 'Crossing the world seam backwards'],
+  ['home', 'Back at the original view'],
+]
+
 function screen(directory, [file, label]) {
   const path = join(directory, file + '.png')
   if (!existsSync(path)) return `<section><h2>${label}</h2><p>No capture</p></section>`
@@ -201,6 +215,8 @@ function report(sha, passed) {
 <main>${gallery('13-ctc-music', ctcMusic)}</main>
 <h2>14 · Follow the fox</h2>
 <main>${gallery('14-camera', camera)}</main>
+<h2>15 · A tiled foreground</h2>
+<main>${gallery('15-tilemap', tilemap)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {

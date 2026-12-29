@@ -9,9 +9,9 @@
 #include "../../shared/keycaps.h"
 #include "../../shared/landscape.h"
 #include "../../shared/column_scroll.h"
-#include "world.h"
-#include "sign.h"
-#include "readout.h"
+#include "../../shared/world.h"
+#include "../../shared/sign.h"
+#include "../../shared/readout.h"
 
 /* NextReg $15 bit 6 puts low-numbered sprites on top, so the
    fox (slots 0 to 3) passes in front of the sign (slot 6). */
@@ -39,7 +39,7 @@ int main(void)
     ZXN_WRITE_REG(REG_LAYER_2_OFFSET_Y, 0);
     set_scroll();
     draw_scenery(LOOPING_SCENE);
-    draw_strip();
+    draw_strip(LOOPING_SCENE);
     configure_dma();
     use_dma = 1;
     load_group();

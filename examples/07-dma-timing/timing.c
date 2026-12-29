@@ -51,7 +51,7 @@ int main(void)
     ZXN_WRITE_REG(REG_LAYER_2_OFFSET_Y, 0);
     set_scroll();
     draw_scenery(LOOPING_SCENE);
-    draw_strip();
+    draw_strip(LOOPING_SCENE);
     ctc_init();
     configure_dma();
     load_group();

@@ -1,0 +1,48 @@
+on frame 80 do
+    assert mem16[@world + 2] == 0 "Start at the first column"
+    screenshot "build/idle.png"
+    press "p"
+end
+on frame 135 do
+    assert mem16[@world + 2] == 7 "Last split before the boundary"
+    screenshot "build/seven.png"
+end
+on frame 136 do screenshot "build/eight.png" end
+on frame 137 do screenshot "build/nine.png" end
+on frame 201 do
+    assert mem16[@world + 2] == 73 "Cabin, sign and mountains"
+    screenshot "build/cabin.png"
+end
+on frame 202 do press "t" end
+on frame 205 do
+    assert mem16[@world + 2] == 77 "Keep walking with the tiles hidden"
+    screenshot "build/backdrop.png"
+end
+on frame 206 do release "t" end
+on frame 208 do screenshot "build/restored.png" end
+on frame 447 do
+    assert mem16[@scroll_x] == 319 "Last pixel in the hardware map"
+    screenshot "build/edge.png"
+end
+on frame 528 do
+    assert mem16[@world + 2] == 0 and mem16[@scroll_x] == 80 "Camera lap"
+    release "p"
+end
+on frame 529 do press "o" end
+on frame 577 do release "o" end
+on frame 578 do
+    screenshot "build/lap.png"
+    press "o"
+end
+on frame 627 do
+    assert mem16[@world + 2] == 399 and mem16[@scroll_x] == 79 "Reverse across the world seam"
+    screenshot "build/reverse.png"
+end
+on frame 1026 do
+    assert mem16[@world + 2] == 0 and mem16[@scroll_x] == 0 "Both rings restored"
+    release "o"
+end
+on frame 1027 do press "p" end
+on frame 1075 do release "p" end
+on frame 1076 do screenshot "build/home.png" end
+on frame 1080 do exit 0 end

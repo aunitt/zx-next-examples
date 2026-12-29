@@ -3,7 +3,7 @@
 
 enum { SCENE_WIDTH = 320, SCENE_HEIGHT = 256, FOREST_Y = 149, GROUND = 192 };
 
-enum { STILL_SCENE, LOOPING_SCENE };
+enum { STILL_SCENE, LOOPING_SCENE, BACKDROP_ONLY };
 
 /* Palette indices. The first eight colours form the sky, from top to bottom. */
 enum {
@@ -11,14 +11,15 @@ enum {
     GRASS, SHADE, PATH, HIGHLIGHT, RIM, STAR
 };
 
+static const uint16_t dusk[] = {
+    0x04a, 0x08b, 0x0cb, 0x10c, 0x154, 0x19c, 0x1a4, 0x1ec, /* sky */
+    0x1fc, 0x1fe,                    /* spare, sun */
+    0x114, 0x0cb, 0x08b, 0x0dc,     /* mountains to meadow */
+    0x049, 0x04a, 0x0a4, 0x12c, 0x1ed, 0x1fe  /* grass to star */
+};
+
 static void load_dusk_palette(void)
 {
-    static const uint16_t dusk[] = {
-        0x04a, 0x08b, 0x0cb, 0x10c, 0x154, 0x19c, 0x1a4, 0x1ec, /* sky */
-        0x1fc, 0x1fe,                    /* spare, sun */
-        0x114, 0x0cb, 0x08b, 0x0dc,     /* mountains to meadow */
-        0x049, 0x04a, 0x0a4, 0x12c, 0x1ed, 0x1fe  /* grass to star */
-    };
     uint8_t i;
 
     ZXN_WRITE_REG(REG_PALETTE_CONTROL, RPC_SELECT_LAYER_2_PALETTE_0);
@@ -69,7 +70,7 @@ static uint8_t ridge_y(const uint8_t *ridge, uint16_t x, uint8_t scene)
     uint16_t sum;
 
     /* Join the final slope to the first peak where the bitmap wraps. */
-    if (scene == LOOPING_SCENE && next == SCENE_WIDTH / SPACING) next = 0;
+    if (scene != STILL_SCENE && next == SCENE_WIDTH / SPACING) next = 0;
     sum = ridge[i] * (SPACING - offset) + ridge[next] * offset;
     return sum / SPACING;
 }
@@ -139,6 +140,14 @@ static void draw_path(uint8_t *column, uint16_t x, uint16_t noise)
     if (noise % 4 == 0) path[SURFACE + 2 + texture] = HIGHLIGHT;
 }
 
+/* With a separate tilemap the foothills continue behind the trees.
+   Keep a dark band underneath the counters when the tiles are hidden. */
+static void finish_backdrop(uint8_t *column)
+{
+    memset(column + FOREST_Y, FOOTHILLS, GROUND - FOREST_Y);
+    memset(column + GROUND, SHADE, SCENE_HEIGHT - GROUND);
+}
+
 /* Layer 2 starts at bank 9. Each 8 KiB page contains 32 whole columns.
    Example 06 also uses this layout for its off-screen strip. */
 enum {
@@ -165,8 +174,12 @@ static void draw_scenery(uint8_t scene)
         noise = noise * 109 + 89;
         draw_sky(column, x, noise);
         draw_mountains(column, x, noise, scene);
-        draw_forest(column, x, noise);
-        draw_path(column, x, noise);
+        if (scene == BACKDROP_ONLY) {
+            finish_backdrop(column);
+        } else {
+            draw_forest(column, x, noise);
+            draw_path(column, x, noise);
+        }
     }
     ZXN_WRITE_MMU2(old_page);
 

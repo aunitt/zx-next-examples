@@ -4,7 +4,7 @@
 
 Hold **P** and watch the fox walk towards the sign. The first 48 steps leave the landscape still. On the next step the camera starts moving and the fox stays in the same place on screen. Press **O** to turn back. The camera waits while the fox crosses the middle of the picture.
 
-[Movement rules](world.h) · [Main loop](camera.c) · [Signpost](sign.h) · [Position display](readout.h) · [Native tests](tests/world_test.c)
+[Movement rules](../../shared/world.h) · [Main loop](camera.c) · [Signpost](../../shared/sign.h) · [Position display](../../shared/readout.h) · [Native tests](tests/world_test.c)
 
 ## Try it
 
@@ -24,9 +24,9 @@ On the way back, the fox passes the same sign at **FOX 240**, this time at **CAM
 
 ## Three kinds of position
 
-**World.** [`move_fox()`](world.h) moves the fox one pixel and wraps at the ends. As long as its centre stays between 112 and 208 on screen, the camera stays still. Beyond either limit, it follows by one pixel. That gives the fox room to turn without the whole landscape changing direction immediately.
+**World.** [`move_fox()`](../../shared/world.h) moves the fox one pixel and wraps at the ends. As long as its centre stays between 112 and 208 on screen, the camera stays still. Beyond either limit, it follows by one pixel. That gives the fox room to turn without the whole landscape changing direction immediately.
 
-**Screen.** Subtract the camera position from the object's position. At the world boundary, `0 - 192` gives −192. Add the loop width of 400 to get 208. The same calculation places the sign. [`screen_x()`](world.h) chooses the copy nearest the middle of the screen, so the jump between copies happens in the hidden 80 pixels. The [sign sprite](sign.h) can slide partway off either edge. The fox's four sprite slots have priority so it walks in front of the post.
+**Screen.** Subtract the camera position from the object's position. At the world boundary, `0 - 192` gives −192. Add the loop width of 400 to get 208. The same calculation places the sign. [`screen_x()`](../../shared/world.h) chooses the copy nearest the middle of the screen, so the jump between copies happens in the hidden 80 pixels. The [sign sprite](../../shared/sign.h) can slide partway off either edge. The fox's four sprite slots have priority so it walks in front of the post.
 
 **Layer 2.** The camera covers a 400-pixel world but the bitmap is only 320 pixels wide. The [column exchange from Example 07](../../shared/column_scroll.h) moves one column between the bitmap and the hidden strip using DMA. Only a camera step triggers that exchange. After one full camera lap, **CAM** reads 000 again while the hardware scroll offset is 80. The picture is back where it started.
 
@@ -38,7 +38,7 @@ Run the following command from this directory.
 make unit
 ```
 
-This needs only Make and a C99 compiler. Set `HOSTCC` to choose a different compiler. The [test program](tests/world_test.c) includes the same [world.h](world.h) that z88dk compiles for the Next. There are no video registers, input ports or emulator calls in the movement rules.
+This needs only Make and a C99 compiler. Set `HOSTCC` to choose a different compiler. The [test program](tests/world_test.c) includes the same [world.h](../../shared/world.h) that z88dk compiles for the Next. There are no video registers, input ports or emulator calls in the movement rules.
 
 The tests check a walk and reversal, then try left, idle and right at every combination of 400 camera positions and 97 allowed fox positions. Stepping back must restore the fox's world position. The camera can stay where it is. A separate test follows the sign for a whole lap.
 
