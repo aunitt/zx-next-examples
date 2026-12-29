@@ -22,4 +22,21 @@ on frame 835 do
     assert mem16[@elapsed_frames] == 835 and mem16[@missed_frames] == 3 "One skip per press, even when held"
     screenshot "build/skipped.png"
 end
-on frame 840 do exit 0 end
+on frame 840 do press "c" for 12 end
+on frame 841 do
+    assert mem16[@elapsed_frames] == 0 and mem16[@missed_frames] == 0 "Clear both counters"
+end
+on frame 849 do
+    assert mem16[@elapsed_frames] == 8 and mem16[@missed_frames] == 0 "Holding C lets the clock advance"
+    screenshot "build/cleared.png"
+end
+on frame 855 do press "SPACE" for 4 end
+on frame 865 do press "s" for 4 end
+on frame 875 do
+    assert mem16[@elapsed_frames] == 34 and mem16[@missed_frames] == 3 "Count new skips during pause"
+    press "c" for 5
+end
+on frame 880 do
+    assert mem16[@elapsed_frames] == 4 and mem16[@missed_frames] == 0 "Clear again while paused"
+end
+on frame 885 do exit 0 end

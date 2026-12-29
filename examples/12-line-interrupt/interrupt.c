@@ -2,14 +2,14 @@
 #include <stdlib.h>
 #include "../../shared/foxglove.h"
 
-/* Only the interrupt handler writes elapsed_frames. The main loop owns
-   missed_frames. Export both counters for the JNEXT debugger. */
-volatile uint32_t elapsed_frames;
-uint32_t missed_frames;
+/* The interrupt clock runs continuously. The main loop owns both
+   display counters, so clearing them cannot disturb the next wait. */
+static volatile uint32_t frame_clock;
+uint32_t elapsed_frames, missed_frames;  /* Also visible to JNEXT. */
 
 IM2_DEFINE_ISR(line_isr)
 {
-    ++elapsed_frames;
+    ++frame_clock;
 }
 
 static void start_frame_clock(void)
@@ -44,7 +44,7 @@ static uint32_t wait_for_frame(uint32_t last, uint8_t gap)
        until after HALT, so an interrupt cannot slip between the two. */
     intrinsic_di();
     for (;;) {
-        now = elapsed_frames;
+        now = frame_clock;
         if (now - last >= gap) break;
         __asm__("ei\n\thalt\n\tdi");
     }
@@ -60,7 +60,13 @@ static void draw_menu(void)
     at(18, 15, INK_CYAN);
     puts("Missed");
     at(2, 18, INK_CYAN);
-    puts("----------------------------");
+    puts("-----");
+    at(8, 18, INK_YELLOW);
+    puts("C");
+    at(10, 18, INK_WHITE);
+    puts("Clear counters");
+    at(25, 18, INK_CYAN);
+    puts("-----");
     at(2, 20, INK_YELLOW);
     puts("1-3");
     at(8, 20, INK_WHITE);
@@ -93,7 +99,7 @@ static void show_count(uint8_t x, uint8_t colour, uint32_t count)
 int main(void)
 {
     uint32_t last = 0;
-    uint8_t gap = 1, held = 0;
+    uint8_t gap = 1, skip_held = 0, clear_held = 0;
     intrinsic_di();
     ZXN_WRITE_REG(REG_TURBO_MODE, 3);
     init_audio();
@@ -102,17 +108,27 @@ int main(void)
     start_frame_clock();
     for (;;) {
         uint32_t now = wait_for_frame(last, gap);
+        uint32_t delta = now - last;
         uint8_t skip = in_key_pressed(IN_KEY_SCANCODE_s);
-        missed_frames += now - last - 1;
+        uint8_t clear = in_key_pressed(IN_KEY_SCANCODE_c);
         last = now;
+
+        /* Start a new measurement once per press, even while paused. */
+        if (clear && !clear_held) {
+            elapsed_frames = missed_frames = 0;
+        } else {
+            elapsed_frames += delta;
+            missed_frames += delta - 1;
+        }
+        clear_held = clear;
 
         /* S simulates a slow main loop. Wait four frames for the next
            update, letting the three intervening frames go by. */
-        gap = skip && !held ? 4 : 1;
-        held = skip;
+        gap = skip && !skip_held ? 4 : 1;
+        skip_held = skip;
         read_keys();
         if (!paused) tick();
-        show_count(2, INK_WHITE, now);
+        show_count(2, INK_WHITE, elapsed_frames);
         show_count(18, missed_frames ? INK_RED : INK_GREEN, missed_frames);
     }
 }

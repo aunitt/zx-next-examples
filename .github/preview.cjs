@@ -108,6 +108,7 @@ const interrupt = [
   ['playing', 'One line interrupt per frame'],
   ['paused', 'The clock keeps running through pause'],
   ['skipped', 'Three missed updates after holding S'],
+  ['cleared', 'Eight frames since clearing the counters with C'],
 ]
 
 function screen(directory, [file, label]) {

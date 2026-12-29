@@ -74,7 +74,7 @@ Press **A** to hear two birds answer each other, then **Space** to send a bird a
 
 [![Foxglove Lane with counters for elapsed and missed frames](examples/12-line-interrupt/tests/playing.png)](examples/12-line-interrupt/)
 
-Wake the CPU once per frame with a line interrupt. Pause the tune and watch the clock keep counting, then press **S** to skip three updates. [Read the walkthrough](examples/12-line-interrupt/) or [see the interrupt handler](examples/12-line-interrupt/interrupt.c).
+Wake the CPU once per frame with a line interrupt. Pause the tune and watch the clock keep counting, then press **S** to skip three updates. Press **C** to clear the counters. [Read the walkthrough](examples/12-line-interrupt/) or [see the interrupt handler](examples/12-line-interrupt/interrupt.c).
 
 ## Try it without a compiler
 
