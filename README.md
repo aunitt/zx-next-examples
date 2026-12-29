@@ -64,6 +64,12 @@ Press **1**, **2** or **3** to hear the same footsteps on the left, in the centr
 
 Listen to **Foxglove Lane**, an original eight-bar loop. Follow the highlighted notes and press **1–3** to switch each part on or off. [Read the walkthrough](examples/10-ay-tune/) or [explore the score](examples/10-ay-tune/score.h).
 
+## [11 · DAC birdsong](examples/11-dac-birdsong/)
+
+[![A bird flies past three perches as the right bird answers](examples/11-dac-birdsong/tests/reply.png)](examples/11-dac-birdsong/)
+
+Press **A** to hear two birds answer each other, then **Space** to send a bird across the sky. Timed DMA feeds the DACs while the CPU animates the sprites. [Read the walkthrough](examples/11-dac-birdsong/) or [see the DMA setup](examples/11-dac-birdsong/dac.h).
+
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
@@ -82,14 +88,15 @@ Listen to **Foxglove Lane**, an original eight-bar loop. Follow the highlighted 
 | `08-ay-sound` | `08-sound.nex` |
 | `09-stereo` | `09-stereo.nex` |
 | `10-ay-tune` | `10-tune.nex` |
+| `11-dac-birdsong` | `11-birds.nex` |
 
 ## Build and run
 
-Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. Example 09 also needs a native C99 compiler (`cc` or set `HOSTCC`) to test the recorded audio.
+Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. Examples 09 and 11 also need a native C99 compiler (`cc` or set `HOSTCC`) to check audio output.
 
 Keep [shared/](shared/) alongside `examples/` when building from source. The [shared compiler settings](shared/compiler.mk) make ZSDCC warnings fail the build locally and in CI.
 
-Each example builds independently within the checkout and writes a numbered `.nex` file to its own `build/` directory. The programs include all their artwork, so you can copy just the `.nex` files into one folder on the Next and sort by name.
+Each example builds independently within the checkout and writes a numbered `.nex` file to its own `build/` directory. The programs include all their artwork and sound data, so you can copy just the `.nex` files into one folder on the Next and sort by name.
 
 From the repository root, use the commands below. Inside any example directory, `make`, `make run`, `make test` and `make clean` apply to that example alone.
 
@@ -106,7 +113,8 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=08-ay-sound` | Play five AY effects from the keyboard |
 | `make run EXAMPLE=09-stereo` | Listen to footsteps moving from left to right |
 | `make run EXAMPLE=10-ay-tune` | Play Foxglove Lane and mute individual voices |
-| `make test` | Rebuild all examples, test motion, input, AY writes and stereo audio, and compare rendered frames |
+| `make run EXAMPLE=11-dac-birdsong` | Play sampled bird calls through the DACs |
+| `make test` | Rebuild all examples, check motion, input, AY writes, stereo audio and DAC transfers, and compare rendered frames |
 | `make clean` | Remove local build output |
 
 If JNEXT is outside your PATH, pass its executable path to Make. On macOS, for example, run `make run EXAMPLE=02-walking-character JNEXT=/Applications/jnext.app/Contents/MacOS/jnext`.
@@ -120,7 +128,7 @@ docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
   -v "$PWD:/src" ghcr.io/aunitt/zx-next-ci:0.1.3 make test collect
 ```
 
-Each CI run saves available logs, PNGs and the stereo WAV in **test-results**. After the tests pass, `make collect` checks each example listed in the root Makefile for its expected `.nex` file. The workflow publishes **zx-next-examples** only if every program is present, non-empty and uniquely named. Same-repository pull requests include a screenshot preview under **Artifacts**.
+Each CI run saves available logs, PNGs and the WAV recordings from 09 and 11 in **test-results**. After the tests pass, `make collect` checks each example listed in the root Makefile for its expected `.nex` file. The workflow publishes **zx-next-examples** only if every program is present, non-empty and uniquely named. Same-repository pull requests include a screenshot preview under **Artifacts**.
 
 Looking for a minimal project with keyboard input? See [Hello World for the Next](https://github.com/aunitt/zx-next-hello-world).
 
