@@ -119,6 +119,18 @@ const ctcMusic = [
   ['cleared', 'Clear all three counters while paused'],
 ]
 
+const camera = [
+  ['idle', 'Fox at 160, camera at 0'],
+  ['edge', '48 steps before the camera follows'],
+  ['sign', 'Passing the sign at world position 240'],
+  ['follow', 'The camera follows the fox past the sign'],
+  ['left-edge', 'Sign leaving the screen'],
+  ['right-edge', 'Sign returning on the other side'],
+  ['lap', 'One camera lap and back to the centre'],
+  ['reverse', 'Passing the same sign on the way back'],
+  ['home', 'Both scrolling offsets restored'],
+]
+
 function screen(directory, [file, label]) {
   const path = join(directory, file + '.png')
   if (!existsSync(path)) return `<section><h2>${label}</h2><p>No capture</p></section>`
@@ -187,6 +199,8 @@ function report(sha, passed) {
 <main>${gallery('12-line-interrupt', interrupt)}</main>
 <h2>13 · CTC music clock</h2>
 <main>${gallery('13-ctc-music', ctcMusic)}</main>
+<h2>14 · Follow the fox</h2>
+<main>${gallery('14-camera', camera)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {

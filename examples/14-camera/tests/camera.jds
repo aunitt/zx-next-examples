@@ -1,0 +1,65 @@
+# The two 16-bit fields of World are the fox centre and camera left.
+on frame 80 do
+    assert mem16[@world] == 160 and mem16[@world + 2] == 0 "Centred start"
+    screenshot "build/idle.png"
+    press "p"
+end
+on frame 128 do
+    assert mem16[@world] == 208 and mem16[@world + 2] == 0 "48 free steps"
+    assert mem16[@scroll_x] == 0 and mem[@strip_x] == 0 "No background movement yet"
+    screenshot "build/edge.png"
+end
+on frame 129 do
+    assert mem16[@world] == 209 and mem16[@world + 2] == 1 "Camera follows on the next step"
+    assert mem16[@scroll_x] == 1 and mem[@strip_x] == 1 "First column exchanged"
+end
+on frame 160 do
+    assert mem16[@world] == 240 and mem16[@world + 2] == 32 "Pass the sign"
+    screenshot "build/sign.png"
+end
+on frame 200 do screenshot "build/follow.png" end
+on frame 320 do
+    assert mem16[@world] == 0 and mem16[@world + 2] == 192 "Fox crosses the join"
+end
+on frame 368 do screenshot "build/left-edge.png" end
+on frame 448 do
+    assert mem16[@world + 2] == 320 and mem16[@scroll_x] == 0 "Hardware wraps before the camera"
+    screenshot "build/right-edge.png"
+end
+on frame 528 do
+    assert mem16[@world + 2] == 0 and mem16[@scroll_x] == 80 "Camera completes a lap"
+    release "p"
+end
+on frame 529 do joystick 1 0x02 end
+on frame 577 do
+    assert mem16[@world] == 160 and mem16[@world + 2] == 0 "Reverse inside the free area"
+    joystick 1 0
+end
+on frame 578 do
+    screenshot "build/lap.png"
+    press "o"
+end
+on frame 626 do
+    assert mem16[@world] == 112 and mem16[@world + 2] == 0 "Left edge of the free area"
+end
+on frame 627 do
+    assert mem16[@world + 2] == 399 and mem16[@scroll_x] == 79 "Camera wraps backwards"
+end
+on frame 739 do
+    assert mem16[@world] == 399 and mem16[@world + 2] == 287 "Fox wraps backwards"
+end
+on frame 898 do
+    assert mem16[@world] == 240 and mem16[@world + 2] == 128 "Same sign on the way back"
+    screenshot "build/reverse.png"
+end
+on frame 1026 do
+    assert mem16[@world + 2] == 0 and mem16[@scroll_x] == 0 and mem[@strip_x] == 0 "Both rings restored"
+    press "p"
+end
+on frame 1030 do
+    assert mem16[@world] == 112 and mem16[@world + 2] == 0 "Opposite directions cancel"
+    release "o"
+end
+on frame 1078 do release "p" end
+on frame 1079 do screenshot "build/home.png" end
+on frame 1083 do exit 0 end
