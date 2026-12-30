@@ -22,18 +22,21 @@ all:
 		$(OWL)/scrolling.c $(FOX_SOURCE) $(OWL)/poses.asm -o $(OUTPUT) -subtype=nex -create-app -Cz--clean
 
 run: all
-	$(EMULATOR)
+	$(EMULATOR) $(BORDER_FLAGS)
 
 clean:
 	$(RM) -r build
 
-test: all
+.PHONY: flight
+test: flight
+
+flight: all
 	$(RM) build/*.png
-	$(EMULATOR) --headless --script $(FLIGHT_TESTS)/flight.jds --delayed-automatic-exit-frames 1300
+	$(EMULATOR) $(BORDER_FLAGS) --headless --script $(FLIGHT_TESTS)/flight.jds --delayed-automatic-exit-frames 1300
 	$(BASE) --headless --script $(FLIGHT_TESTS)/legacy.jds --delayed-automatic-exit-frames 60
 	@set -e; for pose in split sun held lap hidden ridges reverse clear; do \
 		echo "Comparing $$pose.png"; \
-		$(COMPARE) -metric AE $(FLIGHT_TESTS)/$$pose.png build/$$pose.png null:; \
+		$(COMPARE) -metric AE $(FLIGHT_TESTS)/$$pose.png "build/$$pose.png$(PLAY_AREA)" null:; \
 		echo; \
 	done
 	@echo "Comparing the older-core message"

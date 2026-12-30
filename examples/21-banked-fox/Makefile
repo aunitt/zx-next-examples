@@ -1,6 +1,6 @@
 OUTPUT = build/21-banks
-FOX_FLAGS = -I. -DBANKED_FOX
-FOX_SOURCE = fox_bank.c
+FOX_FLAGS = -DBANKED_FOX
+FOX_SOURCE = ../../shared/fox_bank.c
 
 # The same scene and controls should produce the same pictures as 20.
 FLIGHT_TESTS = ../20-scrolling-owl/tests

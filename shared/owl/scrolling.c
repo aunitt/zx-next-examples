@@ -4,7 +4,9 @@
 #include "blitter.h"
 #include "plumage.h"
 
-#ifdef BANKED_FOX
+#ifdef SUNSET_BORDER
+#define EXAMPLE "22"
+#elif defined(BANKED_FOX)
 #define EXAMPLE "21"
 #else
 #define EXAMPLE "20"
@@ -69,7 +71,11 @@ int main(void)
     setup_copper();
 
     wait_for_frame();
+#ifdef SUNSET_BORDER
+    ZXN_WRITE_REG(REG_FALLBACK_COLOR, NIGHT);
+#else
     ZXN_WRITE_REG(REG_FALLBACK_COLOR, stops[INTERVALS].rgb >> 1);
+#endif
     ZXN_WRITE_REG(REG_COPPER_CONTROL_H, RCCH_COPPER_RUN_VBI);
     for (;;) {
         /* As in 18, reset the tilemap to the stationary sky. The

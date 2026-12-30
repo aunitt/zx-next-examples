@@ -41,11 +41,20 @@ static void move(uint8_t reg, uint8_t value)
     emit(CU_MOVE(reg, value));
 }
 
+#ifdef SUNSET_BORDER
+#include "border.h"
+#else
+enum { BORDER_WORDS = 0 };
+#endif
+
 static void forest_moves(uint16_t tile_x, uint8_t control)
 {
     move(REG_TILEMAP_OFFSET_X_MSB, tile_x >> 8);
     move(REG_TILEMAP_OFFSET_X_LSB, tile_x);
     move(REG_TILEMAP_CONTROL, control);
+#ifdef SUNSET_BORDER
+    forest_border(control);
+#endif
 }
 
 /* Each gradient stop uses a WAIT and two three-MOVE palette writes.
@@ -53,21 +62,32 @@ static void forest_moves(uint16_t tile_x, uint8_t control)
    All instructions occupy two bytes. */
 enum {
     GRADIENT_WORDS = (INTERVALS - FIRST_CHANGE) * (1 + 2 * 3),
-    FOREST_ADDRESS = 2 * (GRADIENT_WORDS + 3)
+    FOREST_ADDRESS = 2 * (GRADIENT_WORDS + BORDER_WORDS + 3)
 };
 
 static void setup_copper(void)
 {
     uint8_t i;
+#ifdef SUNSET_BORDER
+    uint8_t band = 0;
+#endif
     ZXN_WRITE_REG(REG_COPPER_CONTROL_H, RCCH_COPPER_STOP);
     ZXN_WRITE_REG(REG_COPPER_CONTROL_L, 0);
     setup_colours();
 
     for (i = FIRST_CHANGE; i < INTERVALS; ++i) {
+#ifdef SUNSET_BORDER
+        /* Merge border changes and palette changes in beam order. */
+        band = border_until(band, stops[i].y);
+#endif
         emit(CU_WAIT(stops[i].y - TOP_BORDER - 1, HBLANK));
         paint(SKY_INK, stops[i].rgb);
         paint(MIX_INK, stops[i + 1].rgb);
     }
+
+#ifdef SUNSET_BORDER
+    border_until(band, SPLIT);
+#endif
 
     /* Change roles in horizontal blank just before row 120. The ridges
        now go behind the tiles. Sprites stay in front in both orders. */
@@ -80,11 +100,15 @@ static void setup_copper(void)
        top border for the next pass. Vertical blank restarts the list. */
     paint(SKY_INK, stops[FIRST_CHANGE - 1].rgb);
     paint(MIX_INK, stops[FIRST_CHANGE].rgb);
+#ifdef SUNSET_BORDER
+    finish_border();
+#endif
     emit(CU_STOP);
 }
 
-/* The walk updates just these three instructions before the Copper
-   reaches them. The live tilemap still needs X = 0 for the sky. */
+/* Patch the forest scroll and visibility before the Copper reaches
+   them. Example 22 also updates the background behind the pines.
+   The whole patch fits in the first 256 bytes of Copper RAM. */
 static void prepare_forest(uint16_t tile_x)
 {
     ZXN_WRITE_REG(REG_COPPER_CONTROL_L, FOREST_ADDRESS);

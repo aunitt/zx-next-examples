@@ -16,7 +16,7 @@ After that, walking and blinking just select different patterns. Turning mirrors
 
 The CPU can see 64 KiB at once. The [memory management unit](https://wiki.specnext.dev/Memory_map) divides that address space into eight 8 KiB slots. A 16 KiB NEX bank occupies two 8 KiB pages. Bank 18 is free between the owl poses in 16–17 and the shadow picture in 20–24.
 
-[fox_bank.c](fox_bank.c) puts the drawings at the start of `BANK_18` with `#pragma constseg`. Only that file is compiled with this setting. The NEX loader puts the bytes in physical RAM. To read them, [load_banked_artwork()](banked_fox.h) temporarily changes which pages the CPU sees.
+[fox_bank.c](../../shared/fox_bank.c) puts the drawings at the start of `BANK_18` with `#pragma constseg`. Only that file is compiled with this setting. The NEX loader puts the bytes in physical RAM. To read them, [load_banked_artwork()](../../shared/banked_fox.h) temporarily changes which pages the CPU sees.
 
 | CPU addresses | Slot | Before upload | During upload | After upload |
 | --- | --- | --- | --- | --- |
