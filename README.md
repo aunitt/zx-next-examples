@@ -128,13 +128,19 @@ Hold **Space** to freeze the owl over the sun, then walk with **O / P**. The mou
 
 [![Banking the fox frees 10,446 bytes in the resident program](examples/21-banked-fox/memory.svg)](examples/21-banked-fox/)
 
-The fox walks, turns and blinks exactly as in Example 20. At startup two 8 KiB pages bring all ten poses into view just long enough to upload the sprite patterns. [Compare the memory maps](examples/21-banked-fox/) or [see the page switch](examples/21-banked-fox/banked_fox.h).
+The fox walks, turns and blinks exactly as in Example 20. At startup two 8 KiB pages bring all ten poses into view just long enough to upload the sprite patterns. [Compare the memory maps](examples/21-banked-fox/) or [see the page switch](shared/banked_fox.h).
+
+## [22 · Sunset border](examples/22-sunset-border/)
+
+[![The sky and path extend into the outer border as the fox walks](examples/22-sunset-border/preview.gif)](examples/22-sunset-border/)
+
+Follow the path right out to the edge of the display. The Copper changes the sky's fallback colour, then switches to the ULA palette to match the path and dark soil. [Compare the two borders](examples/22-sunset-border/) or [see how the bands line up](examples/22-sunset-border/border.h).
 
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
 2. While signed in to GitHub, download **zx-next-examples** and unzip it. The archive contains all the numbered programs in one folder.
-3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–21 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`.
+3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–22 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`. Add `--full-border` for Example 22 to see the surround.
 
 | Example directory | Program |
 | --- | --- |
@@ -159,10 +165,11 @@ The fox walks, turns and blinks exactly as in Example 20. At startup two 8 KiB p
 | `19-owl` | `19-owl.nex` |
 | `20-scrolling-owl` | `20-flight.nex` |
 | `21-banked-fox` | `21-banks.nex` |
+| `22-sunset-border` | `22-edge.nex` |
 
 ## Build and run
 
-Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09 and 11, the unit tests in 14–16 and the artwork packer and tests in 19–21 also need a native C99 compiler (`cc` or set `HOSTCC`).
+Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09 and 11, the unit tests in 14–16 and the artwork packer and tests in 19–22 also need a native C99 compiler (`cc` or set `HOSTCC`).
 
 Keep [shared/](shared/) alongside `examples/` when building from source. The [shared compiler settings](shared/compiler.mk) make ZSDCC warnings fail the build locally and in CI.
 
@@ -199,6 +206,7 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make -C examples/20-scrolling-owl unit` | Check every flight step at every Layer 2 offset |
 | `make run EXAMPLE=21-banked-fox` | Run the scrolling scene with fox drawings in bank 18 |
 | `make -C examples/21-banked-fox bank` | Check the memory gap, page restoration and all 40 sprite patterns |
+| `make run EXAMPLE=22-sunset-border` | Show the Copper bands in the full border |
 | `make test` | Rebuild all examples, check motion, input, AY writes, stereo audio, DAC transfers and interrupt timing, and compare rendered frames |
 | `make clean` | Remove local build output |
 
