@@ -1,3 +1,10 @@
+# The mountains are ready before the sky tiles. Keep the display black.
+on frame 24 do
+    assert (nextreg[0x69] & 0x80) == 0 "Mountains hidden until the sky is ready"
+    assert (nextreg[0x6b] & 0x80) == 0 and (nextreg[0x15] & 1) == 0 "Tiles and sprites hidden"
+    assert nextreg[0x4a] == 0 "Black fallback colour"
+end
+
 # Hold P until the first peak passes the centre of the sun.
 on frame 120 do
     screenshot "build/start.png"

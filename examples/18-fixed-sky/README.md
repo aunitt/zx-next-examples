@@ -34,6 +34,8 @@ The mountain ridge reaches its lowest point at about row 116. Row 120 is the nex
 
 ## When does the Copper switch?
 
+At startup the mountains are ready well before the sky tiles. The screen stays black while we build the tiles. Once the Copper list is ready, `wait_for_frame()` lets us turn on Layer 2, the tilemap and the sprites together between pictures.
+
 Raster line 0 is picture row 32. A [Copper WAIT](https://wiki.specnext.dev/Copper) on line 87 at horizontal position 40 reaches the blank interval after row 119. Five MOVEs prepare the forest before the next visible pixel.
 
 1. Put the tilemap in front of Layer 2 using [NextReg `$15`](https://wiki.specnext.dev/NextReg%3A%2415). The fox and sign stay on top.

@@ -39,9 +39,11 @@ static void setup_trail(void)
     load_keycaps();
     load_pattern(SIGN_PATTERN, sign_art);
     load_readout();
+#ifndef FIXED_SKY
     ZXN_WRITE_REG(REG_SPRITE_LAYER_SYSTEM,
                   LOW_SLOTS_ON_TOP | RSLS_LAYER_PRIORITY_SUL |
                   RSLS_SPRITES_VISIBLE | RSLS_SPRITES_OVER_BORDER);
+#endif
 }
 
 static void draw_actors(const World *world, uint8_t held)

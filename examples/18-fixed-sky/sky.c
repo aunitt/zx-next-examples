@@ -22,8 +22,6 @@ static void setup_colours(void)
     ZXN_WRITE_REG(REG_PALETTE_CONTROL, RPC_SELECT_LAYER_2_PALETTE_0);
     ZXN_WRITE_REG(REG_PALETTE_INDEX, 0);
     ZXN_WRITE_REG(REG_PALETTE_VALUE_8, TRANSPARENT);
-    /* Continue the golden horizon behind the trees while M is held. */
-    ZXN_WRITE_REG(REG_FALLBACK_COLOR, stops[INTERVALS].rgb >> 1);
 
     /* Tilemap palette 0 still holds the forest colours. Set up the
        first three pairs in palette 1 before the first Copper change. */
@@ -95,15 +93,20 @@ static void prepare_forest(uint16_t tile_x)
 
 int main(void)
 {
+    /* Building the sky takes several frames. FIXED_SKY leaves the
+       layers off in the shared setup so we can reveal them together. */
+    IO_LAYER_2_CONFIG = 0;
+    ZXN_WRITE_REG(REG_TILEMAP_CONTROL, 0);
+    ZXN_WRITE_REG(REG_SPRITE_LAYER_SYSTEM, 0);
+    ZXN_WRITE_REG(REG_FALLBACK_COLOR, 0);
     prepare_sky();
     setup_walk();
-    /* Keep the new tile numbers hidden while the forest artwork
-       is still selected. Begin the first split on a frame boundary. */
-    ZXN_WRITE_REG(REG_TILEMAP_CONTROL, 0);
-    ZXN_WRITE_REG(REG_SPRITE_LAYER_SYSTEM, 0);  /* No fox until it has a path. */
     make_sky();
     setup_copper();
+
     wait_for_frame();
+    /* Continue the golden horizon behind the trees while M is held. */
+    ZXN_WRITE_REG(REG_FALLBACK_COLOR, stops[INTERVALS].rgb >> 1);
     ZXN_WRITE_REG(REG_COPPER_CONTROL_H, RCCH_COPPER_RUN_VBI);
     for (;;) {
         /* Begin the next picture with the mountains in front of the
