@@ -1,7 +1,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
-#include "../tile_scroll.h"
+#include "../../../shared/tilemap/tile_scroll.h"
 
 static MapRow map[MAP_ROWS];
 static Tile tiles[256];

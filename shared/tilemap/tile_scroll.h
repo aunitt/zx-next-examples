@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 #include <string.h>
-#include "../../shared/world.h"
+#include "../world.h"
 
 enum {
     CELL = 8, ROW_BYTES = CELL / 2, TILE_BYTES = CELL * ROW_BYTES,

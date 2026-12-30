@@ -92,7 +92,13 @@ Watch **FOX** and **CAM** as you change direction. The fox can walk across the m
 
 [![The fox stops by the cabin. The tiled foreground disappears and returns.](examples/15-tilemap/preview.gif)](examples/15-tilemap/)
 
-Hold **T** to hide the foreground. Watch the same camera scroll a hardware tilemap over a Layer 2 sunset. [Read the walkthrough](examples/15-tilemap/) or [explore the tiles](examples/15-tilemap/tiles.h).
+Hold **T** to hide the foreground. Watch the same camera scroll a hardware tilemap over a Layer 2 sunset. [Read the walkthrough](examples/15-tilemap/) or [explore the tiles](shared/tilemap/tiles.h).
+
+## [16 · Parallax scrolling](examples/16-parallax/)
+
+[![The fox runs past the cabin as the mountains drift more slowly behind the pines](examples/16-parallax/preview.gif)](examples/16-parallax/)
+
+Watch the trees pass the mountains. Hold **Space** to move both layers together, then release it to bring back the depth. [Read the walkthrough](examples/16-parallax/) or [see how half-pixels work](examples/16-parallax/parallax.h).
 
 ## Try it without a compiler
 
@@ -117,10 +123,11 @@ Hold **T** to hide the foreground. Watch the same camera scroll a hardware tilem
 | `13-ctc-music` | `13-ctc.nex` |
 | `14-camera` | `14-camera.nex` |
 | `15-tilemap` | `15-tilemap.nex` |
+| `16-parallax` | `16-parallax.nex` |
 
 ## Build and run
 
-Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09 and 11 and the unit tests in 14 and 15 also need a native C99 compiler (`cc` or set `HOSTCC`).
+Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09 and 11 and the unit tests in 14–16 also need a native C99 compiler (`cc` or set `HOSTCC`).
 
 Keep [shared/](shared/) alongside `examples/` when building from source. The [shared compiler settings](shared/compiler.mk) make ZSDCC warnings fail the build locally and in CI.
 
@@ -148,6 +155,8 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make -C examples/14-camera unit` | Test the camera rules with just Make and a native C compiler |
 | `make run EXAMPLE=15-tilemap` | Walk through the tiled forest and hold T to reveal the backdrop |
 | `make -C examples/15-tilemap unit` | Check every column of the scrolling tilemap with a native C compiler |
+| `make run EXAMPLE=16-parallax` | Compare half-speed mountains with matched scrolling |
+| `make -C examples/16-parallax unit` | Test fractional movement, changes of speed and wrapping |
 | `make test` | Rebuild all examples, check motion, input, AY writes, stereo audio, DAC transfers and interrupt timing, and compare rendered frames |
 | `make clean` | Remove local build output |
 

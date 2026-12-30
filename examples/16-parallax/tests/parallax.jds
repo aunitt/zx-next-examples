@@ -1,0 +1,64 @@
+# World stores FOX and CAM. The view stores tile offset and twice SKY.
+on frame 80 do
+    screenshot "build/idle.png"
+    press "p"
+end
+on frame 128 do
+    assert mem16[@world + 2] == 0 and mem16[@view + 2] == 0 "Walk freely before the camera follows"
+    screenshot "build/start.png"
+end
+on frame 129 do
+    assert mem16[@view] == 1 and mem16[@view + 2] == 1 and mem16[@scroll_x] == 0 "First half-pixel"
+end
+on frame 130 do
+    assert mem16[@view] == 2 and mem16[@view + 2] == 2 and mem16[@scroll_x] == 1 "One bitmap step"
+end
+on frame 240 do
+    assert mem16[@world + 2] == 112 and mem16[@scroll_x] == 56 "Sky travels half as far as the cabin"
+    screenshot "build/half.png"
+end
+on frame 448 do
+    assert mem16[@view] == 0 and mem16[@scroll_x] == 160 "Tile hardware wraps independently"
+end
+on frame 527 do
+    assert mem16[@world + 2] == 399 and mem16[@view + 2] == 399 "Final half-step of the lap"
+    screenshot "build/before.png"
+end
+on frame 528 do
+    assert mem16[@world + 2] == 0 and mem16[@view + 2] == 400 "One lap, sky halfway round"
+    screenshot "build/lap.png"
+end
+on frame 768 do
+    assert mem16[@scroll_x] == 0 and mem16[@view + 2] == 640 "Layer 2 hardware wraps"
+end
+on frame 928 do
+    assert mem16[@world + 2] == 0 and mem16[@view + 2] == 0 "Two laps restore the picture"
+    screenshot "build/two.png"
+    press "SPACE"
+end
+on frame 1040 do
+    assert mem16[@world + 2] == 112 and mem16[@view + 2] == 224 "Same cabin with both layers at full speed"
+    screenshot "build/full.png"
+end
+on frame 1041 do release "SPACE" end
+on frame 1042 do
+    assert mem16[@world + 2] == 114 and mem16[@view + 2] == 227 "Half speed resumes without jumping"
+    release "p"
+end
+on frame 1043 do joystick 1 0x02 end
+on frame 1139 do
+    assert mem16[@world + 2] == 114 and mem16[@view + 2] == 227 "Turn across the free area"
+end
+on frame 1140 do
+    assert mem16[@world + 2] == 113 and mem16[@view + 2] == 226 "Undo the pending half-pixel"
+    screenshot "build/reverse.png"
+end
+on frame 1254 do
+    assert mem16[@world + 2] == 399 and mem16[@view + 2] == 112 "Backwards across the world seam"
+    screenshot "build/wrap.png"
+    press "t"
+end
+on frame 1260 do screenshot "build/sky.png" end
+on frame 1261 do release "t" end
+on frame 1265 do screenshot "build/restored.png" end
+on frame 1268 do exit 0 end
