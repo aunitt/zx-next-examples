@@ -12,9 +12,27 @@ Run `make run` here or open `25-bird.nex` on a Next running **core 3.03.03 or la
 | Apple chime | AY 1, channel A | CTC 1 |
 | Bird reply | DACs A and D, both speakers | Copper, once per scanline |
 
+## Why use the Copper?
+
 [Example 11](../11-dac-birdsong/) used timed DMA to play samples. In this scene the owl blitter and the scrolling code already share the [single DMA channel](https://wiki.specnext.dev/DMA). A new transfer would replace the audio transfer.
 
-The [Copper](https://wiki.specnext.dev/Copper) already changes colours as the beam moves down the screen. It can also write to [NextReg $2D](https://wiki.specnext.dev/DAC_A%2BD_Mirror_%28mono%29_Register), which sends one unsigned byte to both speakers. It keeps playing while the CPU waits for a blit.
+We tried using a CTC 2 timer interrupt to send each sample to the DAC. The timer requested a new byte every 63 microseconds, but the CPU could be waiting for the owl blitter when the interrupt arrived. We played the chirp three times in JNEXT. All 11,454 bytes arrived in order each time, yet playback took 0.75, 0.81 and 0.82 seconds. At the requested rate it should have taken 0.72 seconds.
+
+The [Copper](https://wiki.specnext.dev/Copper) already changes colours as the beam moves down the screen. It can also write to [NextReg $2D](https://wiki.specnext.dev/DAC_A%2BD_Mirror_%28mono%29_Register), which sends one unsigned byte to both speakers. The CPU prepares the samples in batches. The Copper delivers them at regular intervals even while the CPU waits for a blit.
+
+With the Copper, all six complete chirps in our 50 Hz and 60 Hz JNEXT tests lasted **0.75 seconds** to the nearest hundredth.
+
+```text
+Bank 19 (entire bird recording)
+   │
+   │  CPU fills the sample bytes in the MOVE instructions
+   ▼
+Copper RAM (one frame of sound and graphics)
+   │
+   │  Copper writes one byte to $2D per scanline
+   ├──► DAC A ──► Left speaker
+   └──► DAC D ──► Right speaker
+```
 
 ## Adding sound to the sunset
 
@@ -33,7 +51,7 @@ The Copper repeats its list once per frame. The CPU replaces the sample bytes in
 
 At the end of the chirp we write a full frame of silence to clear the old samples. After that the CPU leaves the sound slots alone until the next press.
 
-The sample rate follows the horizontal scan frequency. In JNEXT both test modes use 1,824 master clocks per line. At 28 MHz that gives about 15,351 samples per second. The reply lasts about **0.75 seconds**, slightly longer and lower than in 11. Exact pitch depends on the video timing.
+The sample rate follows the horizontal scan frequency. In JNEXT both test modes use 1,824 master clocks per line. At 28 MHz that gives about 15,351 samples per second, so the reply sounds slightly longer and lower than in 11. Exact pitch depends on the video timing.
 
 ## Where does the sample fit?
 
@@ -49,7 +67,20 @@ The CPU reads the sample through a single 8 KiB window at `$2000–$3FFF`. MMU 1
 | Gap before initial stack pointer | 8,320 bytes | 6,599 bytes |
 | NEX file | 82,432 bytes | 98,816 bytes |
 
-The stack grows into that gap. The two address tables account for 1,024 of the 1,721 extra resident bytes. The separate 2,048-byte Copper RAM holds 1,568 bytes of instructions at 311 lines and 1,380 at 264 lines.
+The stack grows into that gap. The two address tables account for 1,024 of the 1,721 extra resident bytes.
+
+### How much Copper RAM is left?
+
+The Copper has its own 2,048 bytes of RAM. Each scanline needs a two-byte WAIT and a two-byte MOVE for sound. The sunset, border and forest use the same 162 instructions at either refresh rate, including the final stop.
+
+| Copper RAM in JNEXT | 50 Hz · 311 lines | 60 Hz · 264 lines |
+| --- | ---: | ---: |
+| Graphics and stop (162 × 2 bytes) | 324 bytes | 324 bytes |
+| Sound (4 bytes per line) | 1,244 bytes | 1,056 bytes |
+| **Total used** | **1,568 bytes** | **1,380 bytes** |
+| **Free** | **480 bytes** | **668 bytes** |
+
+A longer recording would need more sample storage, but it would use the same amount of Copper RAM. The CPU keeps refilling the same instructions.
 
 ## Try the tests
 
