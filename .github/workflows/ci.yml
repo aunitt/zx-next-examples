@@ -11,17 +11,19 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: Build and test in JNEXT
+  groups:
+    name: Test ${{ matrix.group }} in JNEXT
     if: github.event.deleted != true
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    outputs:
-      results: ${{ steps.results.outputs.artifact-url }}
-      programs: ${{ steps.programs.outputs.artifact-url }}
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [basics, scenery, game]
     env:
       # zx-next-ci 0.1.3 includes z88dk 28293, JNEXT 1.5.46 (LTO + PGO) and ImageMagick.
       CI_IMAGE: ghcr.io/aunitt/zx-next-ci@sha256:ae03b3103102a55578e2709f4d04fc8054e1dad587268250210fc39c5d46b1dd
+      GROUP: ${{ matrix.group }}
 
     steps:
       - uses: actions/checkout@v7
@@ -30,28 +32,66 @@ jobs:
 
       - name: Pull the pinned build and test image
         shell: bash
-        run: docker pull "$CI_IMAGE" 2>&1 | tee setup.log
+        run: docker pull "$CI_IMAGE" 2>&1 | tee "setup-$GROUP.log"
 
-      - name: Compile, test and collect all examples
+      - name: Compile and test this group
         shell: bash
         run: |
           docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
-            -v "$PWD:/src" "$CI_IMAGE" make test collect 2>&1 | tee test.log
+            -v "$PWD:/src" "$CI_IMAGE" make test TEST_GROUP="$GROUP" 2>&1 | tee "test-$GROUP.log"
+
+      # The three archives have disjoint build directories and log names.
+      - name: Pass this group's output to the collection job
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: jnext-group-${{ matrix.group }}
+          path: |
+            setup-*.log
+            test-*.log
+            examples/*/build/*.nex
+            examples/*/build/*.png
+            examples/*/build/*.wav
+            examples/*/build/*.csv
+
+  test:
+    name: Build and test in JNEXT
+    needs: groups
+    # Keep partial screenshots and logs on failure. Never release a partial ZIP.
+    if: "!cancelled() && needs.groups.result != 'skipped'"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      results: ${{ steps.results.outputs.artifact-url }}
+      programs: ${{ steps.programs.outputs.artifact-url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: jnext-group-*
+          merge-multiple: true
 
       - name: Save logs and screenshots
         id: results
-        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: |
-            setup.log
-            test.log
+            setup-*.log
+            test-*.log
             examples/*/build/*.png
-            examples/09-stereo/build/stereo.wav
-            examples/09-stereo/build/registers.csv
-            examples/11-dac-birdsong/build/birds.wav
-            examples/11-dac-birdsong/build/dac.csv
+            examples/*/build/*.wav
+            examples/*/build/*.csv
+
+      - name: Check all groups and collect the tested programs
+        run: |
+          if [ "${{ needs.groups.result }}" != success ]; then
+            echo "::error::One or more test groups failed"
+            exit 1
+          fi
+          make collect
 
       - name: Save all examples in one ZIP
         id: programs
