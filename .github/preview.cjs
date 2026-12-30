@@ -184,6 +184,18 @@ const fixedSky = [
   ['matched', 'Matching mountain and forest speeds'],
 ]
 
+const owl = [
+  ['enter', 'Entering from the right'],
+  ['up', 'Wings raised'],
+  ['down', 'Downstroke'],
+  ['sun', 'Gliding across the sun'],
+  ['held', 'Space holds the owl while the fox walks'],
+  ['leave', 'Clipped at the left edge'],
+  ['clear', 'The sky restored'],
+  ['repeat', 'The next flight'],
+  ['legacy', 'Version check on the older core'],
+]
+
 function screen(directory, [file, label]) {
   const path = join(directory, file + '.png')
   if (!existsSync(path)) return `<section><h2>${label}</h2><p>No capture</p></section>`
@@ -262,6 +274,8 @@ function report(sha, passed) {
 <main>${gallery('17-copper', copper)}</main>
 <h2>18 · Fixed sun and stars</h2>
 <main>${gallery('18-fixed-sky', fixedSky)}</main>
+<h2>19 · Owl at sunset</h2>
+<main>${gallery('19-owl', owl)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {

@@ -1,0 +1,5 @@
+on io_write mask 0xff value 0x6b do
+    assert 0 "Blitter programmed on an older core"
+end
+on frame 40 do screenshot "build/legacy.png" end
+on frame 42 do exit 0 end

@@ -4,7 +4,7 @@
 
 How much time does it take to bring one new column of the landscape on screen? Walk past the cabin from [Example 06](../06-longer-loop/) and switch copying methods as you go.
 
-[Program](timing.c) · [CTC stopwatch](ctc.h) · [Column scrolling and DMA commands](../../shared/column_scroll.h) · [Timing badges](meter.h) · [JNEXT monitor](watch.jds) · [Tests](tests/timing.jds)
+[Program](timing.c) · [CTC stopwatch](../../shared/ctc.h) · [Column scrolling and DMA commands](../../shared/column_scroll.h) · [Timing badges](meter.h) · [JNEXT monitor](watch.jds) · [Tests](tests/timing.jds)
 
 ## Try it
 
@@ -32,7 +32,7 @@ exchange_columns();
 elapsed = ctc_stop();
 ```
 
-The [timer helpers](ctc.h) use plain `inline`. In this build ZSDCC puts the timer instructions directly in `swap_columns()`. The measurement includes the call to `exchange_columns()` and, on the DMA path, all three calls to `dma_copy()`.
+The [timer helpers](../../shared/ctc.h) use plain `inline`. In this build ZSDCC puts the timer instructions directly in `swap_columns()`. The measurement includes the call to `exchange_columns()` and, on the DMA path, all three calls to `dma_copy()`.
 
 Both paths include address calculations, switching and restoring the MMU pages and copying the columns. The one-time device configuration, frame wait, input, scroll registers, fox and badges are outside the measurement.
 

@@ -10,7 +10,7 @@
 #include "../../shared/keycaps.h"
 #include "../../shared/landscape.h"
 
-#include "ctc.h"
+#include "../../shared/ctc.h"
 #include "../../shared/column_scroll.h"
 
 /* Export the last sample for each method to the JNEXT debugger. */

@@ -216,7 +216,7 @@ static void draw_scenery(uint8_t scene)
     ZXN_WRITE_REG(REG_CLIP_WINDOW_LAYER_2, (uint8_t)(SCENE_WIDTH / 2 - 1));
     ZXN_WRITE_REG(REG_CLIP_WINDOW_LAYER_2, 0);
     ZXN_WRITE_REG(REG_CLIP_WINDOW_LAYER_2, (uint8_t)(SCENE_HEIGHT - 1));
-#ifndef FIXED_SKY
+#if !defined(FIXED_SKY) && !defined(DEFER_LAYER_2)
     IO_LAYER_2_CONFIG = IL2C_SHOW_LAYER_2;
 #endif
 }
