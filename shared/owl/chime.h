@@ -22,7 +22,7 @@ static void init_chime(void)
     IO_TURBOSOUND = IT_ENABLE_LR | IT_SELECT_PSG_1;
     silence();
     ay_write(MIXER, 0x3f);
-    /* init_audio() selects AY 0 next, still with interrupts disabled. */
+    /* init_audio() will select AY 0 before interrupts are enabled. */
 }
 
 static void tick_chime(void)

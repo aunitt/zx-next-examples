@@ -1,4 +1,4 @@
-#include "../../shared/world.h"
+#include "../world.h"
 
 /* Both actors stand on the same path. Count a pickup when the apple
    reaches the fox's paws, regardless of the pose or tail position. */

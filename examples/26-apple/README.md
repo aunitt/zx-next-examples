@@ -21,13 +21,13 @@ The Next sets bit 0 of [sprite status port $303B](https://wiki.specnext.dev/Next
 
 The apple is at pixel **388** on the [400-pixel loop](../../shared/world.h). It starts just outside the 320-pixel view. The camera changes where we draw it, but its position on the path stays fixed.
 
-Both the fox and the apple stand on the ground, so the [pickup rule](rules.h) only needs the horizontal distance between their centres. Take the shorter way round the loop. For instance, at pixel 2 the fox is 14 pixels from the apple, even though subtracting the two positions gives 386.
+Both the fox and the apple stand on the ground, so the [pickup rule](../../shared/pickup/rules.h) only needs the horizontal distance between their centres. Take the shorter way round the loop. For instance, at pixel 2 the fox is 14 pixels from the apple, even though subtracting the two positions gives 386.
 
 At **10 pixels or less** the fox collects the apple. This keeps the reach the same through every walking pose. Only the change from available to collected requests the [AY chime](../../shared/owl/chime.h). A press of **R** while still in reach is ignored, so holding the key cannot keep awarding the same apple.
 
 ## Where does the puff come from?
 
-[The drawing code](pickup.h) reuses the apple's sprite slot. It swaps the 16×16 apple for [three drawings](art.h) at double size, each held for five frames. The puff rises from the pickup point as it spreads, then the slot becomes invisible. The fox stays in front. The main loop keeps walking and scrolling throughout.
+[The drawing code](../../shared/pickup/pickup.h) reuses the apple's sprite slot. It swaps the 16×16 apple for [three drawings](../../shared/pickup/art.h) at double size, each held for five frames. The puff rises from the pickup point as it spreads, then the slot becomes invisible. The fox stays in front. The main loop keeps walking and scrolling throughout.
 
 ## Try the tests
 

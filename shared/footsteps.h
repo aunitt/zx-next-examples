@@ -1,4 +1,6 @@
-enum { FOOTSTEP_GAP = 8 };  /* Silent frames between successive steps. */
+/* 08 and 09 play the pair with eight silent frames in between.
+   27 plays one foot at a time, skipping the pause at row 5. */
+enum { FOOTSTEP_GAP = 8, SECOND_FOOT = 6 };
 
 /* A quiet scuff leads into a low, falling thud. Mix noise back in
    as the tone fades. The second foot lands a little lower. */

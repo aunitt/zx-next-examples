@@ -1,0 +1,35 @@
+# Appended to 26's apple walk, which tracks ay_id, reg_no and chimes.
+# A step begins with a different noise period for each paw.
+var footfalls = 0
+var ringing = 0
+var stepped = 0
+var ticks = 0
+var attack = 0
+var tails = 0
+on execute @music_isr do
+    set ticks = ticks + 1
+    assert ay_id == 0 "The previous interrupt restored the music chip"
+end
+on io_write 0xbffd when ay_id == 1 and reg_no == 8 do
+    if VALUE == 11 then
+        set attack = ticks
+        set stepped = 0
+        set ringing = 1
+    end
+    if VALUE == 0 and ringing then
+        assert stepped and ticks - attack == 21 "A step during the full chime"
+        set ringing = 0
+        set tails = tails + 1
+    end
+end
+on io_write 0xbffd when ay_id == 2 and reg_no == 6 do
+    if VALUE == 29 or VALUE == 27 then
+        set footfalls = footfalls + 1
+        if ringing then set stepped = 1 end
+    end
+end
+on frame 615 do
+    # 19 on the way out, 6 back (suppress a quick reversal) and 3 after R.
+    assert footfalls == 28 "No extra taps while turning or standing"
+    assert tails == 2 "Both chimes finished"
+end
