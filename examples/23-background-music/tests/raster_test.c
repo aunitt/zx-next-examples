@@ -19,7 +19,7 @@ static uint8_t read_line(uint8_t reg)
 }
 
 #define ZXN_READ_REG(reg) read_line(reg)
-#include "../raster.h"
+#include "../../../shared/owl/raster.h"
 
 static void replay(void (*wait)(void), const uint16_t *lines, unsigned count)
 {

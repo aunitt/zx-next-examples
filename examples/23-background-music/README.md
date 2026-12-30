@@ -11,7 +11,7 @@ Run `make run` here, or open `23-music.nex` on a Next with **core 3.03.03 or lat
 | What wakes the CPU? | What happens next? |
 | --- | --- |
 | [Line interrupt](../../shared/line_interrupt.h) at raster line 224 | The frame counter advances. The main loop prepares the sprites, tilemap and Copper changes for the next picture. |
-| [CTC 1 interrupt](../../shared/music_clock.h) every 560,000 master clocks | The [music handler](background.h) advances the tune by one tick unless paused. At 28 MHz this gives 50 ticks per second. |
+| [CTC 1 interrupt](../../shared/music_clock.h) every 560,000 master clocks | The [music handler](../../shared/owl/background.h) advances the tune by one tick unless paused. At 28 MHz this gives 50 ticks per second. |
 
 Both interrupts can wake a `HALT`. The frame wait checks the counter and goes back to sleep if only the music needed attention. A 60 Hz display gets more pictures per beat. The exact tempo depends on the master clock.
 
@@ -25,7 +25,7 @@ Three details let these two jobs share the machine.
 
 Imagine the main loop reads line 116. The CTC interrupts, the player starts a note, and the next read returns 118. Waiting for **exactly 117** would stall the scene until the next frame.
 
-The [two raster waits](raster.h) use the order of events in each frame.
+The [two raster waits](../../shared/owl/raster.h) use the order of events in each frame.
 
 1. After the line 224 interrupt, wait for the beam to wrap into the sky. Check the high byte too, since line 256 also has a low byte of zero. The tilemap edge can safely change while the sky is visible.
 2. Once in the new frame, wait until line 117 **or later**. That is picture row 149, just below the foothills. The blitter can now restore the old owl, scroll the mountains and draw the new pose.
