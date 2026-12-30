@@ -1,0 +1,46 @@
+# Check both timed blits against JNEXT's independent cycle counter.
+var samples = 0
+on io_write 0x183b when VALUE == 0 do
+    snap timer
+end
+on io_read 0x183b do
+    assert depth(timer) == 1 "Timer started before each transfer"
+    assert CYCLE - timer.CYCLE < 65536 "No CTC wrap"
+    assert (256 - VALUE) * 256 <= CYCLE - timer.CYCLE + 16 "CTC ran fast"
+    assert (256 - VALUE) * 256 + 272 >= CYCLE - timer.CYCLE "CTC ran slow"
+    assert changed(timer, mmu) == 0 "Physical transfers leave CPU mappings alone"
+    set samples = samples + 1
+    unsnap timer
+end
+
+on frame 48 do screenshot "build/enter.png" end
+on frame 118 do
+    assert mem16[@frame] == 102 "One pixel per frame"
+    assert mem[@sky_ticks] > 0 and mem[@owl_ticks] > 0 "Both timers active"
+    log "Full width ticks: sky %u owl %u", mem[@sky_ticks], mem[@owl_ticks]
+    screenshot "build/up.png"
+end
+on frame 128 do screenshot "build/down.png" end
+on frame 300 do
+    screenshot "build/sun.png"
+    press "SPACE"
+    press "p"
+end
+on frame 324 do
+    assert mem16[@frame] == 284 and samples == 567 "Space freezes the owl and both timers"
+    assert mem16[@x] == 168 "Fox can still walk"
+    screenshot "build/held.png"
+    release "p"
+    release "SPACE"
+end
+on frame 396 do screenshot "build/leave.png" end
+on frame 464 do
+    assert mem16[@frame] == 424 "Past the left edge"
+    assert samples == 830 "415 visible positions, each drawn and restored"
+    screenshot "build/clear.png"
+end
+on frame 606 do
+    assert mem16[@frame] == 102 "Same pose on the next flight"
+    screenshot "build/repeat.png"
+end
+on frame 608 do exit 0 end

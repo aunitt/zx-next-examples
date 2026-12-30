@@ -1,5 +1,5 @@
 /* Channel 0, timer mode, no interrupts. Divide the master clock by
-   256 so even the slower exchange fits in a single 8-bit count. */
+   256 to time short transfers with a single 8-bit count. */
 __sfr __banked __at 0x183b CTC0;
 enum { CONTROL = 1, RESET_TIMER = 2, CONSTANT_FOLLOWS = 4, DIVIDE_256 = 32 };
 
