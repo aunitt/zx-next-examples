@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" role="img" aria-labelledby="title desc">
+  <title id="title">Banking the fox frees 10,446 bytes</title>
+  <desc id="desc">The gap below the initial stack pointer grows from 794 bytes in Example 20 to 11,240 bytes in Example 21. The stack grows down into the gap.</desc>
+  <rect width="960" height="350" fill="#211534"/>
+  <g font-family="monospace" font-size="20" fill="#fff7dd">
+    <text x="72" y="43" font-size="25" font-weight="bold">Resident memory</text>
+    <text x="887" y="42" text-anchor="end" fill="#c6bbdf">$8000 to initial SP ($FF58)</text>
+    <text x="72" y="94">20 · Original fox</text>
+    <text x="887" y="94" text-anchor="end" fill="#77eadf">794 bytes</text>
+    <rect x="72" y="110" width="795" height="50" fill="#725390"/>
+    <rect x="452" y="110" width="264" height="50" fill="#ffad5d"/>
+    <rect x="867" y="110" width="20" height="50" fill="#77eadf"/>
+    <text x="584" y="142" text-anchor="middle" fill="#211534">Fox · 10,560 bytes</text>
+    <text x="72" y="213">21 · Fox in bank 18</text>
+    <text x="887" y="213" text-anchor="end" fill="#77eadf">11,240 bytes</text>
+    <rect x="72" y="229" width="534" height="50" fill="#725390"/>
+    <rect x="606" y="229" width="281" height="50" fill="#77eadf"/>
+    <text x="339" y="261" text-anchor="middle">21,360 bytes</text>
+    <rect x="72" y="309" width="18" height="18" fill="#725390"/>
+    <text x="103" y="325">Code and other data</text>
+    <rect x="508" y="309" width="18" height="18" fill="#77eadf"/>
+    <text x="539" y="325">Room for stack and growth</text>
+  </g>
+</svg>

@@ -122,13 +122,19 @@ Watch a 96×48 owl cross the sky using the **core 3.03.03 blitter**. Hold **Spac
 
 [![The fox leads the camera across the trail while the owl flies past the peaks](examples/20-scrolling-owl/preview.gif)](examples/20-scrolling-owl/)
 
-Hold **Space** to freeze the owl over the sun, then walk with **O / P**. The mountains move through the gaps between its feathers. Uses the **core 3.03.03 blitter**. [Read the walkthrough](examples/20-scrolling-owl/) or [see how to split a pose at the bitmap edge](examples/20-scrolling-owl/wrap.h).
+Hold **Space** to freeze the owl over the sun, then walk with **O / P**. The mountains move through the gaps between its feathers. Uses the **core 3.03.03 blitter**. [Read the walkthrough](examples/20-scrolling-owl/) or [see how to split a pose at the bitmap edge](shared/owl/wrap.h).
+
+## [21 · Banking the fox artwork](examples/21-banked-fox/)
+
+[![Banking the fox frees 10,446 bytes in the resident program](examples/21-banked-fox/memory.svg)](examples/21-banked-fox/)
+
+The fox walks, turns and blinks exactly as in Example 20. At startup two 8 KiB pages bring all ten poses into view just long enough to upload the sprite patterns. [Compare the memory maps](examples/21-banked-fox/) or [see the page switch](examples/21-banked-fox/banked_fox.h).
 
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
 2. While signed in to GitHub, download **zx-next-examples** and unzip it. The archive contains all the numbered programs in one folder.
-3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19 and 20 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`.
+3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–21 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`.
 
 | Example directory | Program |
 | --- | --- |
@@ -152,10 +158,11 @@ Hold **Space** to freeze the owl over the sun, then walk with **O / P**. The mou
 | `18-fixed-sky` | `18-sky.nex` |
 | `19-owl` | `19-owl.nex` |
 | `20-scrolling-owl` | `20-flight.nex` |
+| `21-banked-fox` | `21-banks.nex` |
 
 ## Build and run
 
-Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09 and 11, the unit tests in 14–16 and the artwork packer and tests in 19–20 also need a native C99 compiler (`cc` or set `HOSTCC`).
+Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09 and 11, the unit tests in 14–16 and the artwork packer and tests in 19–21 also need a native C99 compiler (`cc` or set `HOSTCC`).
 
 Keep [shared/](shared/) alongside `examples/` when building from source. The [shared compiler settings](shared/compiler.mk) make ZSDCC warnings fail the build locally and in CI.
 
@@ -190,6 +197,8 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=19-owl` | Fly an owl across the sun with the blitter |
 | `make run EXAMPLE=20-scrolling-owl` | Walk under the owl with parallax scrolling |
 | `make -C examples/20-scrolling-owl unit` | Check every flight step at every Layer 2 offset |
+| `make run EXAMPLE=21-banked-fox` | Run the scrolling scene with fox drawings in bank 18 |
+| `make -C examples/21-banked-fox bank` | Check the memory gap, page restoration and all 40 sprite patterns |
 | `make test` | Rebuild all examples, check motion, input, AY writes, stereo audio, DAC transfers and interrupt timing, and compare rendered frames |
 | `make clean` | Remove local build output |
 

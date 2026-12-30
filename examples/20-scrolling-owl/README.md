@@ -16,7 +16,7 @@ The cursor keys and a joystick in socket 1 also move the fox. Hold **F** to chan
 
 In [Example 19](../19-owl/) we saved the sky once. Here, a mountain can move into the same part of the bitmap while the owl crosses the screen. Restoring the original picture would leave a rectangle of old scenery.
 
-The [flight loop](flight.c) uses the shadow screen as a temporary store. Only the pixels under the last pose matter. A full pose covers 96 × 48 = 4,608 bytes.
+The [flight loop](../../shared/owl/scrolling.c) uses the shadow screen as a temporary store. Only the pixels under the last pose matter. A full pose covers 96 × 48 = 4,608 bytes.
 
 1. **Restore** the old patch at its old bitmap coordinates. Copy zeros too. A zero in the mountains reveals the sky tiles underneath.
 2. **Scroll** if the mountains have moved a whole pixel. Exchange one clean column with the hidden 80-pixel strip. Doing this before restoring could send a feather into the strip for a later lap.
@@ -36,7 +36,7 @@ Here the owl starts at screen X = 218. Layer 2 has scrolled 27 pixels, so the bl
 | First | 0–74 | 245–319 |
 | Second | 75–95 | 0–20 |
 
-[Clip the owl](../../shared/owl/flight.h) to the screen first. Then [split the visible part](wrap.h) at the bitmap edge. The second copy continues where the first left off in the drawing. When the owl exits on the left, remember to skip the columns already clipped away too.
+[Clip the owl](../../shared/owl/flight.h) to the screen first. Then [split the visible part](../../shared/owl/wrap.h) at the bitmap edge. The second copy continues where the first left off in the drawing. When the owl exits on the left, remember to skip the columns already clipped away too.
 
 Use `scroll_x` for this calculation. It wraps at **320**. The **SKY** counter wraps at **400**. After one full trip through the panorama, SKY reads 000 again but the bitmap offset is 80.
 
@@ -51,7 +51,7 @@ The Copper switches from sky to forest at picture row 120, but some foothills ar
 | 16–17 | Six owl drawings |
 | 20–24 | Shadow Layer 2, holding the saved patch at the same X and Y |
 
-The [Makefile](Makefile) uses `-SO3` and omits the unused heap to leave stack space for the combined example.
+The [shared build rules](../../shared/owl/scrolling.mk) use `-SO3` and omit the unused heap to leave stack space for the combined example.
 
 ## Tests
 

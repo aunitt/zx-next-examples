@@ -1,0 +1,32 @@
+# The linker reports a gap below the initial stack pointer. The stack
+# still needs a share of it. Catch a second, resident copy of the poses.
+on frame 1 do
+    assert @__BANK_18_size == 10 * 32 * 33 "Ten drawings in NEX bank 18"
+    assert @__BSS_END_tail + 10240 <= @__register_sp "At least 10 KiB before the stack"
+    log "Bytes between static data and initial SP: %u", @__register_sp - @__BSS_END_tail
+end
+
+# Start the loader with non-default mappings. A hard-coded return to
+# pages 10 and 11 would pass a normal run. Stop before drawing the sky.
+var writes = 0
+log_target patterns "build/patterns.hex"
+on execute @load_banked_artwork do
+    set nextreg[0x52] = 11
+    set nextreg[0x53] = 10
+    assert mmu[2] == 11 and mmu[3] == 10 "Reversed test pages"
+    snap before
+end
+on execute @load_artwork do
+    assert mmu[2] == 36 and mmu[3] == 37 "Bank 18 visible at $4000"
+end
+on io_write mask 0xff value 0x5b when depth(before) == 1 do
+    assert VALUE < 16 "Fox palette index"
+    log to patterns "%x", VALUE
+    set writes = writes + 1
+end
+on execute @link_square once do
+    assert writes == 40 * 256 "Forty fox patterns uploaded"
+    assert changed(before, mmu) == 0 "Original page mappings restored"
+    exit 0
+end
+on frame 90 do assert 0 "Fox loader did not finish" end
