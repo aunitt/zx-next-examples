@@ -16,13 +16,13 @@ jnext --no-sdcard --experimental-core-30303 --full-border --load 22-edge.nex
 
 With the ULA disabled, the Next shows its [fallback colour](https://wiki.specnext.dev/NextReg%3A%244A) wherever all the layers are transparent. That includes the outer border. [border.h](border.h) gives the [Copper](https://wiki.specnext.dev/Copper) a list of colour changes. Each WAIT pauses until the beam has cleared the previous line's right margin. A MOVE then sets the colour for the next line.
 
-The left and right edges share one colour per row. A tree can reach the left edge while the right edge shows a gap, so we choose a height partway down the trees. The same idea works for the mountain peaks. The artwork inside the 320 × 256 picture stays unchanged.
+The left and right edges share one colour per row. A tree can reach the left edge while the right edge shows a gap. We keep the ridge colour down to the first solid [forest tile](../../shared/tilemap/tiles.h) beneath the trunks. That tile starts at row 19 × 8 = 152, wherever the camera is. For the mountains we choose a height partway down the peaks. The artwork inside the 320 × 256 picture stays unchanged.
 
 | First picture row | What the border follows |
 | ---: | --- |
 | 0 | The night sky and the broad colours of the dithered sunset |
 | 103 | Distant mountains, shading into the nearer ridge at row 119 |
-| 143 | Pines, including the uneven ground at their feet |
+| 152 | Solid pine base and the uneven ground at its feet |
 | 164 | The first solid row of meadow |
 | 192 | Pink rim, then the highlight at 194 and blue path at 198 |
 | 210 | The shadow under the path, then dark ground at 227 |

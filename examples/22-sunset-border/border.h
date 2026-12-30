@@ -1,6 +1,6 @@
 /* One RRRGGGBB colour per band. The same colour appears on both
-   sides, so aim below the peaks and treetops, partway down the
-   silhouettes. The bands stay still as the scenery scrolls. */
+   sides, so aim partway down the mountains. The bands
+   stay still as the scenery scrolls. */
 enum { NIGHT = 0x25, RIDGE = 0x65, TREES = 0x45, BORDER_INK = 16 };
 static const struct {
     uint8_t y, colour;
@@ -42,7 +42,9 @@ static void forest_border(uint8_t tiles)
     uint8_t hidden = in_key_pressed(IN_KEY_SCANCODE_m) != 0;
     uint8_t gold = stops[INTERVALS].rgb >> 1;
     move(REG_FALLBACK_COLOR, hidden ? gold : RIDGE);
-    border_at(143 - TOP_BORDER, hidden ? gold : TREES);
+    /* Start at the solid forest tile beneath the trunks. Above it
+       the gaps between pines still show the ridge as we scroll. */
+    border_at(FOREST_ROW * CELL - TOP_BORDER, hidden ? gold : TREES);
     /* Carry the pines through the uneven verge. Row 164 is the first
        solid meadow row. T hides the tiles, so turn off the ULA too
        in that case to reveal the mountains behind them. */
