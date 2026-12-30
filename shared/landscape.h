@@ -76,7 +76,7 @@ static void draw_strip(uint8_t scene)
         if (offset == 0) ZXN_WRITE_MMU2(STRIP_PAGE + x / COLUMNS_PER_PAGE);
 
         noise = noise * 109 + 89;
-        draw_sky(column, SCENE_WIDTH + x, noise);
+        draw_bitmap_sky(column, SCENE_WIDTH + x, noise);
         draw_pass(column, x, noise);
         if (scene == BACKDROP_ONLY) {
             finish_backdrop(column);

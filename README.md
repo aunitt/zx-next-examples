@@ -106,6 +106,12 @@ Watch the trees pass the mountains. Hold **Space** to move both layers together,
 
 Hold **C** for the original sky or **D** for the Copper gradient. Release both to blend the colours with a repeating pattern of dots. [Read the walkthrough](examples/17-copper/) or [see the Copper instructions](examples/17-copper/copper.c).
 
+## [18 · Fixed sun and stars](examples/18-fixed-sky/)
+
+[![Mountains pass in front of the fixed sun as the fox walks](examples/18-fixed-sky/preview.gif)](examples/18-fixed-sky/)
+
+Watch a ridge pass across the sun. Hold **M** to hide the mountains or **T** to hide the forest. The Copper switches one tilemap from a fixed sky to scrolling land. [Read the walkthrough](examples/18-fixed-sky/) or [see how the split works](examples/18-fixed-sky/sky.c).
+
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
@@ -131,6 +137,7 @@ Hold **C** for the original sky or **D** for the Copper gradient. Release both t
 | `15-tilemap` | `15-tilemap.nex` |
 | `16-parallax` | `16-parallax.nex` |
 | `17-copper` | `17-copper.nex` |
+| `18-fixed-sky` | `18-sky.nex` |
 
 ## Build and run
 
@@ -165,6 +172,7 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=16-parallax` | Compare half-speed mountains with matched scrolling |
 | `make -C examples/16-parallax unit` | Test fractional movement, changes of speed and wrapping |
 | `make run EXAMPLE=17-copper` | Compare the original, stepped and dithered skies |
+| `make run EXAMPLE=18-fixed-sky` | Walk under a fixed sky with scrolling mountains and trees |
 | `make test` | Rebuild all examples, check motion, input, AY writes, stereo audio, DAC transfers and interrupt timing, and compare rendered frames |
 | `make clean` | Remove local build output |
 

@@ -171,6 +171,19 @@ const copper = [
   ['resumed', 'Releasing C brings the dithered gradient back'],
 ]
 
+const fixedSky = [
+  ['start', 'The striped sun above the valley'],
+  ['walk', 'The camera is about to move'],
+  ['peak', 'A ridge crosses the sun at CAM 096'],
+  ['clear', 'M reveals the complete sun and stars'],
+  ['ridges', 'T hides the foreground'],
+  ['cabin', 'All layers visible at the cabin'],
+  ['lap', 'One lap, a new peak'],
+  ['two', 'Two laps restore the moving pose'],
+  ['reverse', 'Reversing across both seams'],
+  ['matched', 'Matching mountain and forest speeds'],
+]
+
 function screen(directory, [file, label]) {
   const path = join(directory, file + '.png')
   if (!existsSync(path)) return `<section><h2>${label}</h2><p>No capture</p></section>`
@@ -247,6 +260,8 @@ function report(sha, passed) {
 <main>${gallery('16-parallax', parallax)}</main>
 <h2>17 · Copper sunset</h2>
 <main>${gallery('17-copper', copper)}</main>
+<h2>18 · Fixed sun and stars</h2>
+<main>${gallery('18-fixed-sky', fixedSky)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {

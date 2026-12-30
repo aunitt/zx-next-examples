@@ -34,7 +34,7 @@ The list updates three entries at each stop so the comparisons are always availa
 
 The Next gives us eight levels each of red, green and blue. We can change colour on every scanline, but sometimes two neighbouring shades differ by just one level of one channel. There is no intermediate value to write.
 
-[The dither pattern](gradient.h) mixes the two colours across a four-by-four grid. For example, halfway from row 48 to row 54, half the dots show the current shade and half show the next one. Step back from the display and the two shades blend. Up close you can see the dots.
+[The dither pattern](../../shared/sunset/gradient.h) mixes the two colours across a four-by-four grid. For example, halfway from row 48 to row 54, half the dots show the current shade and half show the next one. Step back from the display and the two shades blend. Up close you can see the dots.
 
 The pattern repeats across all 400 columns, including the 80 stored off screen. The [sky drawing code](../../shared/scenery.h) also restores the pattern in the gaps across the sun.
 
