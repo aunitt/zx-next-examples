@@ -20,7 +20,7 @@ Space changes the speed from that point onwards. The sky stays where it is when 
 
 ## How do we move half a pixel?
 
-The hardware scrolls in whole pixels. The [movement code](parallax.h) keeps the position in half-pixels so an odd step survives a pause, a turn or a change of speed. One camera step adds or subtracts one half-pixel normally, or two with Space held. Integer division by two gives the visible position.
+The hardware scrolls in whole pixels. The [movement code](../../shared/tilemap/parallax.h) keeps the position in half-pixels so an odd step survives a pause, a turn or a change of speed. One camera step adds or subtracts one half-pixel normally, or two with Space held. Integer division by two gives the visible position.
 
 | Camera step | +1 | +1 | +1 | Stop | −1 | −1 | −1 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -28,7 +28,7 @@ The hardware scrolls in whole pixels. The [movement code](parallax.h) keeps the 
 | Half-pixels | 1 | 2 | 3 | 3 | 2 | 1 | 0 |
 | SKY | 0 | 1 | 1 | 1 | 1 | 0 | 0 |
 
-The third forward step and the first step back cancel out. In both cases the visible sky stays at 1. The [main loop](parallax.c) calls the [Layer 2 scrolling code](../../shared/column_scroll.h) with a zero step on these frames, so no DMA copy is needed. The [tilemap edge](../../shared/tilemap/tile_scroll.h) still changes on every camera step.
+The third forward step and the first step back cancel out. In both cases the visible sky stays at 1. The [shared walk](../../shared/tilemap/walk.h) calls the [Layer 2 scrolling code](../../shared/column_scroll.h) with a zero step on these frames, so no DMA copy is needed. The [tilemap edge](../../shared/tilemap/tile_scroll.h) still changes on every camera step.
 
 ## Why two laps?
 

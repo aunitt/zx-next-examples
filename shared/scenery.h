@@ -3,6 +3,8 @@
 
 enum { SCENE_WIDTH = 320, SCENE_HEIGHT = 256, FOREST_Y = 149, GROUND = 192 };
 
+enum { SKY_BAND_HEIGHT = 16 };
+
 enum { STILL_SCENE, LOOPING_SCENE, BACKDROP_ONLY };
 
 /* Palette indices. The first eight colours form the sky, from top to bottom. */
@@ -31,10 +33,17 @@ static void load_dusk_palette(void)
     }
 }
 
+/* Example 17 supplies four repeating columns. Keep the storage and
+   pattern lookup out of the earlier examples. */
+#ifdef DITHERED_SKY
+enum { SKY_HEIGHT = SKY_BANDS * SKY_BAND_HEIGHT, SKY_REPEAT = 4 };
+static uint8_t sky_pattern[SKY_REPEAT][SKY_HEIGHT];
+#endif
+
 static void draw_sky(uint8_t *column, uint16_t x, uint16_t noise)
 {
     enum {
-        BAND_HEIGHT = 16, STAR_LIMIT = 76,
+        STAR_LIMIT = 76,
         SUN_X = 80, SUN_Y = 79, RADIUS = 26, STRIPE_GAP = 6
     };
     /* Vertical half-height of the disc at each distance from its centre. */
@@ -44,10 +53,15 @@ static void draw_sky(uint8_t *column, uint16_t x, uint16_t noise)
     };
     uint16_t distance = x < SUN_X ? SUN_X - x : x - SUN_X;
     uint16_t y;
+#ifdef DITHERED_SKY
+    uint8_t radius_y;
+    const uint8_t *sky = sky_pattern[x % SKY_REPEAT];
+    memcpy(column, sky, SKY_HEIGHT);
+#else
     uint8_t band, radius_y;
-
     for (band = 0; band < SKY_BANDS; ++band)
-        memset(column + band * BAND_HEIGHT, band, BAND_HEIGHT);
+        memset(column + band * SKY_BAND_HEIGHT, band, SKY_BAND_HEIGHT);
+#endif
     if (noise % 8 == 0) column[(noise >> 8) % STAR_LIMIT] = STAR;
 
     if (distance > RADIUS) return;
@@ -56,8 +70,13 @@ static void draw_sky(uint8_t *column, uint16_t x, uint16_t noise)
 
     /* Synthwave stripes. Restore the sky colour every sixth row across
        the lower half of the sun, starting four pixels below its centre. */
-    for (y = SUN_Y + 4; y < SUN_Y + radius_y; y += STRIPE_GAP)
-        column[y] = y / BAND_HEIGHT;
+    for (y = SUN_Y + 4; y < SUN_Y + radius_y; y += STRIPE_GAP) {
+#ifdef DITHERED_SKY
+        column[y] = sky[y];
+#else
+        column[y] = y / SKY_BAND_HEIGHT;
+#endif
+    }
 }
 
 /* Each ridge gives the Y coordinate every 16 pixels. Interpolate between

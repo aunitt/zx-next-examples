@@ -1,0 +1,35 @@
+# Keep the pose still while cycling through all three skies.
+on frame 80 do
+    screenshot "build/sunset.png"
+    press "d"
+end
+on frame 83 do
+    screenshot "build/stepped.png"
+    release "d"
+    press "c"
+end
+on frame 87 do
+    screenshot "build/original.png"
+    release "c"
+end
+on frame 90 do
+    screenshot "build/restored.png"
+    press "p"
+end
+
+# Change the palette while both layers are scrolling.
+on frame 250 do
+    assert mem16[@world + 2] == 112 and mem16[@scroll_x] == 56 "Cabin at half speed"
+    screenshot "build/cabin.png"
+    press "c"
+end
+on frame 258 do
+    assert mem16[@world + 2] == 120 and mem16[@scroll_x] == 60 "Walking with original bands"
+    screenshot "build/bands.png"
+    release "c"
+end
+on frame 266 do
+    assert mem16[@world + 2] == 128 and mem16[@scroll_x] == 64 "Parallax continues with dithering"
+    screenshot "build/resumed.png"
+end
+on frame 268 do exit 0 end
