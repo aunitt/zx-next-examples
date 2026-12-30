@@ -51,6 +51,10 @@ static void draw_item(int16_t centre, const Pickup *state)
     IO_SPRITE_ATTRIBUTE = scale;
 }
 
+#ifdef MOMENTUM
+static void show_hit(uint8_t hit);
+#endif
+
 static void show_pickup(const World *scene)
 {
     static Pickup state;
@@ -61,10 +65,14 @@ static void show_pickup(const World *scene)
         chime_requested = 1;
     draw_item(screen_x(APPLE_X, scene->camera), &state);
 
+#ifdef MOMENTUM
+    show_hit(hit);
+#else
     show_glyph(HIT_SLOT, 30, H_PATTERN);
     show_glyph(HIT_SLOT + 1, 39, I_PATTERN);
     show_glyph(HIT_SLOT + 2, 47, T_PATTERN);
     show_glyph(HIT_SLOT + 3, 62, DIGIT_0 + hit);
+#endif
     show_glyph(SCORE_SLOT, 226, A_PATTERN);
     show_glyph(SCORE_SLOT + 1, 236, P_LETTER);
     show_glyph(SCORE_SLOT + 2, 246, P_LETTER);

@@ -12,7 +12,24 @@
 #include "../pickup/pickup.h"
 #endif
 
-#ifdef FOOTSTEPS
+#ifdef MOMENTUM
+#include "motion.h"
+#define EXAMPLE "28"
+
+Motion motion;
+
+static int8_t walk(World *scene, int8_t input, uint8_t v_down)
+{
+    int8_t pixel = move_pixel(&motion, input, v_down);
+    /* Advance one animation tick per pixel. Between pixels keep
+       the current pose, including the zero-speed frame of a turn.
+       At rest, resume the usual idle and blink clock. */
+    if (pixel || (!motion.velocity && !input)) animate_fox(pixel);
+    return move_fox(scene, pixel);
+}
+
+#include "meter.h"
+#elif defined(FOOTSTEPS)
 #define EXAMPLE "27"
 #elif defined(PICKUP)
 #define EXAMPLE "26"
@@ -88,6 +105,9 @@ int main(void)
 #else
     setup_walk();
 #endif
+#ifdef MOMENTUM
+    load_meter();
+#endif
     make_sky();
     ZXN_WRITE_REG(REG_LAYER_2_SHADOW_RAM_BANK, BACKUP_BANK);
     plumage();
@@ -127,6 +147,11 @@ int main(void)
 #ifdef BIRDSONG
         start_bird_frame();
 #endif
+#ifdef MOMENTUM
+        /* Fill the first 80 scanlines of sound before redrawing the
+           meter. At 60 Hz the beam can wrap during a mode change. */
+        show_meter();
+#endif
         wait_for_sky();
 #ifdef BIRDSONG
         finish_bird_frame();
@@ -144,8 +169,12 @@ int main(void)
 
         held = read_controls();
         step = held == RIGHT_HELD ? 1 : held == LEFT_HELD ? -1 : 0;
+#ifdef MOMENTUM
+        camera_step = walk(&world, step, in_key_pressed(IN_KEY_SCANCODE_v) != 0);
+#else
         camera_step = move_fox(&world, step);
         animate_fox(step);
+#endif
         full_speed = in_key_pressed(IN_KEY_SCANCODE_f) != 0;
         fly(advance_layers(&view, camera_step, full_speed));
 #ifdef BACKGROUND_MUSIC

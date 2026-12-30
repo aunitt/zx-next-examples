@@ -154,13 +154,17 @@ Walk right past the signpost to find a red apple. Collect it for a puff of spark
 
 ## [27 · Stereo footsteps](examples/27-footsteps/)
 
-Listen with headphones as the fox turns around. A soft scuff follows each paw across the screen. Tap **B** to hear the steps without the tune. [See how the fox’s position sets the balance](examples/27-footsteps/contact.h) or [follow the AY player](examples/27-footsteps/paws.h).
+Listen with headphones as the fox turns around. A soft scuff follows each paw across the screen. Tap **B** to hear the steps without the tune. [See how the fox’s position sets the balance](shared/walk/contact.h) or [follow the AY player](shared/walk/paws.h).
+
+## [28 · Acceleration and braking](examples/28-acceleration/)
+
+Try stopping beside the signpost, then tap **V** and try again. Compare the gradual start and stop in **RAMP** with the instant response in **SNAP**. [Watch the velocity meter during a turn](examples/28-acceleration/) or [see how to move by fractions of a pixel in C](examples/28-acceleration/motion.h).
 
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
 2. While signed in to GitHub, download **zx-next-examples** and unzip it. The archive contains all the numbered programs in one folder.
-3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–27 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`. Add `--full-border` for Examples 22–27 to see the surround.
+3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–28 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`. Add `--full-border` for Examples 22–28 to see the surround.
 
 | Example directory | Program |
 | --- | --- |
@@ -191,10 +195,11 @@ Listen with headphones as the fox turns around. A soft scuff follows each paw ac
 | `25-birdsong` | `25-bird.nex` |
 | `26-apple` | `26-apple.nex` |
 | `27-footsteps` | `27-steps.nex` |
+| `28-acceleration` | `28-move.nex` |
 
 ## Build and run
 
-Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09, 11, 25 and 27, the unit tests in 14–16 and the artwork packer and tests in 19–27 also need a native C99 compiler (`cc` or set `HOSTCC`).
+Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09, 11, 25 and 27, the unit tests in 14–16 and the artwork packer and tests in 19–28 also need a native C99 compiler (`cc` or set `HOSTCC`).
 
 Keep [shared/](shared/) alongside `examples/` when building from source. The [shared compiler settings](shared/compiler.mk) make ZSDCC warnings fail the build locally and in CI.
 
@@ -238,6 +243,7 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=25-birdsong` | Play the recorded chirp over the two AY chips |
 | `make run EXAMPLE=26-apple` | Collect the apple and watch the collision indicator |
 | `make run EXAMPLE=27-footsteps` | Hear the footsteps follow the fox across the screen |
+| `make run EXAMPLE=28-acceleration` | Compare gradual and instant movement with V |
 | `make test` | Rebuild all examples, check motion, input, AY writes, stereo audio, DAC transfers and interrupt timing, and compare rendered frames |
 | `make clean` | Remove local build output |
 

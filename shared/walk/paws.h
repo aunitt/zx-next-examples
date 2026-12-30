@@ -1,5 +1,5 @@
 #include "contact.h"
-#include "../../shared/footsteps.h"
+#include "../footsteps.h"
 
 /* One byte carries the paw and its screen position to the CTC interrupt.
    The interrupt owns the sound from the scuff to the end of the thud. */
