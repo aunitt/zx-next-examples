@@ -1,6 +1,6 @@
 #include <assert.h>
 #include <stdio.h>
-#include "../flight.h"
+#include "../../../shared/owl/flight.h"
 
 int main(void)
 {

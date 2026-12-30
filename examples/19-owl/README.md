@@ -30,7 +30,7 @@ The camera stays still so the clean copy remains valid. The [main loop](owl.c) w
 
 ## How a rectangle fits in RAM
 
-Each of the six 96×48 drawings in [owl.txt](owl.txt) uses a dot for transparency and 1–F for feather, eye and beak colours. The [host packer](pack.c) converts each drawing to 4,608 bytes. [poses.asm](poses.asm) puts three poses in bank 16 and three in 17, totalling 27 KiB of artwork. Each bank holds 16 KiB, so a fourth drawing would exceed the bank by 2 KiB.
+Each of the six 96×48 drawings in [owl.txt](../../shared/owl/owl.txt) uses a dot for transparency and 1–F for feather, eye and beak colours. The [host packer](../../shared/owl/pack.c) converts each drawing to 4,608 bytes. [poses.asm](../../shared/owl/poses.asm) puts three poses in bank 16 and three in 17, totalling 27 KiB of artwork. Each bank holds 16 KiB, so a fourth drawing would exceed the bank by 2 KiB.
 
 | 16 KiB banks | Contents | When we use them |
 | --- | --- | --- |
@@ -48,9 +48,9 @@ In 320×256 mode, consecutive bytes go **down** a column. The blitter calls that
 | Restore a full patch | 48 | 96 | 256 | 256 |
 | Draw a full pose | 48 | 96 | 48 | 256 |
 
-[blitter.h](blitter.h) sends physical source addresses to the zxnDDMA on port `$6B`. Layer 2 X,Y mode calculates the destination and its stride. This reaches the artwork and both screens without changing any CPU memory mappings. See section 2.5 of the [zxnDDMA guide](https://gitlab.com/thesmog358/tbblue/-/blob/master/docs/zxnDDMA/zxnddma.gde).
+[blitter.h](../../shared/owl/blitter.h) sends physical source addresses to the zxnDDMA on port `$6B`. Layer 2 X,Y mode calculates the destination and its stride. This reaches the artwork and both screens without changing any CPU memory mappings. See section 2.5 of the [zxnDDMA guide](https://gitlab.com/thesmog358/tbblue/-/blob/master/docs/zxnDDMA/zxnddma.gde).
 
-[flight.h](flight.h) clips the rectangle at both edges. When the left edge cuts off ten columns, the source starts 480 bytes into the pose. At zero width we skip the transfer altogether. The hardware would treat a count of zero as one.
+[flight.h](../../shared/owl/flight.h) clips the rectangle at both edges. When the left edge cuts off ten columns, the source starts 480 bytes into the pose. At zero width we skip the transfer altogether. The hardware would treat a count of zero as one.
 
 ## Reading the counters
 

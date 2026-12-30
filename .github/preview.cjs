@@ -196,6 +196,18 @@ const owl = [
   ['legacy', 'Version check on the older core'],
 ]
 
+const scrollingOwl = [
+  ['split', 'One wing spans both ends of the bitmap'],
+  ['sun', 'Gliding over the sun'],
+  ['held', 'Owl held still as a ridge passes behind'],
+  ['lap', 'Mountains back at the start'],
+  ['hidden', 'Layer 2 hidden'],
+  ['ridges', 'Foreground hidden'],
+  ['reverse', 'Clipped and split on the way back'],
+  ['clear', 'Last patch restored'],
+  ['legacy', 'Version check on the older core'],
+]
+
 function screen(directory, [file, label]) {
   const path = join(directory, file + '.png')
   if (!existsSync(path)) return `<section><h2>${label}</h2><p>No capture</p></section>`
@@ -276,6 +288,8 @@ function report(sha, passed) {
 <main>${gallery('18-fixed-sky', fixedSky)}</main>
 <h2>19 · Owl at sunset</h2>
 <main>${gallery('19-owl', owl)}</main>
+<h2>20 · Scrolling owl</h2>
+<main>${gallery('20-scrolling-owl', scrollingOwl)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {
