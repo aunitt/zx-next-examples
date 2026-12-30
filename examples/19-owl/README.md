@@ -12,7 +12,15 @@ Walk with **O / P**, the cursor keys or a joystick in socket 1. Hold **Space** t
 
 ## Two copies per step
 
-The fox uses four hardware sprites as in [Example 04](../04-grouped-fox/). The owl uses **zero sprite slots**. Its pixels become part of the Layer 2 picture. Moving the owl therefore needs a little housekeeping.
+The fox uses four hardware sprites as in [Example 04](../04-grouped-fox/). The owl uses **zero sprite slots**. The blitter writes its pixels directly into the Layer 2 picture.
+
+**Transparency means “leave this pixel alone”.** Imagine a brown feather covering a yellow pixel of the sun. On the next wingbeat there's a gap in the feathers. The blitter skips that pixel, so it stays brown unless we put the yellow back first.
+
+| Only draw the new owl | Restore the old patch, then draw |
+| --- | --- |
+| ![A trail of old wingbeats across the sun in a demonstration build with restoration disabled](without-restore.png) | ![The same frame with a clean sky behind the owl](tests/sun.png) |
+
+The left picture comes from a separate JNEXT run with the call to `restore_sky()` removed. The [normal flight](owl.c) saves the background once, then repeats steps 2 and 3.
 
 1. At startup, draw the landscape once and copy its top 128 lines to the shadow Layer 2 screen. This gives us a clean copy of every pixel the owl can cover.
 2. Restore the previous rectangle from that copy, including the sun, stripes and stars. Copy every byte, even zero.
@@ -22,7 +30,15 @@ The camera stays still so the clean copy remains valid. The [main loop](owl.c) w
 
 ## How a rectangle fits in RAM
 
-Each of the six 96×48 drawings in [owl.txt](owl.txt) uses a dot for transparency and 1–F for feather, eye and beak colours. The [host packer](pack.c) converts each drawing to 4,608 bytes. [poses.asm](poses.asm) puts three poses in bank 16 and three in 17, totalling 27 KiB of artwork. The screen starts in bank 9 and the clean copy in bank 20.
+Each of the six 96×48 drawings in [owl.txt](owl.txt) uses a dot for transparency and 1–F for feather, eye and beak colours. The [host packer](pack.c) converts each drawing to 4,608 bytes. [poses.asm](poses.asm) puts three poses in bank 16 and three in 17, totalling 27 KiB of artwork. Each bank holds 16 KiB, so a fourth drawing would exceed the bank by 2 KiB.
+
+| 16 KiB banks | Contents | When we use them |
+| --- | --- | --- |
+| 9–13 | Visible Layer 2 picture | Both blits write here during flight. |
+| 16–17 | Six owl poses | Read one pose for each OWL copy. |
+| 20–24 | Shadow Layer 2 picture | Save the sky once, then read the previous owl rectangle for each SKY copy. |
+
+We never swap the visible and shadow screens. Only the top 128 pixels of each 256-byte column are saved, so the 40 KiB of clean sky is spread across five banks.
 
 In 320×256 mode, consecutive bytes go **down** a column. The blitter calls that a row. To draw the whole owl we ask for 96 rows of 48 bytes. The stride is the distance between the starts of successive columns.
 
@@ -40,7 +56,14 @@ In 320×256 mode, consecutive bytes go **down** a column. The blitter calls that
 
 **SKY** times the opaque restoration. **OWL** times the transparent drawing. Both show the last completed operation in [CTC ticks](../../shared/ctc.h), each 256 master clocks. The measurements include address calculations and programming the blitter. Continuous DMA holds the CPU during the copy.
 
-Both numbers fall near the edges as fewer columns fit. They can differ by a column because SKY measures the old position and OWL the new one. At full width JNEXT 1.5.46 measured 81 and 90 ticks respectively, about 1.56 ms combined at 28 MHz. These are emulator readings. Compare them with the full-width counts on your Next.
+Both numbers fall near the edges as fewer columns fit. They can differ by a column because SKY measures the old position and OWL the new one. For a repeatable comparison, hold **Space** as the owl crosses the sun with both wingtips on screen. Both rectangles are then 96×48 pixels.
+
+| Full-width measurement | SKY ticks | OWL ticks | Total ticks | Approx. time at 28 MHz |
+| --- | ---: | ---: | ---: | ---: |
+| JNEXT 1.5.46, experimental core 3.03.03 | 81 | 90 | 171 | 1.56 ms |
+| Physical KS3, core 3.03.03 | 99 | 108 | 207 | 1.89 ms |
+
+On this KS3 both operations took 18 more ticks than in JNEXT. That works out to 4,608 master clocks for a rectangle of 4,608 pixels. A single rectangle size can't tell us whether the difference scales with the pixel count.
 
 ## Tests
 
