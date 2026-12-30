@@ -1,5 +1,5 @@
 OUTPUT = build/22-edge
-FOX_FLAGS = -DBANKED_FOX -DSUNSET_BORDER -I.
+FOX_FLAGS = -DBANKED_FOX -DSUNSET_BORDER
 FOX_SOURCE = ../../shared/fox_bank.c
 BORDER_FLAGS = --full-border
 

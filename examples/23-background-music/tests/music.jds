@@ -1,0 +1,72 @@
+# Run alongside the flight script. The CTC and the display drift
+# through different phases. Count a hit only if the actual handler
+# starts before the target and is still writing AY volumes after it.
+var began = 0
+var selected = 0
+var sky_hits = 0
+var ridge_hits = 0
+var due = 0
+var ticks = 0
+var updates = 0
+
+on io_write 0x183b when VALUE == 175 do set due = CYCLE + 560000 end
+on execute @music_isr do
+    set began = nextreg[0x1e] * 256 + nextreg[0x1f]
+end
+on io_write 0xfffd do set selected = VALUE end
+on io_write 0xbffd when selected == 8 and due != 0 do
+    # Allow 1 ms at 28 MHz. A continuous owl blit can hold the CPU
+    # briefly. Keep deadlines relative to the first timer write.
+    assert CYCLE >= due and CYCLE - due < 28000 "Late or extra AY update"
+    set due = due + 560000
+    set ticks = ticks + 1
+end
+on io_write 0xbffd when selected == 10 and FRAME >= 170 and mem[@paused] == 0 do
+    if began > 300 and nextreg[0x1e] == 0 and nextreg[0x1f] > 0 then
+        set sky_hits = sky_hits + 1
+    end
+    if began < 117 and nextreg[0x1f] > 117 then
+        set ridge_hits = ridge_hits + 1
+    end
+end
+
+# One flight update per frame, including frames where Space holds the owl.
+on execute @fly when FRAME >= 170 do set updates = updates + 1 end
+on scanline 215 when FRAME >= 170 do
+    assert updates == 1 "Lost or doubled a scene update"
+    set updates = 0
+end
+
+# Pause with B while walking. Space is already holding the owl.
+var volumes = 0
+var silent = 0
+var cursor = 0
+on frame 900 do
+    assert ticks > 768 "Played more than the eight-bar loop"
+    log "Checked %u music ticks", ticks
+    set due = 0
+    press "b" for 15
+end
+on io_write 0xbffd when FRAME >= 900 and selected >= 8 and selected <= 10 do
+    set volumes = volumes + 1
+    if mem[@paused] == 1 and VALUE == 0 then
+        set silent = silent | (1 << (selected - 8))
+    end
+end
+on frame 905 do
+    assert mem[@paused] == 1 and silent == 7 "Pause silences the three voices"
+    set cursor = mem[@subtick]
+    set volumes = 0
+end
+on frame 940 do
+    assert mem[@paused] == 1 and mem[@subtick] == cursor and volumes == 0 "Held B paused once"
+    assert mem16[@world + 2] == 372 "Camera still moving"
+    press "b" for 10
+end
+on frame 960 do
+    assert mem[@paused] == 0 and volumes > 45 "Second press resumed the music"
+end
+on frame 1200 do
+    log "Music interrupts across line 0: %u, across line 117: %u", sky_hits, ridge_hits
+    assert sky_hits > 0 and ridge_hits > 0 "Exercise both missed raster targets"
+end

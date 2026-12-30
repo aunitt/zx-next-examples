@@ -1,4 +1,4 @@
-#include "../../shared/foxglove.h"
+#include "../../shared/foxglove_display.h"
 #include "../../shared/line_interrupt.h"
 #include "../../shared/frame_counters.h"
 
