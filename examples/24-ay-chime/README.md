@@ -30,6 +30,6 @@ At startup we enable Turbo Sound in [NextReg $08](https://wiki.specnext.dev/Next
 
 ## Check it in JNEXT
 
-Run `make test`. The [debugger script](tests/chime.jds) starts with Turbo Sound disabled and follows chip and register selections during the walk. It checks a held key, a restart, pausing partway through a chime, and playing while the music is paused. It repeats the tests at 60 Hz up to the owl crossing the sun.
+Run `make test`. The [debugger script](tests/chime.jds) starts with Turbo Sound disabled and follows chip and register selections during the walk. It checks a held key, a restart, pausing partway through a chime, and playing while the music is paused. At both 50 and 60 Hz it checks that the final chime rings as the owl crosses the sun and then falls silent.
 
 Listen to `build/chime.wav` or open `build/chime.csv` and filter the AY writes by chip. Both files are also in the **test-results** download under `examples/24-ay-chime/build/`.

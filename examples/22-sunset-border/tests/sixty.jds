@@ -8,4 +8,5 @@ on frame 404 do
     assert mem16[@frame] == 284 and mem16[@world + 2] == 236 "Same flight and camera"
     screenshot "build/sixty.png"
 end
-on frame 407 do exit 0 end
+# Example 24 reuses this walk and checks the chime's tail at frame 430.
+on frame 435 do exit 0 end

@@ -84,7 +84,8 @@ end
 on frame 404 do
     assert starts == 5 and rises == 5 and volume > 0 "Chime still ringing over the sun"
 end
-on frame 450 do
+# At 60 Hz the 21-tick chime needs about 26 frames after the press.
+on frame 430 do
     assert stops == 4 and volume == 0 "Chime returned to silence"
     log "Verified %u chime attacks including one restart", starts
 end
