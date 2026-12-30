@@ -1,0 +1,92 @@
+#include <stdio.h>
+#include "../../shared/sunset/fixed_sky.h"
+#include "wrap.h"
+#include "../../shared/owl/blitter.h"
+#include "../../shared/owl/plumage.h"
+
+uint16_t frame;
+uint8_t pieces;
+static Flight patch[2];
+
+/* Keep the clean pixels at matching X,Y coordinates on the shadow
+   screen. The mountains move, so take a fresh copy before each draw. */
+static void save_patch(const Flight *part)
+{
+    uint32_t source = BANK_ADDRESS(FIRST_BANK) + (uint32_t)part->left * SCENE_HEIGHT + part->top;
+    blit(source, SCENE_HEIGHT, part->left, part->top, part->width, HEIGHT, SHADOW);
+}
+
+static void fly(int8_t sky_step)
+{
+    Flight bird;
+    uint8_t i;
+
+    /* Restore at the OLD offset before a column can leave the screen.
+       Otherwise a feather can go into the strip and return a lap later. */
+    for (i = 0; i < pieces; ++i) restore_sky(&patch[i]);
+    if (sky_step) {
+        /* The column swap uses the same DMA engine in ordinary mode.
+           Reset its physical addressing, dimensions and colour key. */
+        configure_dma();
+        scroll_by(sky_step, exchange_columns);
+    }
+
+    /* Space freezes the flight, but the scenery can still move. */
+    if (!in_key_pressed(IN_KEY_SCANCODE_SPACE) && ++frame == PERIOD) frame = 0;
+    position(&bird, frame);
+    pieces = split_pose(patch, &bird, scroll_x);
+    for (i = 0; i < pieces; ++i) {
+        save_patch(&patch[i]);
+        draw_owl(&patch[i]);
+    }
+}
+
+int main(void)
+{
+    uint8_t held = 0, full_speed = 0;
+    int8_t step, camera_step = 0;
+    uint8_t version = ZXN_READ_REG(REG_VERSION);
+    if (version < 0x33 || (version == 0x33 && ZXN_READ_REG(REG_SUB_VERSION) < 3)) {
+        puts("Example 20 needs core 3.03.03\nfor the zxnDDMA blitter.");
+        for (;;) {}
+    }
+
+    IO_LAYER_2_CONFIG = 0;
+    ZXN_WRITE_REG(REG_TILEMAP_CONTROL, 0);
+    ZXN_WRITE_REG(REG_SPRITE_LAYER_SYSTEM, 0);
+    ZXN_WRITE_REG(REG_FALLBACK_COLOR, 0);
+    prepare_sky();
+    setup_walk();
+    make_sky();
+    ZXN_WRITE_REG(REG_LAYER_2_SHADOW_RAM_BANK, BACKUP_BANK);
+    plumage();
+    setup_copper();
+
+    wait_for_frame();
+    ZXN_WRITE_REG(REG_FALLBACK_COLOR, stops[INTERVALS].rgb >> 1);
+    ZXN_WRITE_REG(REG_COPPER_CONTROL_H, RCCH_COPPER_RUN_VBI);
+    for (;;) {
+        /* As in 18, reset the tilemap to the stationary sky. The
+           Copper will switch it to the scrolling forest at row 120. */
+        set_tile_scroll(0);
+        ZXN_WRITE_REG(REG_TILE_DEFINITIONS_BASE_ADDRESS, 0);
+        ZXN_WRITE_REG(REG_TILEMAP_CONTROL, SKY_TILES);
+        ZXN_WRITE_REG(REG_SPRITE_LAYER_SYSTEM, FLAGS | RSLS_LAYER_PRIORITY_SLU);
+        IO_LAYER_2_CONFIG = in_key_pressed(IN_KEY_SCANCODE_m) ? 0 : IL2C_SHOW_LAYER_2;
+        prepare_forest(view.tile_x);
+        draw_actors(&world, held);
+        show_counters(world.camera, sky_x(&view), full_speed);
+        if (camera_step) refresh_edge(world.camera, view.tile_x, camera_step);
+
+        /* Wait until the beam has passed the foothills, even with no
+           owl to draw. Below FOREST_Y every Layer 2 column is alike. */
+        while (ZXN_READ_REG(REG_ACTIVE_VIDEO_LINE_L) != FOREST_Y - TOP_BORDER) {}
+        held = read_controls();
+        step = held == RIGHT_HELD ? 1 : held == LEFT_HELD ? -1 : 0;
+        camera_step = move_fox(&world, step);
+        animate_fox(step);
+        full_speed = in_key_pressed(IN_KEY_SCANCODE_f) != 0;
+        fly(advance_layers(&view, camera_step, full_speed));
+        wait_for_frame();
+    }
+}

@@ -3,6 +3,7 @@ include ../../shared/compiler.mk
 HOSTCC ?= cc
 JNEXT ?= jnext
 COMPARE ?= compare
+OWL = ../../shared/owl
 OUTPUT = build/19-owl
 BASE = "$(JNEXT)" --no-sdcard --no-nextpi --no-esp --load $(OUTPUT).nex --map $(OUTPUT).map
 EMULATOR = $(BASE) --experimental-core-30303
@@ -11,10 +12,10 @@ EMULATOR = $(BASE) --experimental-core-30303
 all:
 	mkdir -p build
 	$(RM) $(OUTPUT).nex $(OUTPUT).map
-	$(HOSTCC) -std=c99 -Wall -Wextra -Werror pack.c -o build/pack
-	build/pack < owl.txt
+	$(HOSTCC) -std=c99 -Wall -Wextra -Werror $(OWL)/pack.c -o build/pack
+	build/pack < $(OWL)/owl.txt
 	$(ZCC) $(ZCCFLAGS) -pragma-define:CRT_CORE_VERSION=303003 -pragma-redirect:CRT_OTERM_FONT_8X8=_font_8x8_clairsys \
-		owl.c poses.asm -o $(OUTPUT) -subtype=nex -create-app -Cz--clean
+		owl.c $(OWL)/poses.asm -o $(OUTPUT) -subtype=nex -create-app -Cz--clean
 
 run: all
 	$(EMULATOR)

@@ -1,0 +1,60 @@
+# Start the first flight and the walk together, independent of loading time.
+on frame 2 do press "SPACE" end
+on frame 120 do
+    assert mem16[@frame] == 0 "Owl waiting off screen"
+    release "SPACE"
+    press "p"
+end
+on frame 222 do
+    assert mem16[@frame] == 102 and mem[@pieces] == 2 "Wings cross the bitmap seam"
+    assert mem16[@scroll_x] == 27 "218 + 27 leaves 75 columns before the seam"
+    screenshot "build/split.png"
+end
+on frame 404 do
+    assert mem16[@frame] == 284 and mem[@pieces] == 1 "Over the sun"
+    screenshot "build/sun.png"
+    press "SPACE"
+end
+on frame 568 do
+    assert mem16[@world + 2] == 0 and mem16[@view + 2] == 400 "One lap"
+    assert mem16[@frame] == 284 and mem[@pieces] == 2 "Scenery moving under the frozen owl"
+    screenshot "build/held.png"
+end
+on frame 808 do
+    assert mem16[@scroll_x] == 0 and mem[@pieces] == 1 "Bitmap wraps under the owl"
+end
+on frame 968 do
+    assert mem16[@world + 2] == 0 and mem16[@view + 2] == 0 "Panorama wraps"
+    assert mem16[@frame] == 284 and mem16[@scroll_x] == 80 "Same view, different bitmap offset"
+    screenshot "build/lap.png"
+    release "p"
+    press "o"
+end
+on frame 1065 do
+    assert mem16[@world + 2] == 399 and mem16[@view + 2] == 799 "Reverse across the seam"
+    release "SPACE"
+    press "f"
+end
+on frame 1090 do press "m" end
+on frame 1100 do screenshot "build/hidden.png" end
+on frame 1102 do release "m" press "t" end
+on frame 1110 do screenshot "build/ridges.png" end
+on frame 1112 do release "t" end
+on frame 1145 do
+    assert mem16[@view + 2] == 639 and mem16[@scroll_x] == 319 "Full speed, reverse wrap"
+    assert mem16[@frame] == 364 and mem[@pieces] == 2 "Clipped on screen and split in memory"
+    screenshot "build/reverse.png"
+end
+on frame 1205 do
+    assert mem[@pieces] == 0 "Final patch restored"
+    screenshot "build/clear.png"
+end
+on frame 1208 do exit 0 end
+
+# Some foothills extend past the bottom of the sky gradient. When the
+# owl is off screen there are no blits to delay an early column swap.
+var offset = 0
+on frame when FRAME >= 120 do set offset = mem16[@scroll_x] end
+on scanline 110 when FRAME >= 120 do
+    assert mem16[@scroll_x] == offset "Keep the old offset throughout the ridges"
+end

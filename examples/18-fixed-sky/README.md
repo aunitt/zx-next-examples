@@ -36,7 +36,7 @@ The mountain ridge reaches its lowest point at about row 116. Row 120 is the nex
 
 At startup the mountains are ready well before the sky tiles. The screen stays black while we build the tiles. Once the Copper list is ready, `wait_for_frame()` lets us turn on Layer 2, the tilemap and the sprites together between pictures.
 
-Raster line 0 is picture row 32. A [Copper WAIT](https://wiki.specnext.dev/Copper) on line 87 at horizontal position 40 reaches the blank interval after row 119. Five MOVEs prepare the forest before the next visible pixel.
+Raster line 0 is picture row 32. A [Copper WAIT](https://wiki.specnext.dev/Copper) on line 87 at horizontal position 40 reaches the blank interval after row 119. Five MOVEs in [the shared Copper list](../../shared/sunset/fixed_sky.h) prepare the forest before the next visible pixel.
 
 1. Put the tilemap in front of Layer 2 using [NextReg `$15`](https://wiki.specnext.dev/NextReg%3A%2415). The fox and sign stay on top.
 2. Select the forest tile graphics with `$6f`.
@@ -47,7 +47,7 @@ The last three MOVEs depend on the camera and keyboard. Each frame the CPU rewri
 
 ## What does the sky cost?
 
-The sun and stars use **zero sprite slots and zero sprite patterns**. [The sky builder](sky_tiles.h) repacks the sunset from [Example 17](../17-copper/) into 8×8 tiles. The four-pixel dither pattern repeats twice across each plain tile. All the plain cells on a given row can share one drawing.
+The sun and stars use **zero sprite slots and zero sprite patterns**. [The sky builder](../../shared/sunset/sky_tiles.h) repacks the sunset from [Example 17](../17-copper/) into 8×8 tiles. The four-pixel dither pattern repeats twice across each plain tile. All the plain cells on a given row can share one drawing.
 
 The 600 sky cells use 15 plain patterns and 85 with part of the sun or a star. At 32 bytes each, that takes 3,200 bytes of the 6,144-byte ULA bitmap, available here because ULA output is off. The [gradient](../../shared/sunset/gradient.h) uses the same colours as the dithered view in 17. The Copper now updates the sky tile palette. For the **C** and **D** colour comparisons, run Example 17.
 

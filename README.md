@@ -110,19 +110,25 @@ Hold **C** for the original sky or **D** for the Copper gradient. Release both t
 
 [![Mountains pass in front of the fixed sun as the fox walks](examples/18-fixed-sky/preview.gif)](examples/18-fixed-sky/)
 
-Watch a ridge pass across the sun. Hold **M** to hide the mountains or **T** to hide the forest. The Copper switches one tilemap from a fixed sky to scrolling land. [Read the walkthrough](examples/18-fixed-sky/) or [see how the split works](examples/18-fixed-sky/sky.c).
+Watch a ridge pass across the sun. Hold **M** to hide the mountains or **T** to hide the forest. The Copper switches one tilemap from a fixed sky to scrolling land. [Read the walkthrough](examples/18-fixed-sky/) or [see how the split works](shared/sunset/fixed_sky.h).
 
 ## [19 · Owl at sunset](examples/19-owl/)
 
 [![An owl glides across the striped sun](examples/19-owl/preview.gif)](examples/19-owl/)
 
-Watch a 96×48 owl cross the sky using the **core 3.03.03 blitter**. Hold **Space** to pause its flight while you walk the fox. [Read the walkthrough](examples/19-owl/) or [see the two rectangle copies](examples/19-owl/blitter.h).
+Watch a 96×48 owl cross the sky using the **core 3.03.03 blitter**. Hold **Space** to pause its flight while you walk the fox. [Read the walkthrough](examples/19-owl/) or [see the two rectangle copies](shared/owl/blitter.h).
+
+## [20 · Scrolling owl](examples/20-scrolling-owl/)
+
+[![The fox leads the camera across the trail while the owl flies past the peaks](examples/20-scrolling-owl/preview.gif)](examples/20-scrolling-owl/)
+
+Hold **Space** to freeze the owl over the sun, then walk with **O / P**. The mountains move through the gaps between its feathers. Uses the **core 3.03.03 blitter**. [Read the walkthrough](examples/20-scrolling-owl/) or [see how to split a pose at the bitmap edge](examples/20-scrolling-owl/wrap.h).
 
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
 2. While signed in to GitHub, download **zx-next-examples** and unzip it. The archive contains all the numbered programs in one folder.
-3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19 use `jnext --no-sdcard --experimental-core-30303 --load 19-owl.nex`.
+3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19 and 20 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`.
 
 | Example directory | Program |
 | --- | --- |
@@ -145,10 +151,11 @@ Watch a 96×48 owl cross the sky using the **core 3.03.03 blitter**. Hold **Spac
 | `17-copper` | `17-copper.nex` |
 | `18-fixed-sky` | `18-sky.nex` |
 | `19-owl` | `19-owl.nex` |
+| `20-scrolling-owl` | `20-flight.nex` |
 
 ## Build and run
 
-Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09 and 11, the unit tests in 14–16 and the artwork packer and tests in 19 also need a native C99 compiler (`cc` or set `HOSTCC`).
+Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09 and 11, the unit tests in 14–16 and the artwork packer and tests in 19–20 also need a native C99 compiler (`cc` or set `HOSTCC`).
 
 Keep [shared/](shared/) alongside `examples/` when building from source. The [shared compiler settings](shared/compiler.mk) make ZSDCC warnings fail the build locally and in CI.
 
@@ -181,6 +188,8 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=17-copper` | Compare the original, stepped and dithered skies |
 | `make run EXAMPLE=18-fixed-sky` | Walk under a fixed sky with scrolling mountains and trees |
 | `make run EXAMPLE=19-owl` | Fly an owl across the sun with the blitter |
+| `make run EXAMPLE=20-scrolling-owl` | Walk under the owl with parallax scrolling |
+| `make -C examples/20-scrolling-owl unit` | Check every flight step at every Layer 2 offset |
 | `make test` | Rebuild all examples, check motion, input, AY writes, stereo audio, DAC transfers and interrupt timing, and compare rendered frames |
 | `make clean` | Remove local build output |
 
