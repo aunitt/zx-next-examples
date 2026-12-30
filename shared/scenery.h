@@ -33,7 +33,7 @@ static void load_dusk_palette(void)
     }
 }
 
-/* Example 17 supplies four repeating columns. Keep the storage and
+/* Examples 17 and 18 use four repeating columns. Keep the storage and
    pattern lookup out of the earlier examples. */
 #ifdef DITHERED_SKY
 enum { SKY_HEIGHT = SKY_BANDS * SKY_BAND_HEIGHT, SKY_REPEAT = 4 };
@@ -78,6 +78,14 @@ static void draw_sky(uint8_t *column, uint16_t x, uint16_t noise)
 #endif
     }
 }
+
+/* Example 18 puts draw_sky() on the tilemap. Leave the bitmap
+   transparent above the mountains, including the off-screen strip. */
+#ifdef FIXED_SKY
+#define draw_bitmap_sky(column, x, noise) memset(column, 0, FOREST_Y)
+#else
+#define draw_bitmap_sky draw_sky
+#endif
 
 /* Each ridge gives the Y coordinate every 16 pixels. Interpolate between
    neighbouring points, including the last point just off the right edge. */
@@ -191,7 +199,7 @@ static void draw_scenery(uint8_t scene)
 
         /* A fixed seed and a 16-bit recurrence keep the texture repeatable. */
         noise = noise * 109 + 89;
-        draw_sky(column, x, noise);
+        draw_bitmap_sky(column, x, noise);
         draw_mountains(column, x, noise, scene);
         if (scene == BACKDROP_ONLY) {
             finish_backdrop(column);
@@ -208,5 +216,7 @@ static void draw_scenery(uint8_t scene)
     ZXN_WRITE_REG(REG_CLIP_WINDOW_LAYER_2, (uint8_t)(SCENE_WIDTH / 2 - 1));
     ZXN_WRITE_REG(REG_CLIP_WINDOW_LAYER_2, 0);
     ZXN_WRITE_REG(REG_CLIP_WINDOW_LAYER_2, (uint8_t)(SCENE_HEIGHT - 1));
+#ifndef FIXED_SKY
     IO_LAYER_2_CONFIG = IL2C_SHOW_LAYER_2;
+#endif
 }

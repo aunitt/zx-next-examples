@@ -84,7 +84,12 @@ static void pine(uint8_t x, uint8_t top)
 static void plant_trail(void)
 {
     static const uint8_t tops[] = {
+#ifdef FIXED_SKY
+        /* The Copper gives the first 15 rows to the fixed sky. */
+        15,16,15,17,16,15,17,16,17,17,16,17,16,15,17,16,17,16,15,16,17
+#else
         13,14,13,16,15,14,16,15,16,16,15,16,15,14,16,15,16,13,12,14,15
+#endif
     };
     static const uint8_t ground[] = {
         FOREST, VERGE, FIELD, FIELD, FIELD, TRAIL_TOP, PLAIN,

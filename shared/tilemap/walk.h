@@ -21,7 +21,9 @@ static void walk_frame(void)
 
     held = read_controls();
     full_speed = in_key_pressed(IN_KEY_SCANCODE_SPACE) != 0;
+#ifndef FIXED_SKY
     ZXN_WRITE_REG(REG_TILEMAP_CONTROL, in_key_pressed(IN_KEY_SCANCODE_t) ? 0 : SHOW_TILES);
+#endif
 
     step = held == RIGHT_HELD ? 1 : held == LEFT_HELD ? -1 : 0;
     camera_step = move_fox(&world, step);
@@ -30,7 +32,11 @@ static void walk_frame(void)
        every pixel. The mountains usually follow every other pixel. */
     sky_step = advance_layers(&view, camera_step, full_speed);
     scroll_by(sky_step, exchange_columns);
+#ifdef FIXED_SKY
+    prepare_forest(view.tile_x);
+#else
     if (camera_step) set_tile_scroll(view.tile_x);
+#endif
 
     animate_fox(step);
     draw_actors(&world, held);

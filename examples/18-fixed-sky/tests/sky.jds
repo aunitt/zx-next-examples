@@ -1,0 +1,57 @@
+# The mountains are ready before the sky tiles. Keep the display black.
+on frame 24 do
+    assert (nextreg[0x69] & 0x80) == 0 "Mountains hidden until the sky is ready"
+    assert (nextreg[0x6b] & 0x80) == 0 and (nextreg[0x15] & 1) == 0 "Tiles and sprites hidden"
+    assert nextreg[0x4a] == 0 "Black fallback colour"
+end
+
+# Hold P until the first peak passes the centre of the sun.
+on frame 120 do
+    screenshot "build/start.png"
+    press "p"
+end
+on frame 168 do
+    assert mem16[@world + 2] == 0 "The camera is about to move"
+    screenshot "build/walk.png"
+end
+on frame 264 do
+    assert mem16[@world + 2] == 96 and mem16[@scroll_x] == 48 "Peak at X = 128 - 48 = 80"
+    screenshot "build/peak.png"
+    press "m"
+end
+on frame 272 do
+    screenshot "build/clear.png"
+    release "m"
+    press "t"
+end
+on frame 280 do
+    screenshot "build/ridges.png"
+    release "t"
+end
+on frame 288 do screenshot "build/cabin.png" end
+on frame 488 do
+    assert mem16[@view] == 0 and mem16[@scroll_x] == 160 "Tile offset wraps"
+end
+on frame 568 do
+    assert mem16[@world + 2] == 0 and mem16[@view + 2] == 400 "One lap"
+    screenshot "build/lap.png"
+end
+on frame 808 do
+    assert mem16[@scroll_x] == 0 "Bitmap offset wraps"
+end
+on frame 968 do
+    assert mem16[@world + 2] == 0 and mem16[@view + 2] == 0 "Both layers back at the start"
+    screenshot "build/two.png"
+    release "p"
+    press "o"
+end
+on frame 1065 do
+    assert mem16[@world + 2] == 399 and mem16[@view + 2] == 799 "Reverse across both seams"
+    screenshot "build/reverse.png"
+    press "SPACE"
+end
+on frame 1113 do
+    assert mem16[@world + 2] == 351 and mem16[@view + 2] == 703 "Full speed with half a pixel retained"
+    screenshot "build/matched.png"
+end
+on frame 1116 do exit 0 end

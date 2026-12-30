@@ -8,9 +8,14 @@
 enum {
     CELL = 8, ROW_BYTES = CELL / 2, TILE_BYTES = CELL * ROW_BYTES,
     MAP_COLS = VIEW_WIDTH / CELL, WORLD_COLS = WORLD_WIDTH / CELL,
-    MAP_ROWS = 32, FIRST_ROW = 12, ROWS = MAP_ROWS - FIRST_ROW,
-    /* Reserve patterns 128-147 above the scenery artwork, one temporary
-       pattern for each of the 20 rows below the transparent sky. */
+    MAP_ROWS = 32,
+#ifdef FIXED_SKY
+    FIRST_ROW = 15,  /* 120 pixels leave room for the deepest valley. */
+#else
+    FIRST_ROW = 12,
+#endif
+    ROWS = MAP_ROWS - FIRST_ROW,
+    /* Reserve one temporary pattern per foreground row after the artwork. */
     EDGE_TILE = 128
 };
 
@@ -18,7 +23,7 @@ typedef uint8_t Tile[TILE_BYTES];
 typedef uint8_t MapRow[MAP_COLS];
 
 /* Keep the 50-column level separate from the 40-column hardware map.
-   The first 12 rows are always transparent. */
+   The top rows are reserved for the sky. */
 static uint8_t level[ROWS][WORLD_COLS];
 
 static void fill_map(MapRow *map)

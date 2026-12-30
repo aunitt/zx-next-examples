@@ -39,9 +39,11 @@ static void setup_trail(void)
     load_keycaps();
     load_pattern(SIGN_PATTERN, sign_art);
     load_readout();
+#ifndef FIXED_SKY
     ZXN_WRITE_REG(REG_SPRITE_LAYER_SYSTEM,
                   LOW_SLOTS_ON_TOP | RSLS_LAYER_PRIORITY_SUL |
                   RSLS_SPRITES_VISIBLE | RSLS_SPRITES_OVER_BORDER);
+#endif
 }
 
 static void draw_actors(const World *world, uint8_t held)
@@ -54,8 +56,8 @@ static void draw_actors(const World *world, uint8_t held)
 
 static void refresh_edge(uint16_t camera, uint16_t tile_x, int8_t camera_step)
 {
-    /* Update tile RAM in the empty sky, after the frame boundary
-       and before the first pine at display y=96. Raster line 0
+    /* Update the foreground tiles while the sky is visible, after
+       the frame boundary and before the first pine. Raster line 0
        is display y=32. Check both bytes to exclude line 256. */
     while (ZXN_READ_REG(REG_ACTIVE_VIDEO_LINE_L) != 0 ||
            ZXN_READ_REG(REG_ACTIVE_VIDEO_LINE_H) != 0) {}

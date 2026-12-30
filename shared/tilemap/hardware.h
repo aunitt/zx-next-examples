@@ -49,5 +49,7 @@ static void setup_tilemap(void)
     plant_trail();
     build_cabin(tiles);
     fill_map(map);
+#ifndef FIXED_SKY
     ZXN_WRITE_REG(REG_TILEMAP_CONTROL, SHOW_TILES);
+#endif
 }
