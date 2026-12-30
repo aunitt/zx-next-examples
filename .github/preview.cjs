@@ -298,6 +298,8 @@ function report(sha, passed) {
 <main>${gallery('23-background-music', [...scrollingOwl, ['sixty', 'The same walk at 60 Hz']])}</main>
 <h2>24 · AY chime</h2>
 <main>${gallery('24-ay-chime', [...scrollingOwl, ['sixty', 'Chime over the sun at 60 Hz']])}</main>
+<h2>25 · Sampled birdsong</h2>
+<main>${gallery('25-birdsong', [...scrollingOwl, ['sixty', 'Bird and chime at 60 Hz']])}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {

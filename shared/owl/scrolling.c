@@ -8,7 +8,9 @@
 #include "background.h"
 #endif
 
-#ifdef AY_CHIME
+#ifdef BIRDSONG
+#define EXAMPLE "25"
+#elif defined(AY_CHIME)
 #define EXAMPLE "24"
 #elif defined(BACKGROUND_MUSIC)
 #define EXAMPLE "23"
@@ -102,7 +104,13 @@ int main(void)
         show_counters(world.camera, sky_x(&view), full_speed);
 
 #ifdef BACKGROUND_MUSIC
+#ifdef BIRDSONG
+        start_bird_frame();
+#endif
         wait_for_sky();
+#ifdef BIRDSONG
+        finish_bird_frame();
+#endif
         if (camera_step) update_edge(map, tiles, world.camera, view.tile_x, camera_step);
         wait_for_foothills();
         check_audio_keys();

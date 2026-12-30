@@ -108,9 +108,13 @@ static void setup_copper(void)
 
 /* Patch the forest scroll and visibility before the Copper reaches
    them. Example 22 also updates the background behind the pines.
-   The whole patch fits in the first 256 bytes of Copper RAM. */
+   Without the DAC writes this fits in the first 256 bytes of Copper RAM. */
 static void prepare_forest(uint16_t tile_x)
 {
+#ifdef BIRDSONG
+    patch_forest(FOREST_ADDRESS);
+#else
     ZXN_WRITE_REG(REG_COPPER_CONTROL_L, FOREST_ADDRESS);
+#endif
     forest_moves(tile_x, in_key_pressed(IN_KEY_SCANCODE_t) ? 0 : SHOW_TILES);
 }
