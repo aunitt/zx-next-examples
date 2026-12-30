@@ -5,6 +5,8 @@ JNEXT ?= jnext
 COMPARE ?= compare
 OWL = ../../shared/owl
 FLIGHT_TESTS ?= tests
+LEGACY_SCRIPT ?= $(FLIGHT_TESTS)/legacy.jds
+FLIGHT_FRAMES ?= split sun held lap hidden ridges reverse clear
 FLIGHT_SCRIPT ?= $(FLIGHT_TESTS)/flight.jds
 BASE = "$(JNEXT)" --no-sdcard --no-nextpi --no-esp --load $(OUTPUT).nex --map $(OUTPUT).map
 EMULATOR = $(BASE) --experimental-core-30303
@@ -34,8 +36,8 @@ test: flight
 flight: all
 	$(RM) build/*.png
 	$(EMULATOR) $(BORDER_FLAGS) --headless --script $(FLIGHT_SCRIPT) --delayed-automatic-exit-frames 1300 $(FLIGHT_FLAGS)
-	$(BASE) --headless --script $(FLIGHT_TESTS)/legacy.jds --delayed-automatic-exit-frames 60
-	@set -e; for pose in split sun held lap hidden ridges reverse clear; do \
+	$(BASE) --headless --script $(LEGACY_SCRIPT) --delayed-automatic-exit-frames 60
+	@set -e; for pose in $(FLIGHT_FRAMES); do \
 		echo "Comparing $$pose.png"; \
 		$(COMPARE) -metric AE $(FLIGHT_TESTS)/$$pose.png "build/$$pose.png$(PLAY_AREA)" null:; \
 		echo; \

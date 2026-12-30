@@ -1,0 +1,56 @@
+# Count chimes by their first volume write on AY 1. No manual C
+# presses here, so every attack must come from an actual pickup.
+var ay_id = 0
+var reg_no = 0
+var chimes = 0
+var music_writes = 0
+on io_write 0xfffd do
+    if VALUE >= 0xfc then
+        set ay_id = 0xff - VALUE
+    else
+        set reg_no = VALUE
+    end
+end
+on io_write 0xbffd when reg_no == 8 do
+    if ay_id == 1 and VALUE == 11 then set chimes = chimes + 1 end
+    if ay_id == 0 then set music_writes = music_writes + 1 end
+end
+
+on frame 2 do press "SPACE" end
+on frame 120 do
+    release "SPACE"
+    press "p"
+end
+on frame 200 do
+    assert mem16[@world] == 240 and chimes == 0 "At the sign"
+    screenshot "build/sign.png"
+end
+on frame 290 do screenshot "build/approach.png" end
+on frame 332 do
+    assert chimes == 0 "The sign cannot earn a chime"
+    set music_writes = 0
+end
+on frame 345 do
+    assert chimes == 1 and music_writes > 6 "Chime over the music"
+    screenshot "build/puff.png"
+end
+
+# Cross the seam and walk back through the empty spot.
+on frame 410 do release "p" press "o" end
+on frame 512 do release "o" end
+on frame 525 do
+    assert mem16[@world] == 348 and chimes == 1 "Still collected on return"
+    screenshot "build/collected.png"
+end
+on frame 530 do press "r" for 4 end
+on frame 542 do
+    assert chimes == 1 "Reset is silent"
+    screenshot "build/reset.png"
+end
+on frame 548 do press "p" end
+on frame 588 do release "p" end
+on frame 620 do
+    assert mem16[@world] == 388 and chimes == 2 "Only one more chime while standing here"
+    log "Verified %u apple pickups", chimes
+    exit 0
+end

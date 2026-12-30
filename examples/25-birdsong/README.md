@@ -36,7 +36,7 @@ Copper RAM (one frame of sound and graphics)
 
 ## Adding sound to the sunset
 
-[The player](bird.h) inserts two instructions for every raster line, including the border and blanking lines. For example, on line 20 the Copper does the following.
+[The player](../../shared/sunset/bird.h) inserts two instructions for every raster line, including the border and blanking lines. For example, on line 20 the Copper does the following.
 
 1. **WAIT** for line 20, horizontal position 8.
 2. **MOVE** the next sample to register $2D. A value of 128 gives silence.
@@ -55,7 +55,7 @@ The sample rate follows the horizontal scan frequency. In JNEXT both test modes 
 
 ## Where does the sample fit?
 
-[The assembler](sample.asm) includes the original [reply.raw](../11-dac-birdsong/reply.raw) from Example 11. It is an 11,454-byte synthetic bird effect generated with OpenAI Sound, stored as unsigned 8-bit mono PCM. No extra file is needed on the SD card.
+[The assembler](../../shared/sunset/sample.asm) includes the original [reply.raw](../11-dac-birdsong/reply.raw) from Example 11. It is an 11,454-byte synthetic bird effect generated with OpenAI Sound, stored as unsigned 8-bit mono PCM. No extra file is needed on the SD card.
 
 The reply is larger than the gap before the stack in 24. Bank 19 sits between the fox drawings in bank 18 and the shadow picture in banks 20–24. It has 4,930 bytes left after the reply.
 
