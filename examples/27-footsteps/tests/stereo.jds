@@ -1,0 +1,23 @@
+# Force AY 2 to mono before startup. At 50 Hz use ABC, at 60 Hz
+# swap channels B and C. The audible walk must be the same way round.
+on frame 2 do
+    set nextreg[9] = nextreg[9] | 0x80
+    if (nextreg[5] & 4) == 0 then
+        set nextreg[8] = nextreg[8] & 0xdf
+    else
+        set nextreg[8] = nextreg[8] | 0x20
+    end
+end
+
+# Pause just the music. Stay clear of the apple so the WAV checker
+# hears only steps, even when the fox crosses the sign.
+on frame 98 do press "b" for 4 end
+on frame 140 do
+    assert mem[@paused] == 1 and (nextreg[9] & 0x80) == 0 "AY 2 stays stereo during pause"
+    assert (nextreg[8] & 0x20) == (nextreg[5] & 4) * 8 "Keep ABC or ACB"
+    press "p"
+end
+on frame 236 do release "p" press "o" end
+on frame 348 do release "o" press "p" end
+on frame 408 do release "p" end
+on frame 442 do exit 0 end

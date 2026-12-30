@@ -311,6 +311,8 @@ function report(sha, passed) {
 <main>${gallery('25-birdsong', [...scrollingOwl, ['sixty', 'Bird and chime at 60 Hz']])}</main>
 <h2>26 · Collect the apple</h2>
 <main>${gallery('26-apple', pickup)}</main>
+<h2>27 · Stereo footsteps</h2>
+<main>${gallery('27-footsteps', pickup)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {

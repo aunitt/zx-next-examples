@@ -1,5 +1,5 @@
 #include <assert.h>
-#include "../rules.h"
+#include "../../../shared/pickup/rules.h"
 
 static void boundaries(void)
 {

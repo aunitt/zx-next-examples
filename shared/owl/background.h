@@ -6,6 +6,10 @@
 #include "chime.h"
 #endif
 
+#ifdef FOOTSTEPS
+#include "paws.h"
+#endif
+
 /* Keep all playback code and data above the two slots that the
    scrolling code pages in and out. tick() writes only the AY ports. */
 IM2_DEFINE_ISR(music_isr)
@@ -15,6 +19,9 @@ IM2_DEFINE_ISR(music_isr)
     /* The effect has its own clock position, even during a pause. */
     tick_chime();
 #endif
+#ifdef FOOTSTEPS
+    tick_paws();
+#endif
 }
 
 static void start_background_music(void)
@@ -23,6 +30,9 @@ static void start_background_music(void)
        before the first wait enables them. */
 #ifdef AY_CHIME
     init_chime();
+#endif
+#ifdef FOOTSTEPS
+    init_paws();
 #endif
     init_audio();
     start_frame_clock();

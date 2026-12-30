@@ -9,7 +9,12 @@
 #endif
 
 #ifdef PICKUP
-#include "pickup.h"
+#include "../pickup/pickup.h"
+#endif
+
+#ifdef FOOTSTEPS
+#define EXAMPLE "27"
+#elif defined(PICKUP)
 #define EXAMPLE "26"
 #elif defined(BIRDSONG)
 #define EXAMPLE "25"
@@ -109,6 +114,9 @@ int main(void)
         IO_LAYER_2_CONFIG = in_key_pressed(IN_KEY_SCANCODE_m) ? 0 : IL2C_SHOW_LAYER_2;
         prepare_forest(view.tile_x);
         draw_actors(&world, held);
+#ifdef FOOTSTEPS
+        check_paws(pose, screen_x(world.fox, world.camera));
+#endif
 #ifdef PICKUP
         show_pickup(&world);
 #else
