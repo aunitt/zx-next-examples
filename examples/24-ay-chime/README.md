@@ -19,7 +19,7 @@ The [CTC interrupt](../../shared/owl/background.h) already runs every 560,000 ma
 
 The two chips share the same ports. A chip selection at [port $FFFD](https://wiki.specnext.dev/NextPort%3A%24FFFD) determines which AY receives the next register writes. If the main loop selected AY 1 and the music interrupt ran before it finished, a bass note could end up on the effects chip.
 
-[The chime code](chime.h) keeps the switch in one place.
+[The chime code](../../shared/owl/chime.h) keeps the switch in one place.
 
 1. The main loop sets a one-byte request on a new **C** press. It never needs to select AY 1.
 2. The timer plays the music tick on AY 0 unless paused. A pending request starts the chime at its first row.

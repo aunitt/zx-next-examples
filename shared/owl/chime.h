@@ -1,5 +1,5 @@
-#include "../../shared/apple.h"
-#include "../../shared/ay_effect.h"
+#include "../apple.h"
+#include "../ay_effect.h"
 
 /* Only this one-byte request crosses from the main loop to the ISR.
    The interrupt owns the table position and the time left in each row. */

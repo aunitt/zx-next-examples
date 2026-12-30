@@ -1,0 +1,26 @@
+# Use an unusual initial mapping so restoring a hard-coded ROM page fails.
+on frame 117 do
+    assert @__BANK_19_size == mem16[@_bird_length] "Bank 19 holds just the reply"
+    assert mem16[@copper_bytes] <= 2048 "Picture and DAC fit in Copper RAM"
+    assert (nextreg[8] & 8) == 8 "DAC enabled alongside Turbo Sound"
+    log "Copper bytes %u, gap before SP %u", mem16[@copper_bytes], @__register_sp - @__BSS_END_tail
+    set nextreg[0x51] = 37
+end
+on execute @finish_bird_frame when FRAME >= 120 do
+    assert mmu[1] == 37 "First batch restored MMU 1"
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 80 "Second batch ahead of the beam"
+end
+on execute @fly when FRAME >= 120 do
+    assert mmu[1] == 37 "Second batch restored MMU 1"
+end
+
+# Direct key down/up lets D overlap the C and B pulses from Example 24.
+# Hold through an entire call, play during pause, then restart mid-call.
+on frame 135 do press "d" end
+on frame 191 do release "d" end
+on frame 231 do press "d" end
+on frame 237 do release "d" end
+on frame 362 do press "d" end
+on frame 366 do release "d" end
+on frame 377 do press "d" end
+on frame 381 do release "d" end

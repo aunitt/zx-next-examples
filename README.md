@@ -142,13 +142,17 @@ Walk through the sunset to *Foxglove Lane*. Hold **Space** to freeze the owl, or
 
 ## [24 · AY chime](examples/24-ay-chime/)
 
-Tap **C** to play the apple chime over *Foxglove Lane*. Press **B** to pause the tune and try the chime on its own. [See how two AY chips share one timer](examples/24-ay-chime/) or [follow the chip selections](examples/24-ay-chime/chime.h).
+Tap **C** to play the apple chime over *Foxglove Lane*. Press **B** to pause the tune and try the chime on its own. [See how two AY chips share one timer](examples/24-ay-chime/) or [follow the chip selections](shared/owl/chime.h).
+
+## [25 · Sampled birdsong](examples/25-birdsong/)
+
+Tap **D** to hear the bird from Example 11 over the tune and chime. [See how the Copper plays a sample while the blitter draws the owl](examples/25-birdsong/) and [how bank 19 holds the recording](examples/25-birdsong/sample.asm).
 
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
 2. While signed in to GitHub, download **zx-next-examples** and unzip it. The archive contains all the numbered programs in one folder.
-3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–24 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`. Add `--full-border` for Examples 22–24 to see the surround.
+3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–25 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`. Add `--full-border` for Examples 22–25 to see the surround.
 
 | Example directory | Program |
 | --- | --- |
@@ -176,10 +180,11 @@ Tap **C** to play the apple chime over *Foxglove Lane*. Press **B** to pause the
 | `22-sunset-border` | `22-edge.nex` |
 | `23-background-music` | `23-music.nex` |
 | `24-ay-chime` | `24-chime.nex` |
+| `25-birdsong` | `25-bird.nex` |
 
 ## Build and run
 
-Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09 and 11, the unit tests in 14–16 and the artwork packer and tests in 19–24 also need a native C99 compiler (`cc` or set `HOSTCC`).
+Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09, 11 and 25, the unit tests in 14–16 and the artwork packer and tests in 19–25 also need a native C99 compiler (`cc` or set `HOSTCC`).
 
 Keep [shared/](shared/) alongside `examples/` when building from source. The [shared compiler settings](shared/compiler.mk) make ZSDCC warnings fail the build locally and in CI.
 
@@ -220,6 +225,7 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=23-background-music` | Play Foxglove Lane while walking and scrolling |
 | `make -C examples/23-background-music unit` | Simulate a music interrupt across each raster wait |
 | `make run EXAMPLE=24-ay-chime` | Play the chime on a second AY chip while the music continues |
+| `make run EXAMPLE=25-birdsong` | Play the recorded chirp over the two AY chips |
 | `make test` | Rebuild all examples, check motion, input, AY writes, stereo audio, DAC transfers and interrupt timing, and compare rendered frames |
 | `make clean` | Remove local build output |
 

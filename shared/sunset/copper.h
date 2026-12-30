@@ -2,11 +2,17 @@
 
 /* z88dk's CU_* macros pack the first byte in the low half of the word.
    Each write to NextReg $60 advances the Copper RAM address by one. */
-static void emit(uint16_t instruction)
+static void write_copper(uint16_t instruction)
 {
     ZXN_WRITE_REG(REG_COPPER_DATA, (uint8_t)instruction);
     ZXN_WRITE_REG(REG_COPPER_DATA, instruction >> 8);
 }
+
+#ifdef BIRDSONG
+#include "bird.h"
+#else
+#define emit write_copper
+#endif
 
 /* These MOVEs select one entry in the selected palette and send its nine bits
    as RRRGGGBB then B, just like load_dusk_palette() on the CPU. */

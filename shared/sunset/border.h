@@ -78,7 +78,12 @@ static void path_at(uint16_t y, uint8_t ink)
 
 static void finish_border(void)
 {
-    uint16_t top = frame_lines() - TOP_BORDER;
+    uint16_t height = frame_lines();
+    uint16_t top = height - TOP_BORDER;
+#ifdef BIRDSONG
+    /* The DAC list must cover exactly the same raster as the border. */
+    init_bird(height);
+#endif
     move(REG_PALETTE_CONTROL, RPC_SELECT_ULA_PALETTE_0);
     paint(BORDER_INK, dusk[MEADOW]);
     path_at(GROUND, RIM);

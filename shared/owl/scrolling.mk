@@ -20,7 +20,7 @@ all:
 	$(HOSTCC) -std=c99 -Wall -Wextra -Werror $(OWL)/pack.c -o build/pack
 	build/pack < $(OWL)/owl.txt
 	$(ZCC) $(ZCCFLAGS) $(OPTIONS) $(FOX_FLAGS) -pragma-define:CRT_CORE_VERSION=303003 -pragma-redirect:CRT_OTERM_FONT_8X8=_font_8x8_clairsys \
-		$(OWL)/scrolling.c $(FOX_SOURCE) $(OWL)/poses.asm -o $(OUTPUT) -subtype=nex -create-app -Cz--clean
+		$(OWL)/scrolling.c $(FOX_SOURCE) $(AUDIO_SOURCE) $(OWL)/poses.asm -o $(OUTPUT) -subtype=nex -create-app -Cz--clean
 
 run: all
 	$(EMULATOR) $(BORDER_FLAGS)
