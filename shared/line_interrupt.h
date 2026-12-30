@@ -11,8 +11,8 @@ IM2_DEFINE_ISR(line_isr)
 static void start_frame_clock(void)
 {
     /* With vector prefix zero, reserve the first 32 bytes of a page
-       for two-byte handler addresses. Line uses vector 0 and Example
-       13 adds CTC 1 at vector 8. Allow up to 255 bytes of padding. */
+       for two-byte handler addresses. Line uses vector 0. Examples
+       13 and 23 add CTC 1 at vector 8. Allow up to 255 bytes of padding. */
     static uint8_t storage[255 + 32];
     uint16_t page = ((uint16_t)storage + 255) & 0xff00;
 
@@ -40,7 +40,7 @@ static uint32_t wait_for_frame(uint32_t last, uint8_t gap)
        until after HALT, so an interrupt cannot slip between the two. */
     intrinsic_di();
     for (;;) {
-        /* A music interrupt can also wake HALT in Example 13. */
+        /* A music interrupt can also wake HALT in 13 and 23. */
         now = frame_clock;
         if (now - last >= gap) break;
         __asm__("ei\n\thalt\n\tdi");

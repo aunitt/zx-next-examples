@@ -4,7 +4,10 @@
 #include "blitter.h"
 #include "plumage.h"
 
-#ifdef SUNSET_BORDER
+#ifdef BACKGROUND_MUSIC
+#include "background.h"
+#define EXAMPLE "23"
+#elif defined(SUNSET_BORDER)
 #define EXAMPLE "22"
 #elif defined(BANKED_FOX)
 #define EXAMPLE "21"
@@ -69,8 +72,12 @@ int main(void)
     ZXN_WRITE_REG(REG_LAYER_2_SHADOW_RAM_BANK, BACKUP_BANK);
     plumage();
     setup_copper();
-
+#ifdef BACKGROUND_MUSIC
+    start_background_music();
+    next_frame();
+#else
     wait_for_frame();
+#endif
 #ifdef SUNSET_BORDER
     ZXN_WRITE_REG(REG_FALLBACK_COLOR, NIGHT);
 #else
@@ -88,17 +95,30 @@ int main(void)
         prepare_forest(view.tile_x);
         draw_actors(&world, held);
         show_counters(world.camera, sky_x(&view), full_speed);
+
+#ifdef BACKGROUND_MUSIC
+        wait_for_sky();
+        if (camera_step) update_edge(map, tiles, world.camera, view.tile_x, camera_step);
+        wait_for_foothills();
+        check_music_key();
+#else
         if (camera_step) refresh_edge(world.camera, view.tile_x, camera_step);
 
         /* Wait until the beam has passed the foothills, even with no
            owl to draw. Below FOREST_Y every Layer 2 column is alike. */
         while (ZXN_READ_REG(REG_ACTIVE_VIDEO_LINE_L) != FOREST_Y - TOP_BORDER) {}
+#endif
+
         held = read_controls();
         step = held == RIGHT_HELD ? 1 : held == LEFT_HELD ? -1 : 0;
         camera_step = move_fox(&world, step);
         animate_fox(step);
         full_speed = in_key_pressed(IN_KEY_SCANCODE_f) != 0;
         fly(advance_layers(&view, camera_step, full_speed));
+#ifdef BACKGROUND_MUSIC
+        next_frame();
+#else
         wait_for_frame();
+#endif
     }
 }

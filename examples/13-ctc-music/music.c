@@ -1,7 +1,7 @@
-#include "../../shared/foxglove.h"
+#include "../../shared/foxglove_display.h"
 #include "../../shared/line_interrupt.h"
 #include "../../shared/frame_counters.h"
-#include "ctc.h"
+#include "../../shared/music_clock.h"
 
 /* The timer owns playback. No drawing, keyboard scanning or waiting
    in the handler. The AY keeps sounding between ticks. */

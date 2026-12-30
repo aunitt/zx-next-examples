@@ -31,4 +31,6 @@ static void load_fox_palette(void)
     ZXN_WRITE_REG(REG_SPRITE_TRANSPARENCY_INDEX, 0);
 }
 
+#ifndef BACKGROUND_MUSIC
 #include "frame.h"
+#endif

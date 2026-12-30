@@ -1,4 +1,4 @@
-#include "../../shared/foxglove.h"
+#include "../../shared/foxglove_display.h"
 #include "../../shared/frame.h"
 
 static void draw_menu(void)

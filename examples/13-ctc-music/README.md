@@ -4,7 +4,7 @@
 
 Listen to **Foxglove Lane** in [Example 12](../12-line-interrupt/) and press **S**. The player holds a note a little longer as the main loop skips three updates. Now run `13-ctc.nex` and press **S** again. The picture still hesitates, but the music keeps its beat.
 
-[Main loop and music interrupt](music.c) · [Timer setup](ctc.h) · [Line interrupt](../../shared/line_interrupt.h) · [Shared player](../../shared/foxglove.h)
+[Main loop and music interrupt](music.c) · [Timer setup](../../shared/music_clock.h) · [Line interrupt](../../shared/line_interrupt.h) · [Shared player](../../shared/foxglove.h)
 
 ## Try it
 
@@ -25,7 +25,7 @@ Run `make run` here or launch the program from the Next's Browser. The screen ha
 
 The [line interrupt](../../shared/line_interrupt.h) still counts frames at line 224. The new [music interrupt](music.c) calls `tick()` to advance the score, shape the three volume envelopes and write to the AY. Both can wake the CPU from `HALT`. After a music interrupt, `wait_for_frame()` checks the frame count and goes back to sleep if the next display update is still some way off.
 
-The Next's [counter/timer circuit](https://wiki.specnext.dev/CTC) connects the output of one channel to the input of the next. [Example 07](../07-dma-timing/) used one timer as a stopwatch. Here we need a longer period, so [ctc.h](ctc.h) links two channels.
+The Next's [counter/timer circuit](https://wiki.specnext.dev/CTC) connects the output of one channel to the input of the next. [Example 07](../07-dma-timing/) used one timer as a stopwatch. Here we need a longer period, so [music_clock.h](../../shared/music_clock.h) links two channels.
 
 | Stage | Setting | Output at a 28 MHz master clock |
 | --- | --- | --- |

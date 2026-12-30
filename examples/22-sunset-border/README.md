@@ -14,7 +14,7 @@ jnext --no-sdcard --experimental-core-30303 --full-border --load 22-edge.nex
 
 ## How do we colour the space outside the picture?
 
-With the ULA disabled, the Next shows its [fallback colour](https://wiki.specnext.dev/NextReg%3A%244A) wherever all the layers are transparent. That includes the outer border. [border.h](border.h) gives the [Copper](https://wiki.specnext.dev/Copper) a list of colour changes. Each WAIT pauses until the beam has cleared the previous line's right margin. A MOVE then sets the colour for the next line.
+With the ULA disabled, the Next shows its [fallback colour](https://wiki.specnext.dev/NextReg%3A%244A) wherever all the layers are transparent. That includes the outer border. [border.h](../../shared/sunset/border.h) gives the [Copper](https://wiki.specnext.dev/Copper) a list of colour changes. Each WAIT pauses until the beam has cleared the previous line's right margin. A MOVE then sets the colour for the next line.
 
 The left and right edges share one colour per row. A tree can reach the left edge while the right edge shows a gap. We keep the ridge colour down to the first solid [forest tile](../../shared/tilemap/tiles.h) beneath the trunks. That tile starts at row 19 × 8 = 152, wherever the camera is. For the mountains we choose a height partway down the peaks. The artwork inside the 320 × 256 picture stays unchanged.
 
