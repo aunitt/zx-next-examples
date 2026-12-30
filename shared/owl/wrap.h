@@ -1,4 +1,4 @@
-#include "../../shared/owl/flight.h"
+#include "flight.h"
 
 /* The owl is already clipped to the view. Translate its screen X into
    the rolling bitmap. A single pose can straddle columns 319 and 0. */

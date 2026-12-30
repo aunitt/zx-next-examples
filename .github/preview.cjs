@@ -290,6 +290,8 @@ function report(sha, passed) {
 <main>${gallery('19-owl', owl)}</main>
 <h2>20 · Scrolling owl</h2>
 <main>${gallery('20-scrolling-owl', scrollingOwl)}</main>
+<h2>21 · Banked fox artwork</h2>
+<main>${gallery('21-banked-fox', scrollingOwl)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {

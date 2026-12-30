@@ -1,8 +1,14 @@
 #include <stdio.h>
-#include "../../shared/sunset/fixed_sky.h"
+#include "../sunset/fixed_sky.h"
 #include "wrap.h"
-#include "../../shared/owl/blitter.h"
-#include "../../shared/owl/plumage.h"
+#include "blitter.h"
+#include "plumage.h"
+
+#ifdef BANKED_FOX
+#define EXAMPLE "21"
+#else
+#define EXAMPLE "20"
+#endif
 
 uint16_t frame;
 uint8_t pieces;
@@ -47,7 +53,7 @@ int main(void)
     int8_t step, camera_step = 0;
     uint8_t version = ZXN_READ_REG(REG_VERSION);
     if (version < 0x33 || (version == 0x33 && ZXN_READ_REG(REG_SUB_VERSION) < 3)) {
-        puts("Example 20 needs core 3.03.03\nfor the zxnDDMA blitter.");
+        puts("Example " EXAMPLE " needs core 3.03.03\nfor the zxnDDMA blitter.");
         for (;;) {}
     }
 

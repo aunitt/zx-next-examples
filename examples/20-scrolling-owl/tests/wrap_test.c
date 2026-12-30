@@ -1,5 +1,5 @@
 #include <assert.h>
-#include "../wrap.h"
+#include "../../../shared/owl/wrap.h"
 
 int main(void)
 {

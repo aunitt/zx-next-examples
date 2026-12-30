@@ -1,7 +1,11 @@
-/* Examples 04 and 05 share a native 32×32 fox and its four sprite slots. */
+/* The walking examples share a native 32×32 fox and its four sprite slots. */
 #include "scenery.h"
 #include "sprites.h"
+#ifdef BANKED_FOX
+#include "banked_fox.h"
+#else
 #include "grouped_fox_art.h"
+#endif
 
 enum {
     TILE = 16, FOX_SIZE = TILE * 2,
@@ -79,7 +83,11 @@ static void show_group(uint16_t x, uint8_t pose, int8_t direction)
 
 static void load_group(void)
 {
+#ifdef BANKED_FOX
+    load_banked_artwork();
+#else
     load_artwork();
+#endif
     link_square(1, TILE, 0);
     link_square(2, 0,    TILE);
     link_square(3, TILE, TILE);
