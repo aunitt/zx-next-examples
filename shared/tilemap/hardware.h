@@ -22,10 +22,10 @@ static void tile_palette(void)
     ZXN_WRITE_REG(REG_TILEMAP_TRANSPARENCY_INDEX, 0);
 }
 
-static void set_tile_scroll(void)
+static void set_tile_scroll(uint16_t tile_x)
 {
-    ZXN_WRITE_REG(REG_TILEMAP_OFFSET_X_MSB, scroll_x >> 8);
-    ZXN_WRITE_REG(REG_TILEMAP_OFFSET_X_LSB, (uint8_t)scroll_x);
+    ZXN_WRITE_REG(REG_TILEMAP_OFFSET_X_MSB, tile_x >> 8);
+    ZXN_WRITE_REG(REG_TILEMAP_OFFSET_X_LSB, (uint8_t)tile_x);
 }
 
 static void setup_tilemap(void)
@@ -41,7 +41,7 @@ static void setup_tilemap(void)
     ZXN_WRITE_REG(REG_CLIP_WINDOW_TILEMAP, (uint8_t)(VIEW_WIDTH / 2 - 1));
     ZXN_WRITE_REG(REG_CLIP_WINDOW_TILEMAP, 0);
     ZXN_WRITE_REG(REG_CLIP_WINDOW_TILEMAP, (uint8_t)(MAP_ROWS * CELL - 1));
-    set_tile_scroll();
+    set_tile_scroll(0);
     tile_palette();
 
     memset(map, EMPTY, MAP_ROWS * MAP_COLS);

@@ -18,9 +18,9 @@ Run `make run` here or open `15-tilemap.nex` on the Next. **O** goes left. The c
 
 ## From a drawing to a tile
 
-Open [tiles.h](tiles.h) and find the wildflowers. Each character is one pixel in an 8×8 pattern. The dot means transparent, `5` is meadow, `B` is pink and `C` is mint. Two pixels share a byte, so a pattern takes 32 bytes.
+Open [tiles.h](../../shared/tilemap/tiles.h) and find the wildflowers. Each character is one pixel in an 8×8 pattern. The dot means transparent, `5` is meadow, `B` is pink and `C` is mint. Two pixels share a byte, so a pattern takes 32 bytes.
 
-The [hardware map](hardware.h) holds one tile number per cell. All cells share one palette and orientation in this example. A pair of tiles makes a pine tip. Another pair supplies the trunk, repeated as often as needed. The cabin uses the [drawing from Example 06](../../shared/landscape.h), cut into 7×8 tiles at startup.
+The [hardware map](../../shared/tilemap/hardware.h) holds one tile number per cell. All cells share one palette and orientation in this example. A pair of tiles makes a pine tip. Another pair supplies the trunk, repeated as often as needed. The cabin uses the [drawing from Example 06](../../shared/landscape.h), cut into 7×8 tiles at startup.
 
 Try changing a single `FLOWERS` in the `edge` sequence to `TUFT` and rebuilding. That changes one spot in each repeat of the sequence. Change the pink pixels in the flower drawing instead and every copy changes.
 
@@ -34,7 +34,7 @@ The world is 400 pixels wide, or 50 tiles. The hardware map is 40 tiles across, 
 | 5–316 | All of world tiles 1 to 39 |
 | 317–319 | First three pixels of world tile 40 |
 
-The hardware wraps, so both ends read map slot 0. [`update_edge()`](tile_scroll.h) combines those pieces in a temporary tile for each row where the two patterns differ. Each step changes just one pixel per row in the split tile. At the next tile boundary the slot goes back to a regular tile number. We keep all 320 pixels visible and leave the original artwork alone.
+The hardware wraps, so both ends read map slot 0. [`update_edge()`](../../shared/tilemap/tile_scroll.h) combines those pieces in a temporary tile for each row where the two patterns differ. Each step changes just one pixel per row in the split tile. At the next tile boundary the slot goes back to a regular tile number. We keep all 320 pixels visible and leave the original artwork alone.
 
 Timing matters here. The main loop sets both scroll offsets and the sprites after the bottom of the picture. It waits until raster line 0 (display row 32) to write the edge tiles for the new picture. The first 96 display rows have no foreground, so the hardware is still showing sky while those patterns change.
 

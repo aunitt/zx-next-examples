@@ -147,6 +147,20 @@ const tilemap = [
   ['home', 'Back at the original view'],
 ]
 
+const parallax = [
+  ['idle', 'CAM and SKY start at zero'],
+  ['start', 'The camera is about to follow'],
+  ['half', 'CAM 112, SKY 056 at half speed'],
+  ['full', 'CAM 112, SKY 112 with Space held'],
+  ['before', 'One step before the world wraps'],
+  ['lap', 'One lap, the mountains are halfway round'],
+  ['two', 'Two laps restore the original view'],
+  ['reverse', 'Turning back at half speed'],
+  ['wrap', 'Crossing the seam backwards'],
+  ['sky', 'Holding T reveals Layer 2'],
+  ['restored', 'The foreground returns'],
+]
+
 function screen(directory, [file, label]) {
   const path = join(directory, file + '.png')
   if (!existsSync(path)) return `<section><h2>${label}</h2><p>No capture</p></section>`
@@ -219,6 +233,8 @@ function report(sha, passed) {
 <main>${gallery('14-camera', camera)}</main>
 <h2>15 · A tiled foreground</h2>
 <main>${gallery('15-tilemap', tilemap)}</main>
+<h2>16 · Parallax scrolling</h2>
+<main>${gallery('16-parallax', parallax)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {
