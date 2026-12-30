@@ -98,7 +98,13 @@ Hold **T** to hide the foreground. Watch the same camera scroll a hardware tilem
 
 [![The fox runs past the cabin as the mountains drift more slowly behind the pines](examples/16-parallax/preview.gif)](examples/16-parallax/)
 
-Watch the trees pass the mountains. Hold **Space** to move both layers together, then release it to bring back the depth. [Read the walkthrough](examples/16-parallax/) or [see how half-pixels work](examples/16-parallax/parallax.h).
+Watch the trees pass the mountains. Hold **Space** to move both layers together, then release it to bring back the depth. [Read the walkthrough](examples/16-parallax/) or [see how half-pixels work](shared/tilemap/parallax.h).
+
+## [17 · Copper sunset](examples/17-copper/)
+
+[![The original sky, Copper colours and dithered sunset shown in turn](examples/17-copper/preview.gif)](examples/17-copper/)
+
+Hold **C** for the original sky or **D** for the Copper gradient. Release both to blend the colours with a repeating pattern of dots. [Read the walkthrough](examples/17-copper/) or [see the Copper instructions](examples/17-copper/copper.c).
 
 ## Try it without a compiler
 
@@ -124,6 +130,7 @@ Watch the trees pass the mountains. Hold **Space** to move both layers together,
 | `14-camera` | `14-camera.nex` |
 | `15-tilemap` | `15-tilemap.nex` |
 | `16-parallax` | `16-parallax.nex` |
+| `17-copper` | `17-copper.nex` |
 
 ## Build and run
 
@@ -157,6 +164,7 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make -C examples/15-tilemap unit` | Check every column of the scrolling tilemap with a native C compiler |
 | `make run EXAMPLE=16-parallax` | Compare half-speed mountains with matched scrolling |
 | `make -C examples/16-parallax unit` | Test fractional movement, changes of speed and wrapping |
+| `make run EXAMPLE=17-copper` | Compare the original, stepped and dithered skies |
 | `make test` | Rebuild all examples, check motion, input, AY writes, stereo audio, DAC transfers and interrupt timing, and compare rendered frames |
 | `make clean` | Remove local build output |
 

@@ -19,7 +19,7 @@
    fox (slots 0 to 3) passes in front of the sign (slot 6). */
 enum { LOW_SLOTS_ON_TOP = 0x40 };
 
-/* The same tiled trail, Layer 2 backdrop and sprites in Examples 15 and 16.
+/* The tiled trail, Layer 2 backdrop and sprites from Example 15.
    The main loop decides how far to scroll each layer. */
 static void setup_trail(void)
 {

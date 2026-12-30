@@ -1,7 +1,7 @@
 #ifndef PARALLAX_H
 #define PARALLAX_H
 
-#include "../../shared/world.h"
+#include "../world.h"
 
 /* The tilemap and Layer 2 now have separate hardware offsets.
    scroll_by() in column_scroll.h still owns the Layer 2 offset. */

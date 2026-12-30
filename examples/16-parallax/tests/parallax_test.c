@@ -1,6 +1,6 @@
 #include <assert.h>
 #include <stdio.h>
-#include "../parallax.h"
+#include "../../../shared/tilemap/parallax.h"
 
 static void check_camera(void)
 {

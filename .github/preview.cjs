@@ -161,6 +161,16 @@ const parallax = [
   ['restored', 'The foreground returns'],
 ]
 
+const copper = [
+  ['sunset', 'Dithered Copper sunset'],
+  ['stepped', 'Holding D shows the Copper colours without dithering'],
+  ['original', 'Holding C restores the original palette'],
+  ['restored', 'The gradient returns'],
+  ['cabin', 'Walking past the cabin'],
+  ['bands', 'Holding C while walking'],
+  ['resumed', 'Releasing C brings the dithered gradient back'],
+]
+
 function screen(directory, [file, label]) {
   const path = join(directory, file + '.png')
   if (!existsSync(path)) return `<section><h2>${label}</h2><p>No capture</p></section>`
@@ -235,6 +245,8 @@ function report(sha, passed) {
 <main>${gallery('15-tilemap', tilemap)}</main>
 <h2>16 · Parallax scrolling</h2>
 <main>${gallery('16-parallax', parallax)}</main>
+<h2>17 · Copper sunset</h2>
+<main>${gallery('17-copper', copper)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {
