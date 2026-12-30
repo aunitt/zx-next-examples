@@ -1,7 +1,7 @@
 OUTPUT = build/25-bird
-FOX_FLAGS = -DBANKED_FOX -DSUNSET_BORDER -DBACKGROUND_MUSIC -DAY_CHIME -DBIRDSONG -I.
+FOX_FLAGS = -DBANKED_FOX -DSUNSET_BORDER -DBACKGROUND_MUSIC -DAY_CHIME -DBIRDSONG
 FOX_SOURCE = ../../shared/fox_bank.c
-AUDIO_SOURCE = sample.asm
+AUDIO_SOURCE = ../../shared/sunset/sample.asm
 BORDER_FLAGS = --full-border
 FLIGHT_TESTS = ../20-scrolling-owl/tests
 FLIGHT_SCRIPT = build/flight.jds

@@ -208,6 +208,15 @@ const scrollingOwl = [
   ['legacy', 'Version check on the older core'],
 ]
 
+const pickup = [
+  ['sign', 'The sign sets HIT without collecting the apple'],
+  ['approach', 'The apple comes into view'],
+  ['puff', 'The first pickup'],
+  ['collected', 'Back across the empty spot'],
+  ['reset', 'R restores the apple'],
+  ['legacy', 'Version check on the older core'],
+]
+
 function screen(directory, [file, label]) {
   const path = join(directory, file + '.png')
   if (!existsSync(path)) return `<section><h2>${label}</h2><p>No capture</p></section>`
@@ -300,6 +309,8 @@ function report(sha, passed) {
 <main>${gallery('24-ay-chime', [...scrollingOwl, ['sixty', 'Chime over the sun at 60 Hz']])}</main>
 <h2>25 · Sampled birdsong</h2>
 <main>${gallery('25-birdsong', [...scrollingOwl, ['sixty', 'Bird and chime at 60 Hz']])}</main>
+<h2>26 · Collect the apple</h2>
+<main>${gallery('26-apple', pickup)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {

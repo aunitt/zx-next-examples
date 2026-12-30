@@ -8,7 +8,10 @@
 #include "background.h"
 #endif
 
-#ifdef BIRDSONG
+#ifdef PICKUP
+#include "pickup.h"
+#define EXAMPLE "26"
+#elif defined(BIRDSONG)
 #define EXAMPLE "25"
 #elif defined(AY_CHIME)
 #define EXAMPLE "24"
@@ -74,7 +77,12 @@ int main(void)
     ZXN_WRITE_REG(REG_SPRITE_LAYER_SYSTEM, 0);
     ZXN_WRITE_REG(REG_FALLBACK_COLOR, 0);
     prepare_sky();
+#ifdef PICKUP
+    setup_trail();
+    load_pickup();
+#else
     setup_walk();
+#endif
     make_sky();
     ZXN_WRITE_REG(REG_LAYER_2_SHADOW_RAM_BANK, BACKUP_BANK);
     plumage();
@@ -101,7 +109,11 @@ int main(void)
         IO_LAYER_2_CONFIG = in_key_pressed(IN_KEY_SCANCODE_m) ? 0 : IL2C_SHOW_LAYER_2;
         prepare_forest(view.tile_x);
         draw_actors(&world, held);
+#ifdef PICKUP
+        show_pickup(&world);
+#else
         show_counters(world.camera, sky_x(&view), full_speed);
+#endif
 
 #ifdef BACKGROUND_MUSIC
 #ifdef BIRDSONG
