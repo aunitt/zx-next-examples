@@ -4,7 +4,7 @@
 
 How many sounds can we get from one channel? This example uses channel A on AY chip 0 and a plain Spectrum text screen. Each effect is a short table of numbers. The AY generates the sound as we change those numbers.
 
-[Program](sound.c) · [Effect tables](effects.h) · [Shared footsteps](../../shared/footsteps.h) · [JNEXT test](tests/sound.jds)
+[Program](sound.c) · [Effect tables](effects.h) · [Apple chime](../../shared/apple.h) · [Shared footsteps](../../shared/footsteps.h) · [JNEXT test](tests/sound.jds)
 
 ## Try it
 

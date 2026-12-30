@@ -6,6 +6,11 @@
 
 #ifdef BACKGROUND_MUSIC
 #include "background.h"
+#endif
+
+#ifdef AY_CHIME
+#define EXAMPLE "24"
+#elif defined(BACKGROUND_MUSIC)
 #define EXAMPLE "23"
 #elif defined(SUNSET_BORDER)
 #define EXAMPLE "22"
@@ -100,7 +105,7 @@ int main(void)
         wait_for_sky();
         if (camera_step) update_edge(map, tiles, world.camera, view.tile_x, camera_step);
         wait_for_foothills();
-        check_music_key();
+        check_audio_keys();
 #else
         if (camera_step) refresh_edge(world.camera, view.tile_x, camera_step);
 

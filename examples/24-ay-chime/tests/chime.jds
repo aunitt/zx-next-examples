@@ -1,0 +1,90 @@
+# Start with Turbo Sound disabled. The program must enable chip selection.
+on frame 1 do set nextreg[8] = nextreg[8] & 0xfd end
+var ay_id = 0
+var selected = 0
+var tick_no = 0
+var music = 0
+var starts = 0
+var stops = 0
+var attack = 0
+var rises = 0
+var period = 0
+var volume = 0
+var mixer = 0
+
+# Chip selection and register selection share $FFFD. Every interrupt
+# must start with the music chip selected, even when the tune is paused.
+on io_write 0xfffd do
+    if VALUE >= 0xfc then
+        assert VALUE == 0xfe or VALUE == 0xff "Only AY 0 and AY 1"
+        set ay_id = 0xff - VALUE
+    else
+        set selected = VALUE
+    end
+end
+on execute @music_isr do
+    assert ay_id == 0 "Return to AY 0 after each effect update"
+    set tick_no = tick_no + 1
+end
+on io_write 0xbffd when ay_id == 0 and selected == 8 and tick_no > 0 do
+    set music = music + 1
+end
+
+# The apple starts at period 104, rises to 70 and fades to zero.
+# Measure the duration in CTC ticks, independent of the refresh rate.
+on io_write 0xbffd when ay_id == 1 and selected == 0 do set period = VALUE end
+on io_write 0xbffd when ay_id == 1 and selected == 1 do assert VALUE == 0 "Short tone periods" end
+on io_write 0xbffd when ay_id == 1 and selected == 7 do set mixer = VALUE end
+on io_write 0xbffd when ay_id == 1 and selected == 8 and tick_no > 0 do
+    set volume = VALUE
+    if VALUE == 11 then
+        assert period == 104 and mixer == 0x3e "Attack on tone A only"
+        set attack = tick_no
+        set starts = starts + 1
+    end
+    if VALUE == 12 then
+        set rises = rises + 1
+        assert period == 70 and tick_no - attack == 3 "Higher pitch after three ticks"
+    end
+    if VALUE == 0 then
+        assert tick_no - attack == 21 "Full tail on the latest press"
+        set stops = stops + 1
+    end
+end
+
+on frame 140 do
+    assert (nextreg[8] & 2) == 2 and (nextreg[9] & 0x60) == 0x60 "Both chips centred"
+    press "c" for 40
+end
+on frame 186 do
+    assert starts == 1 and stops == 1 "Holding C plays once"
+    assert music == tick_no and music > 40 "One AY 0 volume update per tick"
+    press "c" for 4
+end
+on frame 196 do press "c" for 4 end
+on frame 205 do
+    assert starts == 3 and rises == 3 and stops == 1 "A fresh press restarts the ringing chime"
+    assert music == tick_no "Music continued through the restart"
+    press "b" for 4
+end
+on frame 245 do
+    assert stops == 2 "Chime finished even though B paused the music"
+    assert mem[@paused] == 1 and (nextreg[9] & 0x40) == 0x40 "AY 1 stays centred during pause"
+    set music = 0
+    press "c" for 4
+end
+on frame 280 do
+    assert music == 0 and starts == 4 and stops == 3 "Chime works without the tune"
+    press "b" for 4
+end
+on frame 390 do
+    assert music > 75 "Music resumed"
+    press "c" for 4
+end
+on frame 404 do
+    assert starts == 5 and rises == 5 and volume > 0 "Chime still ringing over the sun"
+end
+on frame 450 do
+    assert stops == 4 and volume == 0 "Chime returned to silence"
+    log "Verified %u chime attacks including one restart", starts
+end

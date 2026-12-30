@@ -1,19 +1,29 @@
-#include "../../shared/foxglove.h"
-#include "../../shared/line_interrupt.h"
-#include "../../shared/music_clock.h"
+#include "../foxglove.h"
+#include "../line_interrupt.h"
+#include "../music_clock.h"
 #include "raster.h"
+#ifdef AY_CHIME
+#include "chime.h"
+#endif
 
 /* Keep all playback code and data above the two slots that the
    scrolling code pages in and out. tick() writes only the AY ports. */
 IM2_DEFINE_ISR(music_isr)
 {
     if (!paused) tick();
+#ifdef AY_CHIME
+    /* The effect has its own clock position, even during a pause. */
+    tick_chime();
+#endif
 }
 
 static void start_background_music(void)
 {
     /* setup_trail() has disabled interrupts. Install both handlers
        before the first wait enables them. */
+#ifdef AY_CHIME
+    init_chime();
+#endif
     init_audio();
     start_frame_clock();
     im2_install_isr(CTC1_VECTOR, music_isr);
@@ -26,7 +36,7 @@ static void next_frame(void)
     last = wait_for_frame(last, 1);
 }
 
-static void check_music_key(void)
+static void check_audio_keys(void)
 {
     static uint8_t held;
     uint8_t down = in_key_pressed(IN_KEY_SCANCODE_b) != 0;
@@ -38,4 +48,7 @@ static void check_music_key(void)
         intrinsic_ei();
     }
     held = down;
+#ifdef AY_CHIME
+    check_chime_key();
+#endif
 }
