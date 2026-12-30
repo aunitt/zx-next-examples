@@ -9,6 +9,8 @@ enum {
     CELL = 8, ROW_BYTES = CELL / 2, TILE_BYTES = CELL * ROW_BYTES,
     MAP_COLS = VIEW_WIDTH / CELL, WORLD_COLS = WORLD_WIDTH / CELL,
     MAP_ROWS = 32, FIRST_ROW = 12, ROWS = MAP_ROWS - FIRST_ROW,
+    /* Reserve patterns 128-147 above the scenery artwork, one temporary
+       pattern for each of the 20 rows below the transparent sky. */
     EDGE_TILE = 128
 };
 
@@ -27,9 +29,33 @@ static void fill_map(MapRow *map)
             map[FIRST_ROW + y][x] = level[y][x];
 }
 
-/* Between tile boundaries one map cell appears at BOTH screen edges.
-   At offset 3 its first three pixels appear on the right, the other
-   five on the left. Each byte stores two pixels, high nibble first. */
+/*
+ * The hardware map has 40 columns. Between tile boundaries we see
+ * 39 whole world columns and parts of two more. That's 41 columns!
+ * The hardware wraps, so both screen edges read the same map slot.
+ *
+ * For one row of pixels, let A be the tile leaving on the left
+ * and B the tile entering on the right. We combine them in that slot.
+ *
+ * Camera moves right    Pixels in the slot
+ *     0 pixels             AAAAAAAA
+ *     1 pixel              BAAAAAAA
+ *     2 pixels             BBAAAAAA
+ *     3 pixels             BBBAAAAA
+ *     4 pixels             BBBBAAAA
+ *     5 pixels             BBBBBAAA
+ *     6 pixels             BBBBBBAA
+ *     7 pixels             BBBBBBBA
+ *     8 pixels             BBBBBBBB
+ *
+ * At offset 3 the display starts three pixels into the slot, then
+ * wraps back to its first three pixels at the far right of the screen.
+ *
+ *     AAAAA | ... 39 whole tiles ... | BBB
+ *
+ * Only offsets 1-7 need a temporary tile. At the next boundary
+ * update_edge() restores a normal tile ID. Moving left reverses this.
+ */
 static void split_tile(uint8_t *out, const uint8_t *left,
                        const uint8_t *right, uint8_t offset, int8_t step)
 {
@@ -37,6 +63,8 @@ static void split_tile(uint8_t *out, const uint8_t *left,
        On the first step off a boundary, start with the complete tile
        that occupied the slot. Later steps reuse this temporary copy. */
     uint8_t pixel = step > 0 ? offset - 1 : offset;
+    /* Each byte holds two pixels. Even pixels use the high four bits
+       (0xf0), odd pixels the low four (0x0f). ~mask keeps the neighbour. */
     uint8_t mask = pixel & 1 ? 0x0f : 0xf0;
     const uint8_t *source = step > 0 ? right : left;
     uint8_t i;
