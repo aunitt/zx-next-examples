@@ -1,6 +1,6 @@
 #include <assert.h>
 #include <stdio.h>
-#include "../world.h"
+#include "../../../shared/world.h"
 
 static void check_follow_and_reverse(void)
 {

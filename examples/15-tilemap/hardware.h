@@ -1,0 +1,53 @@
+/* Bank 5 is normally visible at $4000. Use the upper half above
+   the Spectrum system variables. The base registers count 256-byte
+   blocks from the start of the bank. */
+enum {
+    BANK_5 = 0x4000, MAP_BASE = 0x6000, ART_BASE = 0x6800,
+    SHOW_TILES = RTC_ENABLE_TILEMAP | RTC_40x32_MODE | RTC_ELIMINATE_ATTRIBUTE_BYTE
+};
+static MapRow *const map = (MapRow *)MAP_BASE;
+static Tile *const tiles = (Tile *)ART_BASE;
+
+static void tile_palette(void)
+{
+    uint8_t i;
+    ZXN_WRITE_REG(REG_PALETTE_CONTROL, RPC_SELECT_TILEMAP_PALETTE_0);
+    ZXN_WRITE_REG(REG_PALETTE_INDEX, 1);
+    for (i = SUN; i <= RIM; ++i) {
+        ZXN_WRITE_REG(REG_PALETTE_VALUE_16, dusk[i] >> 1);
+        ZXN_WRITE_REG(REG_PALETTE_VALUE_16, dusk[i] & 1);
+    }
+    ZXN_WRITE_REG(REG_PALETTE_VALUE_8, 0xf2); /* B, wild rose */
+    ZXN_WRITE_REG(REG_PALETTE_VALUE_8, 0x7e); /* C, mint */
+    ZXN_WRITE_REG(REG_TILEMAP_TRANSPARENCY_INDEX, 0);
+}
+
+static void set_tile_scroll(void)
+{
+    ZXN_WRITE_REG(REG_TILEMAP_OFFSET_X_MSB, scroll_x >> 8);
+    ZXN_WRITE_REG(REG_TILEMAP_OFFSET_X_LSB, (uint8_t)scroll_x);
+}
+
+static void setup_tilemap(void)
+{
+    ZXN_WRITE_REG(REG_ULA_CONTROL, RUC_DISABLE_ULA_OUTPUT);
+    ZXN_WRITE_REG(REG_TILEMAP_CONTROL, 0);
+    ZXN_WRITE_REG(REG_TILEMAP_BASE_ADDRESS, (MAP_BASE - BANK_5) >> 8);
+    ZXN_WRITE_REG(REG_TILE_DEFINITIONS_BASE_ADDRESS, (ART_BASE - BANK_5) >> 8);
+    ZXN_WRITE_REG(REG_DEFAULT_TILEMAP_ATTRIBUTE, 0);
+    ZXN_WRITE_REG(REG_TILEMAP_OFFSET_Y, 0);
+    ZXN_WRITE_REG(REG_CLIP_WINDOW_CONTROL, RCWC_RESET_TILEMAP_CLIP_INDEX);
+    ZXN_WRITE_REG(REG_CLIP_WINDOW_TILEMAP, 0);
+    ZXN_WRITE_REG(REG_CLIP_WINDOW_TILEMAP, (uint8_t)(VIEW_WIDTH / 2 - 1));
+    ZXN_WRITE_REG(REG_CLIP_WINDOW_TILEMAP, 0);
+    ZXN_WRITE_REG(REG_CLIP_WINDOW_TILEMAP, (uint8_t)(MAP_ROWS * CELL - 1));
+    set_tile_scroll();
+    tile_palette();
+
+    memset(map, EMPTY, MAP_ROWS * MAP_COLS);
+    load_tiles(tiles);
+    plant_trail();
+    build_cabin(tiles);
+    fill_map(map);
+    ZXN_WRITE_REG(REG_TILEMAP_CONTROL, SHOW_TILES);
+}

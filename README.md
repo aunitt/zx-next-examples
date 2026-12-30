@@ -86,7 +86,13 @@ Press **S** again. The screen skips three updates, but the music keeps playing i
 
 [![The fox walks past a signpost and returns as the camera follows](examples/14-camera/preview.gif)](examples/14-camera/)
 
-Watch **FOX** and **CAM** as you change direction. The fox can walk across the middle of the screen before the camera starts following. [Read the walkthrough](examples/14-camera/), [explore the movement rules](examples/14-camera/world.h) or [try the native tests](examples/14-camera/tests/world_test.c).
+Watch **FOX** and **CAM** as you change direction. The fox can walk across the middle of the screen before the camera starts following. [Read the walkthrough](examples/14-camera/), [explore the movement rules](shared/world.h) or [try the native tests](examples/14-camera/tests/world_test.c).
+
+## [15 · A tiled foreground](examples/15-tilemap/)
+
+[![The fox stops by the cabin. The tiled foreground disappears and returns.](examples/15-tilemap/preview.gif)](examples/15-tilemap/)
+
+Hold **T** to hide the foreground. Watch the same camera scroll a hardware tilemap over a Layer 2 sunset. [Read the walkthrough](examples/15-tilemap/) or [explore the tiles](examples/15-tilemap/tiles.h).
 
 ## Try it without a compiler
 
@@ -110,10 +116,11 @@ Watch **FOX** and **CAM** as you change direction. The fox can walk across the m
 | `12-line-interrupt` | `12-interrupt.nex` |
 | `13-ctc-music` | `13-ctc.nex` |
 | `14-camera` | `14-camera.nex` |
+| `15-tilemap` | `15-tilemap.nex` |
 
 ## Build and run
 
-Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09 and 11 and the camera unit tests in 14 also need a native C99 compiler (`cc` or set `HOSTCC`).
+Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09 and 11 and the unit tests in 14 and 15 also need a native C99 compiler (`cc` or set `HOSTCC`).
 
 Keep [shared/](shared/) alongside `examples/` when building from source. The [shared compiler settings](shared/compiler.mk) make ZSDCC warnings fail the build locally and in CI.
 
@@ -139,6 +146,8 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=13-ctc-music` | Keep the music playing through missed display updates |
 | `make run EXAMPLE=14-camera` | Walk through a looping world with a following camera |
 | `make -C examples/14-camera unit` | Test the camera rules with just Make and a native C compiler |
+| `make run EXAMPLE=15-tilemap` | Walk through the tiled forest and hold T to reveal the backdrop |
+| `make -C examples/15-tilemap unit` | Check every column of the scrolling tilemap with a native C compiler |
 | `make test` | Rebuild all examples, check motion, input, AY writes, stereo audio, DAC transfers and interrupt timing, and compare rendered frames |
 | `make clean` | Remove local build output |
 

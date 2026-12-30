@@ -77,7 +77,7 @@ int main(void)
     ZXN_WRITE_REG(REG_LAYER_2_OFFSET_Y, 0);
     set_scroll();
     draw_scenery(LOOPING_SCENE);
-    draw_strip();
+    draw_strip(LOOPING_SCENE);
     load_group();
     load_keycaps();
     show_group(FOX_X, pose, direction);
