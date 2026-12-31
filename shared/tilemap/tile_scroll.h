@@ -22,9 +22,22 @@ enum {
 typedef uint8_t Tile[TILE_BYTES];
 typedef uint8_t MapRow[MAP_COLS];
 
-/* Keep the 50-column level separate from the 40-column hardware map.
-   The top rows are reserved for the sky. */
+/* Only the display has 40 columns. A ten-screen lane needs 400. */
+#ifdef FINITE_LANE
+typedef uint16_t Column;
+#else
+typedef uint8_t Column;
+#endif
+
+#ifdef LANE_WINDOW
+/* Bank 16 is free now the owl is gone. Keep the whole lane in its
+   first 8 KiB page. The hardware map and tile art stay in MMU 3. */
+enum { LANE_PAGE = 32 };
+typedef char LaneFitsPage[ROWS * WORLD_COLS <= 8192 ? 1 : -1];
+static uint8_t (*const level)[WORLD_COLS] = (uint8_t (*)[WORLD_COLS])LANE_WINDOW;
+#else
 static uint8_t level[ROWS][WORLD_COLS];
+#endif
 
 static void fill_map(MapRow *map)
 {
@@ -80,15 +93,21 @@ static void split_tile(uint8_t *out, const uint8_t *left,
         out[i] = (source[i] & mask) | (out[i] & ~mask);
 }
 
-/* Called after one pixel of movement. Both positions count pixels,
-   but the hardware offset wraps at 320 and the camera at 400. */
+/* Called after one pixel of movement. Only the hardware slot wraps
+   at 320. On a finite lane the camera stops at the final full view. */
 static void update_edge(MapRow *map, Tile *tiles, uint16_t camera,
                         uint16_t scroll, int8_t step)
 {
     uint8_t offset = camera % CELL;
     uint8_t slot = scroll / CELL;
-    uint8_t first = camera / CELL;
-    uint8_t last = (first + MAP_COLS) % WORLD_COLS;
+    Column first = camera / CELL;
+#ifdef FINITE_LANE
+    /* At the right stop last is one past the map. The aligned case
+       below only reads last - 1 when the final column comes in. */
+    Column last = first + MAP_COLS;
+#else
+    Column last = (first + MAP_COLS) % WORLD_COLS;
+#endif
     uint8_t y;
 
     if (!offset) {

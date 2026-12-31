@@ -30,8 +30,8 @@ static int8_t advance_layers(Parallax *view, int8_t step, uint8_t full_speed)
 
     /* Keep the half-pixel when stopping, turning or changing speed.
        A complete lap of the sky takes 800 half-pixels. */
-    if (sky < 0) sky += 2 * WORLD_WIDTH;
-    if (sky >= 2 * WORLD_WIDTH) sky -= 2 * WORLD_WIDTH;
+    if (sky < 0) sky += 2 * PANORAMA_WIDTH;
+    if (sky >= 2 * PANORAMA_WIDTH) sky -= 2 * PANORAMA_WIDTH;
     view->sky_twice = sky;
     return sky_x(view) == previous ? 0 : step;
 }

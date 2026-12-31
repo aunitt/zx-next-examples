@@ -15,12 +15,20 @@ static void show_jump(const World *scene)
 {
     uint8_t i;
     static const uint8_t label[] = {S_PATTERN, P_LETTER, A_PATTERN, C_PATTERN, E_PATTERN};
-    /* The camera keeps Pip between x=112 and x=208. The shadow
-       always fits in the low byte of the sprite x coordinate. */
+#ifdef FINITE_LANE
+    /* Pip can pass x=255 once the camera stops at the right end. */
+    uint16_t left = screen_x(scene->fox, scene->camera) - 8;
+    IO_SPRITE_SLOT = SHADOW_SLOT;
+    IO_SPRITE_ATTRIBUTE = (uint8_t)left;
+    IO_SPRITE_ATTRIBUTE = (uint8_t)(GROUND - 1);
+    IO_SPRITE_ATTRIBUTE = left >> 8;
+#else
+    /* On the loop Pip always stays between x=112 and x=208. */
     IO_SPRITE_SLOT = SHADOW_SLOT;
     IO_SPRITE_ATTRIBUTE = (uint8_t)(screen_x(scene->fox, scene->camera) - 8);
     IO_SPRITE_ATTRIBUTE = (uint8_t)(GROUND - 1);
     IO_SPRITE_ATTRIBUTE = 0;
+#endif
     IO_SPRITE_ATTRIBUTE = SHADOW_PATTERN | (jump.height ? VISIBLE : 0);
 
     for (i = 0; i < 5; ++i) {

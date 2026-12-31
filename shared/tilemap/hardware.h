@@ -46,9 +46,21 @@ static void setup_tilemap(void)
 
     memset(map, EMPTY, MAP_ROWS * MAP_COLS);
     load_tiles(tiles);
+#ifdef FINITE_LANE
+    uint8_t previous = ZXN_READ_MMU2();
+    ZXN_WRITE_MMU2(LANE_PAGE);
+    /* Unlike a static C array the page is not cleared by the runtime. */
+    memset(level, EMPTY, ROWS * WORLD_COLS);
+#endif
     plant_trail();
+#ifdef FINITE_LANE
+    place_landmarks(tiles);
+#endif
     build_cabin(tiles);
     fill_map(map);
+#ifdef FINITE_LANE
+    ZXN_WRITE_MMU2(previous);
+#endif
 #ifndef FIXED_SKY
     ZXN_WRITE_REG(REG_TILEMAP_CONTROL, SHOW_TILES);
 #endif

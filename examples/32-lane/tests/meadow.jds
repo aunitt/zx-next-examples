@@ -1,0 +1,54 @@
+# The CPU pages in the lane only while fetching the two edge columns.
+on execute @update_edge once do
+    assert mmu[2] == 32 and mmu[3] == 11 "Lane and hardware map visible together"
+end
+# Finish the edge before the Copper needs its second batch of samples
+# at line 80 and before the first row of pines at line 88.
+on execute @finish_bird_frame when FRAME >= 140 do
+    assert mmu[2] == 10 and mmu[3] == 11 "Original pages restored"
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 80 "Bird audio ahead of beam"
+end
+
+on frame 140 do
+    assert mem16[@world] == 96 and mem16[@world+2] == 0 "Outside the cottage"
+    screenshot "build/home.png"
+end
+on frame 151 do press "o" end
+on frame 243 do
+    assert mem16[@world] == 16 and mem16[@world+2] == 0 "Left stop"
+    assert mem[@motion] == 0 "No momentum into the wall"
+    screenshot "build/left.png"
+end
+on frame 250 do release "o" press "p" end
+on frame 505 do press "d" for 4 end
+on frame 535 do
+    assert mem[@meadow] == 1 and mem16[@world+2] == 90 "Camera following Pip"
+    screenshot "build/sign.png"
+end
+on frame 1000 do
+    assert mem16[@world+2] == 555 "Past the old loop"
+    screenshot "build/lamps.png"
+end
+on frame 2260 do
+    assert mem[@meadow] == 2 "Third apple ahead"
+    screenshot "build/flowers.png"
+end
+on frame 2500 do
+    assert mem16[@world+2] == 2055 and mem[@meadow] == 3 "Column 256, seven pixels in"
+    screenshot "build/pines.png"
+end
+on frame 3445 do
+    assert mem16[@world] == 3184 and mem16[@world+2] == 2880 "Right stop"
+    assert mem[@motion] == 0 and mem[@meadow] == 4 "Stopped with all four"
+end
+on frame 3460 do press "SPACE" for 5 end
+on frame 3478 do
+    assert mem16[@jump] == 171 "Jump at the stop, shadow X needs bit eight"
+    screenshot "build/far.png"
+end
+on frame 3510 do release "p" press "o" end
+on frame 3980 do
+    assert mem16[@world+2] == 2605 and mem[@meadow] == 4 "Back past the last apple"
+    screenshot "build/return.png"
+end
+on frame 3984 do exit 0 end

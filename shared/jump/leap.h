@@ -6,6 +6,13 @@ static int8_t leap(World *scene, int8_t input)
     uint8_t was_airborne = jump.height != 0;
     uint8_t down = in_key_pressed(IN_KEY_SCANCODE_SPACE) || (IO_1F & 0x10);
 
+#ifdef FINITE_LANE
+    /* No walking in place or stored momentum against an end stop. */
+    if (blocked(scene->fox, pixel)) {
+        motion.velocity = motion.fraction = 0;
+        input = pixel = 0;
+    }
+#endif
     if (pixel) facing = pixel;
     jump_frame(&jump, down);
     if (jump.height) {

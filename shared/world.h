@@ -6,7 +6,7 @@
 /* Horizontal positions are pixels. The fox and sign are measured at
    their centres, the camera at the left edge of its view. */
 enum {
-    WORLD_WIDTH = 400, VIEW_WIDTH = 320, SIGN_X = 240,
+    VIEW_WIDTH = 320, PANORAMA_WIDTH = 400, SIGN_X = 240,
     CENTRE = VIEW_WIDTH / 2, FREE_WALK = 48,
     FOLLOW_LEFT = CENTRE - FREE_WALK, FOLLOW_RIGHT = CENTRE + FREE_WALK
 };
@@ -15,6 +15,12 @@ typedef struct {
     uint16_t fox;
     uint16_t camera;
 } World;
+
+#ifdef FINITE_LANE
+#include "lane.h"
+#else
+enum { WORLD_WIDTH = PANORAMA_WIDTH, START_FOX = CENTRE };
+#define sprite_x screen_x
 
 /* Pick the copy nearest the centre of the view. The seam between
    copies is halfway through the 80 pixels hidden behind the camera.
@@ -47,4 +53,5 @@ static int8_t move_fox(World *world, int8_t step)
     return step;
 }
 
+#endif
 #endif

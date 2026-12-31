@@ -1,10 +1,10 @@
 #include <stdio.h>
 #include "jump.h"
 Jump jump;
-#include "../../shared/sunset/fixed_sky.h"
-#include "../../shared/owl/background.h"
-#include "../../shared/pickup/pickup.h"
-#include "../../shared/walk/motion.h"
+#include "../sunset/fixed_sky.h"
+#include "../owl/background.h"
+#include "../pickup/pickup.h"
+#include "../walk/motion.h"
 Motion motion;
 #include "leap.h"
 
@@ -37,7 +37,7 @@ static void show_meadow(void)
         chime_requested = 1;
 
     for (i = 0; i < APPLE_COUNT; ++i)
-        draw_item(screen_x(apple_x[i], world.camera), &meadow.apples[i], i);
+        draw_item(sprite_x(apple_x[i], world.camera), &meadow.apples[i], i);
 
     for (i = 0; i < sizeof label; ++i)
         show_glyph(SCORE_SLOT + i, 204 + 10 * i, label[i]);
@@ -81,9 +81,22 @@ int main(void)
            updating the apples and score further down the picture. */
         start_bird_frame();
         show_meadow();
+#ifdef FINITE_LANE
+        /* The old foreground has finished at line 224. Update its edge
+           now, before filling the rest of the Copper audio. Waiting for
+           that audio first can miss the first pines at raster line 88. */
+        if (camera_step) {
+            uint8_t previous = ZXN_READ_MMU2();
+            ZXN_WRITE_MMU2(LANE_PAGE);
+            update_edge(map, tiles, world.camera, view.tile_x, camera_step);
+            ZXN_WRITE_MMU2(previous);
+        }
+#endif
         wait_for_sky();
         finish_bird_frame();
+#ifndef FINITE_LANE
         if (camera_step) update_edge(map, tiles, world.camera, view.tile_x, camera_step);
+#endif
         wait_for_foothills();
         check_audio_keys();
         held = read_controls();
