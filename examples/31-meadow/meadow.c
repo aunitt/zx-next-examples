@@ -1,0 +1,96 @@
+#include <stdio.h>
+#include "jump.h"
+Jump jump;
+#include "../../shared/sunset/fixed_sky.h"
+#include "../../shared/owl/background.h"
+#include "../../shared/pickup/pickup.h"
+#include "../../shared/walk/motion.h"
+Motion motion;
+#include "leap.h"
+
+Meadow meadow;
+
+static void load_meadow(void)
+{
+    /* Sprite palette group 3 starts as a copy of group 2. Only change
+       the three skin colours, keeping the leaf, stem and glints. */
+    static const uint8_t green[] = {0x50, 0x9c, 0xdc};
+    static const uint8_t slash[] = {1,1,2,4,8,8};
+    uint8_t i;
+    load_pickup();  /* Leaves sprite palette 0 selected. */
+    ZXN_WRITE_REG(REG_PALETTE_INDEX, (FRUIT_PALETTE + 1) * 16 + 1);
+    for (i = 0; i < sizeof fruit_colours; ++i)
+        ZXN_WRITE_REG(REG_PALETTE_VALUE_8, fruit_colours[i]);
+    ZXN_WRITE_REG(REG_PALETTE_INDEX, (FRUIT_PALETTE + 1) * 16 + 2);
+    for (i = 0; i < sizeof green; ++i)
+        ZXN_WRITE_REG(REG_PALETTE_VALUE_8, green[i]);
+    load_glyph(SLASH_PATTERN, slash, 10, 8);
+}
+
+static void show_meadow(void)
+{
+    static const uint8_t label[] = {
+        A_PATTERN, P_LETTER, P_LETTER, L_PATTERN, E_PATTERN, S_PATTERN
+    };
+    uint8_t i;
+    if (gather(&meadow, world.fox, pixels_up(&jump), in_key_pressed(IN_KEY_SCANCODE_r) != 0))
+        chime_requested = 1;
+
+    for (i = 0; i < APPLE_COUNT; ++i)
+        draw_item(screen_x(apple_x[i], world.camera), &meadow.apples[i], i);
+
+    for (i = 0; i < sizeof label; ++i)
+        show_glyph(SCORE_SLOT + i, 204 + 10 * i, label[i]);
+    show_glyph(SCORE_SLOT + 6, 270, DIGIT_0 + meadow.count);
+    show_glyph(SCORE_SLOT + 7, 280, SLASH_PATTERN);
+    show_glyph(SCORE_SLOT + 8, 290, DIGIT_0 + APPLE_COUNT);
+}
+
+int main(void)
+{
+    uint8_t held = 0, full_speed;
+    int8_t step, camera_step = 0;
+
+    IO_LAYER_2_CONFIG = 0;
+    ZXN_WRITE_REG(REG_TILEMAP_CONTROL, 0);
+    ZXN_WRITE_REG(REG_SPRITE_LAYER_SYSTEM, 0);
+    ZXN_WRITE_REG(REG_FALLBACK_COLOR, 0);
+    prepare_sky();
+    setup_trail();
+    load_meadow();
+    make_sky();
+    setup_copper();
+    start_background_music();
+    next_frame();
+    ZXN_WRITE_REG(REG_FALLBACK_COLOR, NIGHT);
+    ZXN_WRITE_REG(REG_COPPER_CONTROL_H, RCCH_COPPER_RUN_VBI);
+    for (;;) {
+        /* Start with the stationary sky. The Copper switches to the
+           moving forest at row 120, as in Example 18. */
+        set_tile_scroll(0);
+        ZXN_WRITE_REG(REG_TILE_DEFINITIONS_BASE_ADDRESS, 0);
+        ZXN_WRITE_REG(REG_TILEMAP_CONTROL, SKY_TILES);
+        ZXN_WRITE_REG(REG_SPRITE_LAYER_SYSTEM, FLAGS | RSLS_LAYER_PRIORITY_SLU);
+        IO_LAYER_2_CONFIG = in_key_pressed(IN_KEY_SCANCODE_m) ? 0 : IL2C_SHOW_LAYER_2;
+        prepare_forest(view.tile_x);
+        draw_actors(&world, held);
+        check_paws(pose, screen_x(world.fox, world.camera));
+        show_jump(&world);
+
+        /* Give the first 80 scanlines of bird audio priority over
+           updating the apples and score further down the picture. */
+        start_bird_frame();
+        show_meadow();
+        wait_for_sky();
+        finish_bird_frame();
+        if (camera_step) update_edge(map, tiles, world.camera, view.tile_x, camera_step);
+        wait_for_foothills();
+        check_audio_keys();
+        held = read_controls();
+        step = held == RIGHT_HELD ? 1 : held == LEFT_HELD ? -1 : 0;
+        camera_step = leap(&world, step);
+        full_speed = in_key_pressed(IN_KEY_SCANCODE_f) != 0;
+        scroll_by(advance_layers(&view, camera_step, full_speed), exchange_columns);
+        next_frame();
+    }
+}

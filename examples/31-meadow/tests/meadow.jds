@@ -1,0 +1,63 @@
+# Count attacks on AY 1, separate from music and footsteps.
+var ay_id = 0
+var reg_no = 0
+var chimes = 0
+on io_write 0xfffd do
+    if VALUE >= 0xfc then
+        set ay_id = 0xff - VALUE
+    else
+        set reg_no = VALUE
+    end
+end
+on io_write 0xbffd when ay_id == 1 and reg_no == 8 do
+    if VALUE == 11 then set chimes = chimes + 1 end
+end
+
+# Even on a pickup frame the second batch of sound must be on time.
+on execute @finish_bird_frame when FRAME >= 120 do
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 80 "Second batch ahead of the beam"
+end
+on frame 120 do
+    assert mem[@meadow] == 0 "Empty basket"
+    screenshot "build/start.png"
+end
+on frame 121 do press "p" end
+on frame 148 do press "d" for 4 end
+on frame 167 do
+    assert mem[@meadow] == 1 and chimes == 1 "First red apple"
+    screenshot "build/first.png"
+end
+
+# Clear the green apple, then walk past the cottage and across the seam.
+on frame 240 do press "SPACE" for 4 end
+on frame 260 do
+    assert mem16[@jump] == 170 "Above the green apple"
+    screenshot "build/skip.png"
+end
+on frame 310 do assert mem[@meadow] == 1 and chimes == 1 "Missed it" end
+on frame 382 do
+    assert mem16[@world] == 18 and mem[@meadow] == 2 "Wrapped at the cottage"
+    screenshot "build/cottage.png"
+end
+on frame 457 do
+    assert mem[@meadow] == 3 and chimes == 3 "One left"
+    screenshot "build/third.png"
+end
+
+# Backtrack over the empty spots and pick up just the missing apple.
+on frame 470 do release "p" press "o" end
+on frame 648 do
+    assert mem[@meadow] == 3 and chimes == 3 "No repeats"
+    screenshot "build/return.png"
+end
+on frame 717 do release "o" end
+on frame 726 do
+    assert mem[@meadow] == 4 and chimes == 4 "All four"
+    screenshot "build/full.png"
+end
+on frame 730 do press "r" for 5 end
+on frame 742 do
+    assert mem[@meadow] == 0 and chimes == 4 "Reset without a chime"
+    screenshot "build/reset.png"
+end
+on frame 744 do exit 0 end

@@ -1,5 +1,5 @@
 OUTPUT = build/30-pip
-SPRITE_FLAGS = -DFOUR_BIT_FOX -I.
+SPRITE_FLAGS = -DFOUR_BIT_FOX
 include ../../shared/jump/jump.mk
 
 # Reuse 21’s pixel checker, including both extra jump drawings this time.
