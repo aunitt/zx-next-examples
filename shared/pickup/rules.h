@@ -1,7 +1,6 @@
 #include "../world.h"
 
-/* Both actors stand on the same path. Count a pickup when the apple
-   reaches the fox's paws, regardless of the pose or tail position. */
+/* Test horizontal distance independently of the pose and tail. */
 enum { APPLE_X = 388, REACH = 10, PUFF_FRAMES = 3, PUFF_HOLD = 5 };
 
 typedef struct {
@@ -23,6 +22,9 @@ static uint8_t within_reach(uint16_t fox, uint16_t item)
 static uint8_t update_pickup(Pickup *state, uint16_t fox, uint8_t reset)
 {
     uint8_t close = within_reach(fox, APPLE_X);
+#ifdef JUMPING
+    close = close && reaches_apple(pixels_up(&jump));
+#endif
     if (reset && !state->reset_held && !close) {
         state->collected = 0;
         state->puff = 0;

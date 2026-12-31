@@ -227,6 +227,50 @@ const motion = [
   ['legacy', 'Version check on the older core'],
 ]
 
+const jump = [
+  ['start', 'Ready to jump'],
+  ['rise', 'Paws out on take-off'],
+  ['peak', 'At the top of the jump'],
+  ['fall', 'Coming down with the paws lowered'],
+  ['land', 'Landed with Space still held'],
+  ['leap', 'Kempston fire while moving left'],
+  ['below', 'Under the apple on the path'],
+  ['pickup', 'Apple collected in the air'],
+  ['legacy', 'Version check on the older core'],
+]
+
+const examples = [
+  ['01 · Bouncing ball', '01-bouncing-ball', ball],
+  ['02 · Walking character', '02-walking-character', walk],
+  ['03 · Player movement', '03-player-movement', player],
+  ['04 · Grouped fox', '04-grouped-fox', group],
+  ['05 · Horizontal scrolling', '05-horizontal-scrolling', scroll],
+  ['06 · A longer loop', '06-longer-loop', loop],
+  ['07 · Timing memcpy and DMA', '07-dma-timing', timing],
+  ['08 · AY sound effects', '08-ay-sound', sound],
+  ['09 · Stereo footsteps', '09-stereo', stereo],
+  ['10 · An AY tune', '10-ay-tune', tune],
+  ['11 · DAC birdsong', '11-dac-birdsong', birds],
+  ['12 · Line interrupts', '12-line-interrupt', interrupt],
+  ['13 · CTC music clock', '13-ctc-music', ctcMusic],
+  ['14 · Follow the fox', '14-camera', camera],
+  ['15 · A tiled foreground', '15-tilemap', tilemap],
+  ['16 · Parallax scrolling', '16-parallax', parallax],
+  ['17 · Copper sunset', '17-copper', copper],
+  ['18 · Fixed sun and stars', '18-fixed-sky', fixedSky],
+  ['19 · Owl at sunset', '19-owl', owl],
+  ['20 · Scrolling owl', '20-scrolling-owl', scrollingOwl],
+  ['21 · Banked fox artwork', '21-banked-fox', scrollingOwl],
+  ['22 · Sunset border', '22-sunset-border', [...scrollingOwl, ['sixty', 'Full border at 60 Hz']]],
+  ['23 · Background music', '23-background-music', [...scrollingOwl, ['sixty', 'The same walk at 60 Hz']]],
+  ['24 · AY chime', '24-ay-chime', [...scrollingOwl, ['sixty', 'Chime over the sun at 60 Hz']]],
+  ['25 · Sampled birdsong', '25-birdsong', [...scrollingOwl, ['sixty', 'Bird and chime at 60 Hz']]],
+  ['26 · Collect the apple', '26-apple', pickup],
+  ['27 · Stereo footsteps', '27-footsteps', pickup],
+  ['28 · Acceleration and braking', '28-acceleration', motion],
+  ['29 · Jumping and gravity', '29-jump', jump],
+]
+
 function screen(directory, [file, label]) {
   const path = join(directory, file + '.png')
   if (!existsSync(path)) return `<section><h2>${label}</h2><p>No capture</p></section>`
@@ -238,7 +282,7 @@ function screen(directory, [file, label]) {
     </button></section>`
 }
 
-function report(sha, passed) {
+function report(sha, passed, examplesOnPage) {
   const gallery = (folder, screens) => {
     const directory = join(process.env.RUNNER_TEMP, 'results', 'examples', folder, 'build')
     return screens.map(item => screen(directory, item)).join('\n')
@@ -269,62 +313,9 @@ function report(sha, passed) {
   ${passed ? '<strong class="pass">Tests passed</strong>' : '<strong>Build or tests failed</strong>'}
   <code>${sha.slice(0, 7)}</code>
 </header>
-<h2>01 · Bouncing ball</h2>
-<main>${gallery('01-bouncing-ball', ball)}</main>
-<h2>02 · Walking character</h2>
-<main>${gallery('02-walking-character', walk)}</main>
-<h2>03 · Player movement</h2>
-<main>${gallery('03-player-movement', player)}</main>
-<h2>04 · Grouped fox</h2>
-<main>${gallery('04-grouped-fox', group)}</main>
-<h2>05 · Horizontal scrolling</h2>
-<main>${gallery('05-horizontal-scrolling', scroll)}</main>
-<h2>06 · A longer loop</h2>
-<main>${gallery('06-longer-loop', loop)}</main>
-<h2>07 · Timing memcpy and DMA</h2>
-<main>${gallery('07-dma-timing', timing)}</main>
-<h2>08 · AY sound effects</h2>
-<main>${gallery('08-ay-sound', sound)}</main>
-<h2>09 · Stereo footsteps</h2>
-<main>${gallery('09-stereo', stereo)}</main>
-<h2>10 · An AY tune</h2>
-<main>${gallery('10-ay-tune', tune)}</main>
-<h2>11 · DAC birdsong</h2>
-<main>${gallery('11-dac-birdsong', birds)}</main>
-<h2>12 · Line interrupts</h2>
-<main>${gallery('12-line-interrupt', interrupt)}</main>
-<h2>13 · CTC music clock</h2>
-<main>${gallery('13-ctc-music', ctcMusic)}</main>
-<h2>14 · Follow the fox</h2>
-<main>${gallery('14-camera', camera)}</main>
-<h2>15 · A tiled foreground</h2>
-<main>${gallery('15-tilemap', tilemap)}</main>
-<h2>16 · Parallax scrolling</h2>
-<main>${gallery('16-parallax', parallax)}</main>
-<h2>17 · Copper sunset</h2>
-<main>${gallery('17-copper', copper)}</main>
-<h2>18 · Fixed sun and stars</h2>
-<main>${gallery('18-fixed-sky', fixedSky)}</main>
-<h2>19 · Owl at sunset</h2>
-<main>${gallery('19-owl', owl)}</main>
-<h2>20 · Scrolling owl</h2>
-<main>${gallery('20-scrolling-owl', scrollingOwl)}</main>
-<h2>21 · Banked fox artwork</h2>
-<main>${gallery('21-banked-fox', scrollingOwl)}</main>
-<h2>22 · Sunset border</h2>
-<main>${gallery('22-sunset-border', [...scrollingOwl, ['sixty', 'Full border at 60 Hz']])}</main>
-<h2>23 · Background music</h2>
-<main>${gallery('23-background-music', [...scrollingOwl, ['sixty', 'The same walk at 60 Hz']])}</main>
-<h2>24 · AY chime</h2>
-<main>${gallery('24-ay-chime', [...scrollingOwl, ['sixty', 'Chime over the sun at 60 Hz']])}</main>
-<h2>25 · Sampled birdsong</h2>
-<main>${gallery('25-birdsong', [...scrollingOwl, ['sixty', 'Bird and chime at 60 Hz']])}</main>
-<h2>26 · Collect the apple</h2>
-<main>${gallery('26-apple', pickup)}</main>
-<h2>27 · Stereo footsteps</h2>
-<main>${gallery('27-footsteps', pickup)}</main>
-<h2>28 · Acceleration and braking</h2>
-<main>${gallery('28-acceleration', motion)}</main>
+  ${examplesOnPage.map(([title, folder, screens]) =>
+    `<h2>${title}</h2><main>${gallery(folder, screens)}</main>`
+  ).join('\n')}
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {
@@ -352,7 +343,16 @@ module.exports = async ({ github, context }) => {
 
   const { TEST_RESULT, RESULTS_URL, PROGRAMS_URL } = process.env
   const passed = TEST_RESULT === 'success'
-  await publish('JNEXT screenshots', 'embedded_html', report(pr.head.sha, passed))
+  // Embedded PNGs exceeded GitHub's body limit at 29 examples.
+  // Keep each example together and start a new page every ten.
+  const pageSize = 10
+  for (let start = 0; start < examples.length; start += pageSize) {
+    const page = examples.slice(start, start + pageSize)
+    const first = page[0][0].slice(0, 2)
+    const last = page[page.length - 1][0].slice(0, 2)
+    await publish(`JNEXT screenshots ${first}-${last}`, 'embedded_html',
+      report(pr.head.sha, passed, page))
+  }
 
   // GitHub's HTML preview blocks navigation. Markdown lets reviewers open the links.
   const run = `${context.payload.repository.html_url}/actions/runs/${context.runId}`

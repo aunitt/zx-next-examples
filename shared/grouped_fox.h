@@ -75,7 +75,12 @@ static void show_group(uint16_t x, uint8_t pose, int8_t direction)
 
     IO_SPRITE_SLOT = 0;
     IO_SPRITE_ATTRIBUTE = (uint8_t)anchor;
+#ifdef JUMPING
+    /* The three relative sprites follow the anchor in both axes. */
+    IO_SPRITE_ATTRIBUTE = GROUND - FOX_SIZE - pixels_up(&jump);
+#else
     IO_SPRITE_ATTRIBUTE = (uint8_t)(GROUND - FOX_SIZE);
+#endif
     IO_SPRITE_ATTRIBUTE = (anchor >> 8) | mirror;
     IO_SPRITE_ATTRIBUTE = VISIBLE | EXTENDED | (pose * PARTS);
     IO_SPRITE_ATTRIBUTE = UNIFIED;  /* Both scale fields are zero (1×). */

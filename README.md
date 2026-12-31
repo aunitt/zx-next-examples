@@ -158,13 +158,17 @@ Listen with headphones as the fox turns around. A soft scuff follows each paw ac
 
 ## [28 · Acceleration and braking](examples/28-acceleration/)
 
-Try stopping beside the signpost, then tap **V** and try again. Compare the gradual start and stop in **RAMP** with the instant response in **SNAP**. [Watch the velocity meter during a turn](examples/28-acceleration/) or [see how to move by fractions of a pixel in C](examples/28-acceleration/motion.h).
+Try stopping beside the signpost, then tap **V** and try again. Compare the gradual start and stop in **RAMP** with the instant response in **SNAP**. [Watch the velocity meter during a turn](examples/28-acceleration/) or [see how to move by fractions of a pixel in C](shared/walk/motion.h).
+
+## [29 · Jumping and gravity](examples/29-jump/)
+
+Walk underneath the apple by the cottage, then press **Space** or **joystick fire** to jump and collect it. [See how gravity brings Pip back down](examples/29-jump/jump.h) or [inspect the two new poses](examples/29-jump/jump_art.h).
 
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
 2. While signed in to GitHub, download **zx-next-examples** and unzip it. The archive contains all the numbered programs in one folder.
-3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–28 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`. Add `--full-border` for Examples 22–28 to see the surround.
+3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–29 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`. Add `--full-border` for Examples 22–29 to see the surround.
 
 | Example directory | Program |
 | --- | --- |
@@ -196,10 +200,11 @@ Try stopping beside the signpost, then tap **V** and try again. Compare the grad
 | `26-apple` | `26-apple.nex` |
 | `27-footsteps` | `27-steps.nex` |
 | `28-acceleration` | `28-move.nex` |
+| `29-jump` | `29-jump.nex` |
 
 ## Build and run
 
-Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09, 11, 25 and 27, the unit tests in 14–16 and the artwork packer and tests in 19–28 also need a native C99 compiler (`cc` or set `HOSTCC`).
+Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09, 11, 25 and 27, the unit tests in 14–16 and the artwork packer and tests in 19–29 also need a native C99 compiler (`cc` or set `HOSTCC`).
 
 Keep [shared/](shared/) alongside `examples/` when building from source. The [shared compiler settings](shared/compiler.mk) make ZSDCC warnings fail the build locally and in CI.
 
@@ -244,6 +249,7 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=26-apple` | Collect the apple and watch the collision indicator |
 | `make run EXAMPLE=27-footsteps` | Hear the footsteps follow the fox across the screen |
 | `make run EXAMPLE=28-acceleration` | Compare gradual and instant movement with V |
+| `make run EXAMPLE=29-jump` | Jump for the apple with Space or joystick fire |
 | `make test` | Rebuild all examples, check motion, input, AY writes, stereo audio, DAC transfers and interrupt timing, and compare rendered frames |
 | `make clean` | Remove local build output |
 
@@ -260,7 +266,7 @@ docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
 
 GitHub Actions runs three groups in parallel using the same image. To repeat one group locally, run `make test TEST_GROUP=basics` (01–13), `make test TEST_GROUP=scenery` (14–20) or `make test TEST_GROUP=game` (21 onwards). Plain `make test` still runs everything. Append new examples to the [root list](Makefile) and the last group picks them up automatically.
 
-The three `jnext-group-*` artifacts carry the tested files to a single collection job. **test-results** contains the available screenshots, audio, CSV files and separate setup and test logs for each group, even if a test fails. Same-repository pull requests include a screenshot preview under **Artifacts**.
+The three `jnext-group-*` artifacts carry the tested files to a single collection job. **test-results** contains the available screenshots, audio, CSV files and separate setup and test logs for each group, even if a test fails. Same-repository pull requests include screenshot galleries under **Artifacts**, with up to ten examples per gallery.
 
 After all groups pass, `make collect` checks the full list without rebuilding anything. Download **zx-next-examples** for the single ZIP of all programs. The workflow publishes it only if every expected `.nex` file is present, non-empty and uniquely named.
 

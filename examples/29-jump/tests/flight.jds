@@ -1,0 +1,77 @@
+# Identify the chime on AY 1 and the two paw sounds on AY 2.
+var ay_id = 0
+var reg_no = 0
+var paws = 0
+var chimes = 0
+on io_write 0xfffd do
+    if VALUE >= 0xfc then
+        set ay_id = 0xff - VALUE
+    else
+        set reg_no = VALUE
+    end
+end
+on io_write 0xbffd when ay_id == 2 and reg_no == 6 do
+    if VALUE == 29 or VALUE == 27 then set paws = paws + 1 end
+end
+on io_write 0xbffd when ay_id == 1 and reg_no == 8 do
+    if VALUE == 11 then set chimes = chimes + 1 end
+end
+
+# Hold Space past landing. Height is in quarters of a pixel.
+on frame 2 do press "h" end
+on frame 120 do
+    assert @__BANK_18_size == 12672 "Twelve drawings of 32 rows of 33 bytes"
+    assert mem16[@frame] == 0 "H freezes the owl"
+    release "h"
+    screenshot "build/start.png"
+end
+on frame 121 do press "SPACE" end
+on frame 126 do
+    assert mem16[@jump] == 80 and mem[@pose] == 10 "Rising"
+    screenshot "build/rise.png"
+end
+on frame 139 do
+    assert mem16[@jump] == 171 and mem[@jump + 2] == 0 "Apex"
+    screenshot "build/peak.png"
+end
+on frame 151 do
+    assert mem16[@jump] == 105 and mem[@pose] == 11 "Falling"
+    screenshot "build/fall.png"
+end
+on frame 158 do
+    assert mem16[@jump] == 0 and mem[@pose] == 8 "Landed"
+    screenshot "build/land.png"
+end
+on frame 167 do
+    assert mem16[@jump] == 0 and paws == 0 "One standing jump without steps"
+    release "SPACE"
+    press "o"
+end
+
+# Keep steering with the keyboard and jump with Kempston fire.
+on frame 201 do joystick 1 0x10 end
+on frame 206 do joystick 1 0 end
+on frame 218 do
+    assert mem16[@world] == 112 and mem16[@jump] == 170 "Moving left at the camera limit"
+    screenshot "build/leap.png"
+end
+on frame 237 do assert paws == 2 and mem16[@jump] == 18 "No paw contacts in flight" end
+on frame 241 do assert paws == 3 and mem16[@jump] == 0 "Back in step on landing" end
+on frame 250 do press "d" for 4 end
+
+# Cross the seam, coast to rest directly beneath the fruit, then jump.
+on frame 340 do release "o" end
+on frame 351 do
+    assert mem16[@world] == 388 and chimes == 0 "Walking under the apple"
+    screenshot "build/below.png"
+end
+on frame 355 do press "SPACE" end
+on frame 368 do
+    assert chimes == 1 "Collected in the air"
+    screenshot "build/pickup.png"
+end
+on frame 390 do release "SPACE" end
+on frame 400 do
+    assert mem16[@jump] == 0 and chimes == 1 "One chime for one apple"
+    exit 0
+end
