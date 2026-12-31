@@ -264,9 +264,18 @@ docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
   -v "$PWD:/src" ghcr.io/aunitt/zx-next-ci:0.1.3 make test collect
 ```
 
-GitHub Actions runs three groups in parallel using the same image. To repeat one group locally, run `make test TEST_GROUP=basics` (01–13), `make test TEST_GROUP=scenery` (14–20) or `make test TEST_GROUP=game` (21 onwards). Plain `make test` still runs everything. Append new examples to the [root list](Makefile) and the last group picks them up automatically.
+GitHub Actions runs four groups in parallel using the same image. To repeat one group locally, use the matching command.
 
-The three `jnext-group-*` artifacts carry the tested files to a single collection job. **test-results** contains the available screenshots, audio, CSV files and separate setup and test logs for each group, even if a test fails. Same-repository pull requests include screenshot galleries under **Artifacts**, with up to ten examples per gallery.
+| Examples | Command |
+| --- | --- |
+| 01–13 | `make test TEST_GROUP=basics` |
+| 14–20 | `make test TEST_GROUP=scenery` |
+| 21–25 | `make test TEST_GROUP=integration` |
+| 26 onwards | `make test TEST_GROUP=game` |
+
+Plain `make test` still runs everything. Append new examples to the [root list](Makefile) and the last group picks them up automatically.
+
+The `jnext-group-*` artifacts carry the tested files to a single collection job. **test-results** contains the available screenshots, audio, CSV files and separate setup and test logs for each group, even if a test fails. Same-repository pull requests include screenshot galleries under **Artifacts**, with up to ten examples per gallery.
 
 After all groups pass, `make collect` checks the full list without rebuilding anything. Download **zx-next-examples** for the single ZIP of all programs. The workflow publishes it only if every expected `.nex` file is present, non-empty and uniquely named.
 
