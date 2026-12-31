@@ -281,7 +281,7 @@ GitHub Actions runs four groups in parallel using the same image. To repeat one 
 
 Plain `make test` still runs everything. Append new examples to the [root list](Makefile) and the last group picks them up automatically.
 
-The `jnext-group-*` artifacts carry the tested files to a single collection job. **test-results** contains the available screenshots, audio, CSV files and separate setup and test logs for each group, even if a test fails. Same-repository pull requests include screenshot galleries under **Artifacts**, with up to ten examples per gallery.
+The `jnext-group-*` artifacts carry the tested files to a single collection job. **test-results** contains the available screenshots, audio, CSV files and separate setup and test logs for each group, even if a test fails. Same-repository pull requests include screenshot galleries under **Artifacts**, with ten examples per gallery for 01–20 and up to five per gallery from 21 onwards.
 
 After all groups pass, `make collect` checks the full list without rebuilding anything. Download **zx-next-examples** for the single ZIP of all programs. The workflow publishes it only if every expected `.nex` file is present, non-empty and uniquely named.
 
