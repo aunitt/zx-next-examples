@@ -1,12 +1,12 @@
 #include "rules.h"
 #include "art.h"
 
-/* Both layouts finish with the apple and three stages of the puff
-   in patterns 60 to 63, the last four in 8-bit sprite memory. */
+/* The apple and puff are the last four patterns we load. Packing
+   the fox moves all the 8-bit artwork down together. */
 enum {
 #ifdef JUMPING
-    /* The jump poses take eight more patterns. Keep digits 0 and 1,
-       then fit SPACE, the shadow and APPLE into the remaining slots. */
+    /* In 29 the jump fills the last eight spare blocks. Keep only
+       digits 0 and 1 for the score. Use the same layout in 30. */
     S_PATTERN = DIGIT_0 + 2, C_PATTERN, SHADOW_PATTERN,
 #else
     H_PATTERN = FOX_LABEL, I_PATTERN, T_PATTERN,

@@ -9,7 +9,13 @@
 
 enum {
     TILE = 16, FOX_SIZE = TILE * 2,
-    PARTS = 4, FOX_PATTERNS = PARTS * POSES,
+    PARTS = 4,
+    /* The remaining 8-bit patterns start on a 256-byte boundary. */
+#ifdef FOUR_BIT_FOX
+    FOX_PATTERNS = PARTS * POSES / 2,
+#else
+    FOX_PATTERNS = PARTS * POSES,
+#endif
     UNIFIED = 0x20, RELATIVE = 0x40, PATTERN_OFFSET = 0x01
 };
 
@@ -20,6 +26,9 @@ static uint8_t palette_index(char c)
     return c - 'A' + 10;
 }
 
+#ifdef FOUR_BIT_FOX
+#include "packed.h"
+#else
 /* Read a 16×16 square from the full drawing. Each sprite pattern needs
    its own 256 consecutive bytes, in rows from top to bottom. */
 static void load_square(uint8_t pattern, const char image[][33],
@@ -33,6 +42,7 @@ static void load_square(uint8_t pattern, const char image[][33],
             IO_SPRITE_PATTERN = palette_index(pixels[col]);
     }
 }
+#endif
 
 static void load_artwork(void)
 {
@@ -54,16 +64,23 @@ static void load_artwork(void)
     }
 }
 
-/* Set up slots 1–3 once. Each slot number doubles as its pattern
-   offset from slot 0, the top-left anchor. */
+/* Each linked slot is also its offset in 16×16 images from the anchor. */
 static void link_square(uint8_t slot, uint8_t dx, uint8_t dy)
 {
     IO_SPRITE_SLOT = slot;
     IO_SPRITE_ATTRIBUTE = dx;
     IO_SPRITE_ATTRIBUTE = dy;
     IO_SPRITE_ATTRIBUTE = 0;
+#ifdef FOUR_BIT_FOX
+    /* In attribute 4, bit 5 means unified on the anchor but selects
+       a half-block on a relative sprite. Offsets 1, 2 and 3 select
+       the top right, bottom left and bottom right respectively. */
+    IO_SPRITE_ATTRIBUTE = VISIBLE | EXTENDED | (slot >> 1);
+    IO_SPRITE_ATTRIBUTE = RELATIVE | PATTERN_OFFSET | ((slot & 1) ? SECOND_HALF : 0);
+#else
     IO_SPRITE_ATTRIBUTE = VISIBLE | EXTENDED | slot;
     IO_SPRITE_ATTRIBUTE = RELATIVE | PATTERN_OFFSET;
+#endif
 }
 
 static void show_group(uint16_t x, uint8_t pose, int8_t direction)
@@ -82,8 +99,15 @@ static void show_group(uint16_t x, uint8_t pose, int8_t direction)
     IO_SPRITE_ATTRIBUTE = (uint8_t)(GROUND - FOX_SIZE);
 #endif
     IO_SPRITE_ATTRIBUTE = (anchor >> 8) | mirror;
+#ifdef FOUR_BIT_FOX
+    /* A pose spans two 256-byte blocks. Its first square always
+       starts in the first half, and the anchor sets the whole group’s depth. */
+    IO_SPRITE_ATTRIBUTE = VISIBLE | EXTENDED | (pose * (PARTS / 2));
+    IO_SPRITE_ATTRIBUTE = UNIFIED | FOUR_BIT;
+#else
     IO_SPRITE_ATTRIBUTE = VISIBLE | EXTENDED | (pose * PARTS);
     IO_SPRITE_ATTRIBUTE = UNIFIED;  /* Both scale fields are zero (1×). */
+#endif
 }
 
 static void load_group(void)

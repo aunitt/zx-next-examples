@@ -269,6 +269,7 @@ const examples = [
   ['27 · Stereo footsteps', '27-footsteps', pickup],
   ['28 · Acceleration and braking', '28-acceleration', motion],
   ['29 · Jumping and gravity', '29-jump', jump],
+  ['30 · Pip in four bits', '30-four-bit', jump],
 ]
 
 function screen(directory, [file, label]) {

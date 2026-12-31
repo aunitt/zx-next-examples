@@ -25,7 +25,11 @@ Motion motion;
 #endif
 
 #ifdef JUMPING
+#ifdef FOUR_BIT_FOX
+#define EXAMPLE "30"
+#else
 #define EXAMPLE "29"
+#endif
 #include "leap.h"
 #elif defined(MOMENTUM)
 #define EXAMPLE "28"
