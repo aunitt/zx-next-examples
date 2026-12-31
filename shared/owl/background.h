@@ -7,7 +7,7 @@
 #endif
 
 #ifdef FOOTSTEPS
-#include "paws.h"
+#include "../walk/paws.h"
 #endif
 
 /* Keep all playback code and data above the two slots that the

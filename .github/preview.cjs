@@ -217,6 +217,16 @@ const pickup = [
   ['legacy', 'Version check on the older core'],
 ]
 
+const motion = [
+  ['start', 'RAMP at rest'],
+  ['ramp', 'Half speed after four frames'],
+  ['coast', 'Coasting after releasing P'],
+  ['brake', 'O held while the fox still moves right'],
+  ['snap', 'SNAP reverses immediately'],
+  ['pickup', 'The apple collected in RAMP'],
+  ['legacy', 'Version check on the older core'],
+]
+
 function screen(directory, [file, label]) {
   const path = join(directory, file + '.png')
   if (!existsSync(path)) return `<section><h2>${label}</h2><p>No capture</p></section>`
@@ -313,6 +323,8 @@ function report(sha, passed) {
 <main>${gallery('26-apple', pickup)}</main>
 <h2>27 · Stereo footsteps</h2>
 <main>${gallery('27-footsteps', pickup)}</main>
+<h2>28 · Acceleration and braking</h2>
+<main>${gallery('28-acceleration', motion)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {

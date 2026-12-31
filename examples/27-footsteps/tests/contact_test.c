@@ -1,5 +1,5 @@
 #include <assert.h>
-#include "../contact.h"
+#include "../../../shared/walk/contact.h"
 
 static void camera(void)
 {

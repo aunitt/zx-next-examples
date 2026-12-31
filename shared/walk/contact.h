@@ -1,4 +1,4 @@
-#include "../../shared/world.h"
+#include "../world.h"
 
 /* The camera lets the fox move 48 pixels each way. Use five positions
    across that range. Zero is reserved for an empty sound request. */
@@ -15,7 +15,7 @@ static uint8_t balance(int16_t x)
 }
 
 /* In the eight drawings, the forward paw hits the ground in poses
-   0 and 4. Trigger on entry, not on all four frames of a pose.
+   0 and 4. Trigger just once, however long the pose lasts.
    Turning restarts the animation at 0. Leave at least half a step
    between sounds so a quick reversal can't make a double tap. */
 enum { OTHER_PAW = 0x80, MIN_GAP = 8 };

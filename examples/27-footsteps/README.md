@@ -8,7 +8,7 @@ Run `make run` here or launch `27-steps.nex` on a Next with **core 3.03.03 or la
 
 ## What triggers a step?
 
-In the [eight walking poses](../../shared/grouped_fox_art.h), a paw lands in poses 0 and 4. Each pose lasts four video frames. The [contact check](contact.h) fires once on entering either pose, giving one sound every 16 frames during a steady walk. Turning restarts the animation at pose 0. An eight-frame minimum gap prevents two taps in quick succession.
+In the [eight walking poses](../../shared/grouped_fox_art.h), a paw lands in poses 0 and 4. Each pose lasts four video frames. The [contact check](../../shared/walk/contact.h) fires once on entering either pose, giving one sound every 16 frames during a steady walk. Turning restarts the animation at pose 0. An eight-frame minimum gap prevents two taps in quick succession.
 
 The main loop packs the paw and its position into a single byte. The [CTC interrupt](../../shared/owl/background.h) picks up that request and plays one footfall from [Example 08](../../shared/footsteps.h). Each sound lasts six ticks, about 120 ms. Walking at 60 Hz brings the steps closer together while their duration stays the same.
 
@@ -24,7 +24,7 @@ The camera lets the fox move 48 pixels either side of the screen centre. We take
 | 172–195 | Slightly right | 3 | 1 |
 | 196–208 | Right | 4 | 0 |
 
-The numbers are AY volume steps. The [player](paws.h) keeps the low thud centred and pans only the scuff. In an early test we played the same low note on two tone generators. Their square waves could cancel when mixed to mono. One centred tone avoids that problem. The outside voices share a noise generator, so they can play the same scuff at different levels.
+The numbers are AY volume steps. The [player](../../shared/walk/paws.h) keeps the low thud centred and pans only the scuff. In an early test we played the same low note on two tone generators. Their square waves could cancel when mixed to mono. One centred tone avoids that problem. The outside voices share a noise generator, so they can play the same scuff at different levels.
 
 ## Three chips at once
 

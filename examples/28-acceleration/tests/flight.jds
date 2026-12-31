@@ -1,0 +1,100 @@
+# Count the two paw sounds by their noise periods on AY 2.
+var ay_id = 0
+var reg_no = 0
+var footfalls = 0
+on io_write 0xfffd do
+    if VALUE >= 0xfc then
+        set ay_id = 0xff - VALUE
+    else
+        set reg_no = VALUE
+    end
+end
+on io_write 0xbffd when ay_id == 2 and reg_no == 6 do
+    if VALUE == 29 or VALUE == 27 then set footfalls = footfalls + 1 end
+end
+
+# Leave enough time for the second batch of DAC samples even
+# when a change in velocity also redraws the meter.
+on execute @finish_bird_frame when FRAME >= 120 do
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 80 "Ahead of the Copper"
+end
+
+# Freeze the owl until the start of the walk, as in Example 26.
+# Motion stores velocity in 24ths, then fraction, mode and V latch.
+on frame 2 do press "SPACE" end
+on frame 120 do
+    assert mem16[@world] == 160 and mem[@motion + 2] == 0 "Start in RAMP"
+    screenshot "build/start.png"
+end
+on frame 121 do release "SPACE" press "p" end
+on frame 122 do
+    assert mem16[@world] == 161 and mem[@motion] == 3 "Immediate first pixel"
+end
+on frame 125 do
+    assert mem16[@world] == 162 and mem[@motion] == 12 "Half speed"
+    screenshot "build/ramp.png"
+end
+on frame 128 do assert mem[@pose] == 0 "Only four pixels travelled so far" end
+on frame 129 do
+    assert mem16[@world] == 165 and mem[@motion] == 24 "Full speed on frame eight"
+    assert mem[@pose] == 1 "Advance the pose on the fifth pixel"
+end
+# The second contact needs 16 more pixels, which takes longer
+# than 16 frames during acceleration. Allow for the music interrupt.
+on frame 140 do assert footfalls == 1 "No early second step" end
+on frame 146 do assert footfalls == 2 "Second paw after accelerating" end
+on frame 161 do release "p" end
+on frame 164 do
+    assert mem[@motion] == 12 and mem16[@world] == 199 "Coasting after release"
+    screenshot "build/coast.png"
+end
+on frame 167 do
+    assert mem[@motion] == 0 and mem16[@world] == 199 "Stopped after six frames"
+end
+
+on frame 179 do assert footfalls == 3 "No extra step at rest" end
+
+# Reverse while crossing the sign. The old direction lasts until rest.
+on frame 181 do press "p" end
+on frame 213 do press "d" for 4 end
+on frame 231 do release "p" press "o" end
+on frame 232 do
+    assert mem[@motion] == 16 and mem16[@world] == 247 "Braking to the right with O held"
+    screenshot "build/brake.png"
+end
+on frame 234 do
+    assert mem[@motion] == 0 and mem[@pose] == 3 "Zero speed without a flash of idle"
+end
+on frame 235 do
+    assert mem16[@world] == 246 and mem[@motion] == 253 "First left pixel at -3"
+end
+on frame 274 do release "o" end
+
+# Hold V across several frames. SNAP must toggle just once.
+on frame 291 do press "v" end
+on frame 302 do release "v" end
+on frame 311 do press "p" end
+on frame 312 do assert mem[@motion] == 24 "Instant full speed" end
+on frame 323 do release "p" press "o" end
+on frame 324 do
+    assert mem[@motion + 2] == 1 and mem[@motion] == 232 "Instant reverse to -24"
+    screenshot "build/snap.png"
+end
+on frame 333 do release "o" end
+on frame 334 do
+    assert mem16[@world] == 210 and mem[@motion] == 0 "Instant stop"
+end
+
+# Return to RAMP, collect the apple, cross the seam and come to rest.
+on frame 351 do press "v" for 4 end
+on frame 366 do press "p" end
+on frame 526 do press "d" for 4 end
+on frame 546 do
+    assert mem[@motion + 2] == 0 and mem16[@world] == 387 "Accelerated walk to the apple"
+    screenshot "build/pickup.png"
+end
+on frame 603 do release "p" end
+on frame 620 do
+    assert mem16[@world] == 46 and mem[@motion] == 0 "Full walk and stop across wrap"
+    exit 0
+end
