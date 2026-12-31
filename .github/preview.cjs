@@ -250,6 +250,17 @@ const meadow = [
   ['reset', 'A fresh set of apples'],
 ]
 
+const lane = [
+  ['home', 'Outside Pip’s cottage'],
+  ['left', 'The left end of the lane'],
+  ['sign', 'The camera starts to follow'],
+  ['lamps', 'Green apple beside the lamps'],
+  ['flowers', 'Flowers on the way to the pines'],
+  ['pines', 'Seven pixels into column 256'],
+  ['far', 'Jumping at the far end'],
+  ['return', 'Back past the empty pickup spot'],
+]
+
 const examples = [
   ['01 · Bouncing ball', '01-bouncing-ball', ball],
   ['02 · Walking character', '02-walking-character', walk],
@@ -282,6 +293,7 @@ const examples = [
   ['29 · Jumping and gravity', '29-jump', jump],
   ['30 · Pip in four bits', '30-four-bit', jump],
   ['31 · Meadow apples', '31-meadow', meadow],
+  ['32 · A longer lane', '32-lane', lane],
 ]
 
 function screen(directory, [file, label]) {

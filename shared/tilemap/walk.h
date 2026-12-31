@@ -2,7 +2,7 @@
 #include "parallax.h"
 #include "counters.h"
 
-World world = {CENTRE, 0};
+World world = {START_FOX, 0};
 Parallax view = {0, 0};
 
 static void setup_walk(void)

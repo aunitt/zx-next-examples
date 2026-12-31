@@ -9,6 +9,9 @@
 #include "../keycaps.h"
 #include "../landscape.h"
 #include "../column_scroll.h"
+#ifdef FINITE_LANE
+#define LANE_WINDOW MMU2_BASE
+#endif
 #include "tile_scroll.h"
 #include "tiles.h"
 #include "hardware.h"
@@ -50,7 +53,7 @@ static void draw_actors(const World *world, uint8_t held)
 {
     int16_t x = screen_x(world->fox, world->camera);
     show_group(x - FOX_SIZE / 2, pose, direction);
-    show_sign(screen_x(SIGN_X, world->camera));
+    show_sign(sprite_x(SIGN_X, world->camera));
     show_keycaps(PARTS, held & LEFT_HELD, held & RIGHT_HELD);
 }
 

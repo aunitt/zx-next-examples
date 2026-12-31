@@ -70,7 +70,7 @@ static void load_tiles(Tile *tiles)
 enum { FOREST_ROW = 19, PATH_ROW = GROUND / CELL };
 
 /* Plant a two-tile-wide pine. Reuse the trunk to vary its height. */
-static void pine(uint8_t x, uint8_t top)
+static void pine(Column x, uint8_t top)
 {
     uint8_t row;
     for (row = top; row < FOREST_ROW; ++row) {
@@ -81,8 +81,13 @@ static void pine(uint8_t x, uint8_t top)
     }
 }
 
+#ifdef FINITE_LANE
+#include "landmarks.h"
+#endif
+
 static void plant_trail(void)
 {
+#ifndef FINITE_LANE
     static const uint8_t tops[] = {
 #ifdef FIXED_SKY
         /* The Copper gives the first 15 rows to the fixed sky. */
@@ -91,6 +96,7 @@ static void plant_trail(void)
         13,14,13,16,15,14,16,15,16,16,15,16,15,14,16,15,16,13,12,14,15
 #endif
     };
+#endif
     static const uint8_t ground[] = {
         FOREST, VERGE, FIELD, FIELD, FIELD, TRAIL_TOP, PLAIN,
         TRAIL_BASE, BANK, ROOTS, SOIL, SOIL, SOIL
@@ -100,10 +106,12 @@ static void plant_trail(void)
         SPRIG, FIELD, TUFT, FLOWERS, FLOWERS, FIELD, SPRIG,
         FIELD, FIELD, TUFT
     };
-    uint8_t i;
+    Column i;
     for (i = 0; i < sizeof ground; ++i)
         memset(level[FOREST_ROW - FIRST_ROW + i], ground[i], WORLD_COLS);
+#ifndef FINITE_LANE
     for (i = 0; i < sizeof tops; ++i) pine(i * 2, tops[i]);
+#endif
     for (i = 0; i < WORLD_COLS; ++i) {
         /* Break up the repeats with clumps of wildflowers and pebbles. */
         level[PATH_ROW - 1 - FIRST_ROW][i] = edge[i % sizeof edge];
@@ -127,7 +135,12 @@ static void build_cabin(Tile *tiles)
 {
     enum {
         START_X = 16, START_Y = 128, WIDTH = 7, HEIGHT = 8,
-        MAP_X = (VIEW_WIDTH + START_X) / CELL, MAP_Y = START_Y / CELL - FIRST_ROW
+#ifdef FINITE_LANE
+        MAP_X = START_X / CELL,
+#else
+        MAP_X = (VIEW_WIDTH + START_X) / CELL,
+#endif
+        MAP_Y = START_Y / CELL - FIRST_ROW
     };
     static uint8_t left[GROUND], right[GROUND];
     unsigned x, y;

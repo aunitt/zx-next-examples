@@ -1,4 +1,4 @@
-EXAMPLES = 01-bouncing-ball 02-walking-character 03-player-movement 04-grouped-fox 05-horizontal-scrolling 06-longer-loop 07-dma-timing 08-ay-sound 09-stereo 10-ay-tune 11-dac-birdsong 12-line-interrupt 13-ctc-music 14-camera 15-tilemap 16-parallax 17-copper 18-fixed-sky 19-owl 20-scrolling-owl 21-banked-fox 22-sunset-border 23-background-music 24-ay-chime 25-birdsong 26-apple 27-footsteps 28-acceleration 29-jump 30-four-bit 31-meadow
+EXAMPLES = 01-bouncing-ball 02-walking-character 03-player-movement 04-grouped-fox 05-horizontal-scrolling 06-longer-loop 07-dma-timing 08-ay-sound 09-stereo 10-ay-tune 11-dac-birdsong 12-line-interrupt 13-ctc-music 14-camera 15-tilemap 16-parallax 17-copper 18-fixed-sky 19-owl 20-scrolling-owl 21-banked-fox 22-sunset-border 23-background-music 24-ay-chime 25-birdsong 26-apple 27-footsteps 28-acceleration 29-jump 30-four-bit 31-meadow 32-lane
 EXAMPLE ?= 01-bouncing-ball
 
 # CI runs four slices of the same list. Keep the last slice open

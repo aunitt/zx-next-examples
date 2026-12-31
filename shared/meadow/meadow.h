@@ -1,8 +1,12 @@
-#include "../../shared/pickup/reach.h"
+#include "../pickup/reach.h"
 
 /* Each entry keeps the same identity when it scrolls off screen.
    Alternate red and green in walking order from Pip's starting point. */
+#ifdef FINITE_LANE
+static const uint16_t apple_x[] = {184, 836, 2072, 3056};
+#else
 static const uint16_t apple_x[] = {204, 294, 380, 92};
+#endif
 enum { APPLE_COUNT = sizeof apple_x / sizeof apple_x[0], APPLE_CENTRE = 8 };
 
 typedef struct {

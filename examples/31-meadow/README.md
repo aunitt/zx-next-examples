@@ -10,13 +10,13 @@ Run `make run` here or open `31-meadow.nex` on the Next. Walk with **O/P**, the 
 
 The Next can display the [same pattern](../../shared/pickup/art.h) in several sprite slots at once. Each apple gets its own position and [palette offset](https://wiki.specnext.dev/Sprites#Sprite_Palette). We load the drawing once.
 
-[The meadow](meadow.c) copies the red palette group into the next group and replaces three shades of red with green. Take a pixel marked `3` in the drawing. Group 2 selects palette entry 2 × 16 + 3 = 35. Group 3 selects 51. The leaf, stalk and highlight keep their colours. Both kinds of apple count equally.
+[The meadow](../../shared/meadow/meadow.c) copies the red palette group into the next group and replaces three shades of red with green. Take a pixel marked `3` in the drawing. Group 2 selects palette entry 2 × 16 + 3 = 35. Group 3 selects 51. The leaf, stalk and highlight keep their colours. Both kinds of apple count equally.
 
 Pip still uses the 4-bit patterns from [30](../30-four-bit/). The apples still use the 8-bit pattern from [26](../26-apple/). Each apple lends its slot to the puff for 15 frames, then hides until reset.
 
 ## Remembering what we picked
 
-The [apple positions](meadow.h) are measured along the existing 400-pixel loop. Each position has a matching entry in a small array. Walking off screen leaves that entry alone. Only drawing needs the camera position.
+The [apple positions](../../shared/meadow/meadow.h) are measured along the existing 400-pixel loop. Each position has a matching entry in a small array. Walking off screen leaves that entry alone. Only drawing needs the camera position.
 
 Pip can collect an apple within ten horizontal pixels of its centre, even across the end of the loop. The centre is eight pixels above the path. Once Pip’s paws are higher, a jump can clear the apple. Only a fresh pickup increments the count and requests a chime. Pressing **R** on a pickup spot is ignored to avoid an immediate second chime.
 

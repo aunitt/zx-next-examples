@@ -170,13 +170,17 @@ Can you spot the difference from 29? Pip still has all twelve poses. [Pack two p
 
 ## [31 · Meadow apples](examples/31-meadow/)
 
-Walk over a red apple, jump over a green one, then turn back for it. [See how Pip remembers each pickup](examples/31-meadow/meadow.h) and how [one drawing gives us two colours](examples/31-meadow/meadow.c).
+Walk over a red apple, jump over a green one, then turn back for it. [See how Pip remembers each pickup](shared/meadow/meadow.h) and how [one drawing gives us two colours](shared/meadow/meadow.c).
+
+## [32 · A longer lane](examples/32-lane/)
+
+Start at the cottage and follow the path for ten screens. Walk back and find the same flowers, fences and lamps. [See where they go](examples/32-lane/landmarks.h) or [follow the camera to the end of the lane](examples/32-lane/lane.h).
 
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
 2. While signed in to GitHub, download **zx-next-examples** and unzip it. The archive contains all the numbered programs in one folder.
-3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–30 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`. Add `--full-border` for Examples 22–31 to see the surround.
+3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–30 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`. Add `--full-border` for Examples 22–32 to see the surround.
 
 | Example directory | Program |
 | --- | --- |
@@ -211,10 +215,11 @@ Walk over a red apple, jump over a green one, then turn back for it. [See how Pi
 | `29-jump` | `29-jump.nex` |
 | `30-four-bit` | `30-pip.nex` |
 | `31-meadow` | `31-meadow.nex` |
+| `32-lane` | `32-lane.nex` |
 
 ## Build and run
 
-Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09, 11, 25 and 27, the unit tests in 14–16 and 31, and the artwork packer and tests in 19–30 also need a native C99 compiler (`cc` or set `HOSTCC`).
+Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09, 11, 25 and 27, the unit tests in 14–16 and 31–32, and the artwork packer and tests in 19–30 also need a native C99 compiler (`cc` or set `HOSTCC`).
 
 Keep [shared/](shared/) alongside `examples/` when building from source. The [shared compiler settings](shared/compiler.mk) make ZSDCC warnings fail the build locally and in CI.
 
@@ -262,6 +267,7 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=29-jump` | Jump for the apple with Space or joystick fire |
 | `make run EXAMPLE=30-four-bit` | Play the same jump with 4-bit sprites for Pip |
 | `make run EXAMPLE=31-meadow` | Collect four apples in the meadow |
+| `make run EXAMPLE=32-lane` | Follow the lane to its far end and back |
 | `make test` | Rebuild all examples, check motion, input, AY writes, stereo audio, DAC transfers and interrupt timing, and compare rendered frames |
 | `make clean` | Remove local build output |
 
