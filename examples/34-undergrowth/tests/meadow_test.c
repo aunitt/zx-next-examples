@@ -46,14 +46,19 @@ static void check_border(void)
     for (int s = 0; s <= SHADES; ++s) {
         writes = 0;
         shade_border(1024 + 96 * s);
-        assert(writes == (s ? BANDS : 0));
+        if (s >= SHADES - 1) {
+            for (int i = 0; i < BANDS; ++i)
+                assert(copper[6 * i + 5] == NIGHT);
+            assert(ridge_ink == NIGHT);
+        }
+        assert(writes == (s && s < SHADES ? BANDS : 0));
         memcpy(forward[s], copper, sizeof copper);
     }
-    for (int i = 0; i < BANDS; ++i)
-        assert(copper[6 * i + 5] == NIGHT);
-    assert(ridge_ink == NIGHT);
 
+    /* G still gives the original woodland fade all eight steps. */
     key = 1;
+    shade_border(1696);
+    assert(copper[5] == fade_ink(0xee, 0x09, 7) && ridge_ink == RIDGE);
     shade_border(1984);
     assert(copper[5] == 0x09 && ridge_ink == RIDGE);
     writes = 0;

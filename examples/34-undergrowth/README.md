@@ -20,7 +20,9 @@ The [tilemap setup](../../shared/tilemap/hardware.h) copies the drawings from ba
 
 The Copper sets the same colour on both sides of the picture. A band that matches a sunset gap on the left can cut across a dark trunk on the right.
 
-At startup [the fade table](../../shared/wood/shade.h) stores the original sunset and two sets of eight steps. One set leads to the old woodland bands. The other leads to a single dark purple. [G selects the set](border_choice.h) and the camera position selects the step, so walking back retraces the same colours. Only the colour bytes change. The path, dark soil and bird samples keep their places in the Copper list.
+At startup [the fade table](../../shared/wood/shade.h) stores the original sunset and two sets of eight steps. One set leads to the old woodland bands. The other leads to a single dark blue. [G selects the set](border_choice.h) and the camera position selects the step, so walking back retraces the same colours. Only the colour bytes change. The path, dark soil and bird samples keep their places in the Copper list.
+
+Why finish one step early? On the seventh step the brightest sunset bands still round up by one red level, leaving a purple stripe between two blue areas. By [the fence under the canopy](tests/canopy.png) the default border uses the final blue. The coloured version still goes through all eight steps.
 
 ## Tests
 

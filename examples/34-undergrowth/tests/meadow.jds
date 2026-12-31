@@ -18,25 +18,30 @@ on frame 690 do
     assert mem16[@world+2] > 1216 and mem16[@world+2] < 1792 "Mid fade"
     screenshot "build/fade.png"
 end
-on frame 700 do release "p" press "4" for 5 end
-on frame 725 do
+on frame 1070 do release "p" end
+on frame 1090 do
+    assert mem16[@world+2] >= 1648 and mem16[@world+2] < 1744 "Seventh fade step"
+    screenshot "build/canopy.png"
+end
+on frame 1100 do press "4" for 5 end
+on frame 1125 do
     assert mem16[@world+2] == 1984 and mem[@ridge_ink] == 0x25 "Solid upper border"
     screenshot "build/wood.png"
 end
-on frame 730 do press "g" for 18 end
-on frame 745 do
+on frame 1130 do press "g" for 18 end
+on frame 1145 do
     assert mem[@banded] == 1 and mem[@ridge_ink] == 0x65 "Held G switched once"
     screenshot "build/bands.png"
 end
-on frame 754 do press "g" for 4 end
-on frame 765 do
+on frame 1154 do press "g" for 4 end
+on frame 1165 do
     assert mem[@banded] == 0 and mem[@ridge_ink] == 0x25 "Back to solid"
     screenshot "build/restored.png"
 end
-on frame 770 do press "5" for 5 end
-on frame 790 do screenshot "build/clearing.png" end
-on frame 800 do press "2" for 5 end
-on frame 820 do
+on frame 1170 do press "5" for 5 end
+on frame 1190 do screenshot "build/clearing.png" end
+on frame 1200 do press "2" for 5 end
+on frame 1220 do
     assert mem[@ridge_ink] == 0x65 and mem[@meadow] == 0 "Meadow restored, no free apples"
     exit 0
 end

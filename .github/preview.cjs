@@ -278,6 +278,7 @@ const plants = [
   ['thinning', 'The last few pines'],
   ['edge', 'Ferns among the trees'],
   ['fade', 'The sunset border fading'],
+  ['canopy', 'Dark blue above the verge as the canopy closes'],
   ['wood', 'Solid night colour under the canopy'],
   ['bands', 'G brings back the bands from Example 33'],
   ['restored', 'G returns to the solid border'],
