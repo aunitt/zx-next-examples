@@ -13,13 +13,20 @@ static void configure_dma(void)
 
 /* Like memcpy, destination first. The hardware expects the source
    (port A), length and destination (port B), each low byte first. */
+#ifdef WOODLAND
+#define dma_copy(dst, src) dma_block(dst, src, SCENE_HEIGHT)
+static void dma_block(uint8_t *dest, const uint8_t *src, uint16_t length)
+{
+#else
 static void dma_copy(uint8_t *dest, const uint8_t *src)
 {
+    enum { length = SCENE_HEIGHT };
+#endif
     IO_DMA = D_WR0_TRANSFER_A_TO_B | D_WR0_X34_A_START | D_WR0_X56_LEN;
     IO_DMA = (uint8_t)(uint16_t)src;
     IO_DMA = (uint16_t)src >> 8;
-    IO_DMA = (uint8_t)SCENE_HEIGHT;
-    IO_DMA = SCENE_HEIGHT >> 8;
+    IO_DMA = (uint8_t)length;
+    IO_DMA = length >> 8;
     IO_DMA = D_WR4 | D_WR4_CONT | D_WR4_X23_B_START;
     IO_DMA = (uint8_t)(uint16_t)dest;
     IO_DMA = (uint16_t)dest >> 8;

@@ -9,6 +9,9 @@ Motion motion;
 #include "leap.h"
 
 Meadow meadow;
+#ifdef WOODLAND
+#include "wood.h"
+#endif
 
 static void load_meadow(void)
 {
@@ -48,7 +51,12 @@ static void show_meadow(void)
 
 int main(void)
 {
-    uint8_t held = 0, full_speed;
+    uint8_t held = 0;
+#ifdef WOODLAND
+    uint8_t trip = WALKING;
+#else
+    uint8_t full_speed;
+#endif
     int8_t step, camera_step = 0;
 
     IO_LAYER_2_CONFIG = 0;
@@ -58,6 +66,9 @@ int main(void)
     prepare_sky();
     setup_trail();
     load_meadow();
+#ifdef WOODLAND
+    prepare_wood();
+#endif
     make_sky();
     setup_copper();
     start_background_music();
@@ -85,6 +96,9 @@ int main(void)
         /* The old foreground has finished at line 224. Update its edge
            now, before filling the rest of the Copper audio. Waiting for
            that audio first can miss the first pines at raster line 88. */
+#ifdef WOODLAND
+        if (trip == ARRIVING) refill_map();
+#endif
         if (camera_step) {
             uint8_t previous = ZXN_READ_MMU2();
             ZXN_WRITE_MMU2(LANE_PAGE);
@@ -101,9 +115,18 @@ int main(void)
         check_audio_keys();
         held = read_controls();
         step = held == RIGHT_HELD ? 1 : held == LEFT_HELD ? -1 : 0;
+#ifdef WOODLAND
+        trip = travel();
+        camera_step = trip ? 0 : leap(&world, step);
+        follow_lane(camera_step);
+        shade_border(trip == ARRIVING ? stops_along_lane[destination].camera : world.camera);
+        next_frame();
+        if (trip == ARRIVING) arrive();
+#else
         camera_step = leap(&world, step);
         full_speed = in_key_pressed(IN_KEY_SCANCODE_f) != 0;
         scroll_by(advance_layers(&view, camera_step, full_speed), exchange_columns);
         next_frame();
+#endif
     }
 }

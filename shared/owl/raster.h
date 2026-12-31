@@ -12,5 +12,10 @@ static void wait_for_sky(void)
    mountains before changing columns and restoring the owl. */
 static void wait_for_foothills(void)
 {
+#ifdef WOODLAND
+    /* Shrubs reach the first solid tile row, three lines lower. */
+    while (ZXN_READ_REG(REG_ACTIVE_VIDEO_LINE_L) < FOREST_ROW * CELL - TOP_BORDER) {}
+#else
     while (ZXN_READ_REG(REG_ACTIVE_VIDEO_LINE_L) < FOREST_Y - TOP_BORDER) {}
+#endif
 }

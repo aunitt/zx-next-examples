@@ -24,12 +24,18 @@ static void border_at(uint16_t line, uint8_t colour)
     move(REG_FALLBACK_COLOR, colour);
 }
 
+#ifdef WOODLAND
+#include "shade.h"
+#else
+#define sky_border_at border_at
+#endif
+
 /* Merge with the palette changes in beam order. The first 32 picture
    rows belong at the end of the list, after the bottom of the scene. */
 static uint8_t border_until(uint8_t band, uint8_t y)
 {
     while (band < SKY_CHANGES && sky_bands[band].y <= y) {
-        border_at(sky_bands[band].y - TOP_BORDER, sky_bands[band].colour);
+        sky_border_at(sky_bands[band].y - TOP_BORDER, sky_bands[band].colour);
         ++band;
     }
     return band;
@@ -99,6 +105,6 @@ static void finish_border(void)
        Switch back to the night colour before the first of those rows. */
     emit(CU_WAIT(top - 16 - 1, HBLANK));
     move(REG_ULA_CONTROL, RUC_DISABLE_ULA_OUTPUT);
-    border_at(top + 8, 0x45);
-    border_at(top + 24, 0x65);
+    sky_border_at(top + 8, 0x45);
+    sky_border_at(top + 24, 0x65);
 }

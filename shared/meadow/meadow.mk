@@ -13,7 +13,7 @@ all:
 	mkdir -p build
 	$(RM) $(OUTPUT).nex $(OUTPUT).map
 	$(ZCC) $(ZCCFLAGS) -SO3 -pragma-define:CLIB_MALLOC_HEAP_SIZE=0 $(FLAGS) $(LANE_FLAGS) -I. -I../../shared/meadow -I../../shared/jump \
-		../../shared/meadow/meadow.c ../../shared/fox_bank.c ../../shared/sunset/sample.asm -o $(OUTPUT) -subtype=nex -create-app -Cz--clean
+		../../shared/meadow/meadow.c ../../shared/fox_bank.c ../../shared/sunset/sample.asm $(EXTRA_ASM) -o $(OUTPUT) -subtype=nex -create-app -Cz--clean
 
 run: all
 	$(EMULATOR)
@@ -23,7 +23,7 @@ clean:
 
 unit:
 	mkdir -p build
-	$(HOSTCC) -std=c99 -Wall -Wextra -Werror $(LANE_FLAGS) -I. tests/meadow_test.c -o build/meadow_test
+	$(HOSTCC) -std=c99 -Wall -Wextra -Werror $(LANE_FLAGS) -I. -I../../shared/meadow tests/meadow_test.c -o build/meadow_test
 	build/meadow_test
 
 test: all unit

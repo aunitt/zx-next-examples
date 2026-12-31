@@ -1,0 +1,54 @@
+# A shortcut must leave the tilemap accessible and the Copper ahead of the beam.
+on execute @finish_bird_frame when FRAME >= 170 do
+    assert mmu[2] == 10 and mmu[3] == 11 "Original pages restored"
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 80 "Before line 80"
+end
+on frame 170 do screenshot "build/home.png" end
+on frame 185 do press "2" for 22 end
+on frame 215 do
+    assert mem16[@world+2] == 576 and nextreg[0x12] == 38 "Held key switched once"
+    assert mem[@meadow] == 0 "Skipped the first apple"
+    screenshot "build/approach.png"
+end
+on frame 220 do press "p" end
+on frame 540 do press "d" for 4 end
+on frame 660 do screenshot "build/threshold.png" end
+on frame 911 do
+    assert mem16[@world+2] == 1216 and mem[@meadow] == 1 "Walked to the scattered trees"
+    screenshot "build/middle.png"
+end
+on frame 1190 do screenshot "build/canopy.png" end
+on frame 1679 do
+    assert mem16[@world+2] == 1984 and mem[@meadow] == 2 "The apple in the wood"
+    screenshot "build/deep.png"
+end
+on frame 1700 do release "p" press "o" end
+on frame 2592 do
+    assert mem16[@world+2] == 1216 and mem[@meadow] == 2 "Same spot walking left"
+    screenshot "build/return.png"
+end
+on frame 2660 do release "o" press "4" for 5 end
+on frame 2685 do assert mem16[@world+2] == 1984 "Wood shortcut" end
+on frame 2700 do press "5" for 5 end
+on frame 2725 do
+    assert mem16[@world] == 3184 and mem[@meadow] == 2 "Far fence, no extra pickups"
+    screenshot "build/fence.png"
+end
+on frame 2740 do press "3" for 5 end
+on frame 2765 do
+    assert mem16[@world+2] == 1216 and mem16[@scroll_x] == 0 "Same spot with a fresh ring"
+    screenshot "build/shortcut.png"
+end
+on frame 2780 do press "d" for 4 end
+on frame 2784 do press "1" for 5 end
+on frame 2810 do
+    assert mem16[@world] == 96 and mem16[@world+2] == 0 "Back at the cottage"
+    assert mem[@meadow] == 2 and mem[@blocks_left] == 0 "Basket intact"
+end
+# The classic left cursor sends Caps Shift + 5 on the matrix.
+on frame 2820 do press "left" end
+on frame 2840 do release "left" end
+on frame 2850 do
+    assert mem16[@world] < 96 and mem16[@world+2] == 0 "Cursor left, not the shortcut"
+    exit 0
+end
