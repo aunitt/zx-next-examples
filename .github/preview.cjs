@@ -261,6 +261,18 @@ const lane = [
   ['return', 'Back past the empty pickup spot'],
 ]
 
+const wood = [
+  ['home', 'Outside the cottage'],
+  ['approach', 'Shortcut 2 in the open meadow'],
+  ['threshold', 'The first shrubs'],
+  ['middle', 'Walking into the wood'],
+  ['canopy', 'The canopy covers the sun'],
+  ['deep', 'Under the trees'],
+  ['return', 'Walking back towards the meadow'],
+  ['fence', 'Shortcut 5 at the far fence'],
+  ['shortcut', 'Shortcut 3 among the first trees'],
+]
+
 const examples = [
   ['01 · Bouncing ball', '01-bouncing-ball', ball],
   ['02 · Walking character', '02-walking-character', walk],
@@ -294,6 +306,7 @@ const examples = [
   ['30 · Pip in four bits', '30-four-bit', jump],
   ['31 · Meadow apples', '31-meadow', meadow],
   ['32 · A longer lane', '32-lane', lane],
+  ['33 · Into the wood', '33-wood', wood],
 ]
 
 function screen(directory, [file, label]) {

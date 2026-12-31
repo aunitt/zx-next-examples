@@ -1,0 +1,23 @@
+; 64 complete 256-byte columns per 16 KiB bank.
+SECTION BANK_20
+    BINARY "build/wood0.bin"
+SECTION BANK_21
+    BINARY "build/wood1.bin"
+SECTION BANK_22
+    BINARY "build/wood2.bin"
+SECTION BANK_23
+    BINARY "build/wood3.bin"
+SECTION BANK_24
+    BINARY "build/wood4.bin"
+SECTION BANK_25
+    BINARY "build/wood5.bin"
+SECTION BANK_26
+    BINARY "build/wood6.bin"
+SECTION BANK_27
+    BINARY "build/wood7.bin"
+SECTION BANK_28
+    BINARY "build/wood8.bin"
+SECTION BANK_29
+    BINARY "build/wood9.bin"
+SECTION BANK_30
+    BINARY "build/wood10.bin"
