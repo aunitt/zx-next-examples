@@ -1,5 +1,5 @@
 #include <assert.h>
-#include "../motion.h"
+#include "../../../shared/walk/motion.h"
 #include "../../../shared/world.h"
 
 static void check_direction(int8_t dir)

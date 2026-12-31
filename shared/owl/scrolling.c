@@ -1,4 +1,11 @@
 #include <stdio.h>
+#ifdef JUMPING
+#include "jump.h"
+Jump jump;
+#define HOLD_OWL IN_KEY_SCANCODE_h
+#else
+#define HOLD_OWL IN_KEY_SCANCODE_SPACE
+#endif
 #include "../sunset/fixed_sky.h"
 #include "wrap.h"
 #include "blitter.h"
@@ -12,11 +19,16 @@
 #include "../pickup/pickup.h"
 #endif
 
-#ifdef MOMENTUM
-#include "motion.h"
-#define EXAMPLE "28"
-
+#if defined(MOMENTUM) || defined(JUMPING)
+#include "../walk/motion.h"
 Motion motion;
+#endif
+
+#ifdef JUMPING
+#define EXAMPLE "29"
+#include "leap.h"
+#elif defined(MOMENTUM)
+#define EXAMPLE "28"
 
 static int8_t walk(World *scene, int8_t input, uint8_t v_down)
 {
@@ -74,8 +86,8 @@ static void fly(int8_t sky_step)
         scroll_by(sky_step, exchange_columns);
     }
 
-    /* Space freezes the flight, but the scenery can still move. */
-    if (!in_key_pressed(IN_KEY_SCANCODE_SPACE) && ++frame == PERIOD) frame = 0;
+    /* Example 29 gives Space to Pip. Hold H to freeze the owl. */
+    if (!in_key_pressed(HOLD_OWL) && ++frame == PERIOD) frame = 0;
     position(&bird, frame);
     pieces = split_pose(patch, &bird, scroll_x);
     for (i = 0; i < pieces; ++i) {
@@ -169,7 +181,9 @@ int main(void)
 
         held = read_controls();
         step = held == RIGHT_HELD ? 1 : held == LEFT_HELD ? -1 : 0;
-#ifdef MOMENTUM
+#ifdef JUMPING
+        camera_step = leap(&world, step);
+#elif defined(MOMENTUM)
         camera_step = walk(&world, step, in_key_pressed(IN_KEY_SCANCODE_v) != 0);
 #else
         camera_step = move_fox(&world, step);

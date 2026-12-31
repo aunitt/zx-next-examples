@@ -227,6 +227,18 @@ const motion = [
   ['legacy', 'Version check on the older core'],
 ]
 
+const jump = [
+  ['start', 'Ready to jump'],
+  ['rise', 'Paws out on take-off'],
+  ['peak', 'At the top of the jump'],
+  ['fall', 'Coming down with the paws lowered'],
+  ['land', 'Landed with Space still held'],
+  ['leap', 'Kempston fire while moving left'],
+  ['below', 'Under the apple on the path'],
+  ['pickup', 'Apple collected in the air'],
+  ['legacy', 'Version check on the older core'],
+]
+
 function screen(directory, [file, label]) {
   const path = join(directory, file + '.png')
   if (!existsSync(path)) return `<section><h2>${label}</h2><p>No capture</p></section>`
@@ -325,6 +337,8 @@ function report(sha, passed) {
 <main>${gallery('27-footsteps', pickup)}</main>
 <h2>28 · Acceleration and braking</h2>
 <main>${gallery('28-acceleration', motion)}</main>
+<h2>29 · Jumping and gravity</h2>
+<main>${gallery('29-jump', jump)}</main>
 <footer>Select a screenshot to zoom. Open <b>JNEXT downloads</b> for files and logs.</footer>
 <script>
   for (const button of document.querySelectorAll('button')) {

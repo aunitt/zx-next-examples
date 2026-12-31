@@ -1,24 +1,51 @@
 #include "rules.h"
 #include "art.h"
 
-/* Keep the digits. Reuse the old FOX, CAM and SKY label patterns
-   for seven letters, the apple and the three stages of the puff. */
+/* Both layouts finish with the apple and three stages of the puff
+   in patterns 60 to 63, the last four in 8-bit sprite memory. */
 enum {
-    H_PATTERN = FOX_LABEL, I_PATTERN, T_PATTERN, A_PATTERN,
+#ifdef JUMPING
+    /* The jump poses take eight more patterns. Keep digits 0 and 1,
+       then fit SPACE, the shadow and APPLE into the remaining slots. */
+    S_PATTERN = DIGIT_0 + 2, C_PATTERN, SHADOW_PATTERN,
+#else
+    H_PATTERN = FOX_LABEL, I_PATTERN, T_PATTERN,
+#endif
+    A_PATTERN,
     P_LETTER, L_PATTERN, E_PATTERN, APPLE_PATTERN, PUFF_PATTERN,
-    ITEM_SLOT = SIGN_SLOT + 1, HIT_SLOT, SCORE_SLOT = HIT_SLOT + 4,
+    ITEM_SLOT = SIGN_SLOT + 1,
+#ifdef JUMPING
+    SHADOW_SLOT, SPACE_SLOT, SCORE_SLOT = SPACE_SLOT + 5,
+#else
+    HIT_SLOT, SCORE_SLOT = HIT_SLOT + 4,
+#endif
     FRUIT_PALETTE = 2
 };
+
+#ifdef JUMPING
+#include "space.h"
+#endif
 
 static void load_pickup(void)
 {
     static const uint8_t rows[][6] = {
+#ifdef JUMPING
+        {7,8,6,1,1,14}, {7,8,8,8,8,7}, /* S, C */
+#else
         {9,9,15,9,9,9}, {7,2,2,2,2,7}, {7,2,2,2,2,2}, /* HIT */
+#endif
         {6,9,9,15,9,9}, {14,9,9,14,8,8}, {8,8,8,8,8,15}, {15,8,14,8,8,15}
     };
     uint8_t i;
+#ifdef JUMPING
+    load_glyph(S_PATTERN, rows[0], 4, 8);
+    load_glyph(C_PATTERN, rows[1], 4, 8);
+    for (i = 0; i < 4; ++i) load_glyph(A_PATTERN + i, rows[i + 2], 4, 8);
+    load_shadow();
+#else
     for (i = 0; i < 7; ++i)
         load_glyph(H_PATTERN + i, rows[i], i < 3 ? 12 : 4, 8);
+#endif
 
     ZXN_WRITE_REG(REG_PALETTE_CONTROL, RPC_SELECT_SPRITES_PALETTE_0);
     ZXN_WRITE_REG(REG_PALETTE_INDEX, FRUIT_PALETTE * 16 + 1);
@@ -43,6 +70,9 @@ static void draw_item(int16_t centre, const Pickup *state)
         pattern = PUFF_PATTERN + stage;
         scale = SCALE_2X;
     }
+#ifdef JUMPING
+    top -= APPLE_LIFT;  /* The puff starts at the raised apple too. */
+#endif
     IO_SPRITE_SLOT = ITEM_SLOT;
     IO_SPRITE_ATTRIBUTE = (uint8_t)left;
     IO_SPRITE_ATTRIBUTE = top;
@@ -58,16 +88,20 @@ static void show_hit(uint8_t hit);
 static void show_pickup(const World *scene)
 {
     static Pickup state;
+#ifdef JUMPING
+    show_jump(scene);
+#else
     /* Read once per frame. Reading clears the flag, and ANY pair of
        sprites in the last picture (even fox and sign) could set it. */
     uint8_t hit = IO_SPRITE_FLAGS & ISF_COLLISION;
+#endif
     if (update_pickup(&state, scene->fox, in_key_pressed(IN_KEY_SCANCODE_r) != 0))
         chime_requested = 1;
     draw_item(screen_x(APPLE_X, scene->camera), &state);
 
 #ifdef MOMENTUM
     show_hit(hit);
-#else
+#elif !defined(JUMPING)
     show_glyph(HIT_SLOT, 30, H_PATTERN);
     show_glyph(HIT_SLOT + 1, 39, I_PATTERN);
     show_glyph(HIT_SLOT + 2, 47, T_PATTERN);

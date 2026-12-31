@@ -1,6 +1,10 @@
 /* Common sprite settings for the fox examples. */
 enum {
-    WALK_POSES = 8, FRONT = WALK_POSES, BLINK, POSES,
+    WALK_POSES = 8, FRONT = WALK_POSES, BLINK,
+#ifdef JUMPING
+    RISING, FALLING,
+#endif
+    POSES,
     MIRROR_X = 0x08, VISIBLE = 0x80, EXTENDED = 0x40,
     SCALE_2X = (1 << 3) | (1 << 1)  /* Fifth attribute: double both axes. */
 };

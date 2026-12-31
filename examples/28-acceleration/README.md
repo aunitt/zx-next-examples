@@ -20,7 +20,7 @@ On the fourth frame of a full-speed reversal the fox takes its first step the ot
 
 ## How can a sprite move less than a pixel?
 
-The [movement code](motion.h) counts in 24ths of a pixel. We chose 24 because 8, 6 and 3 all divide into it. Holding a direction adds 3 units of speed per frame, letting go takes away 4 and braking takes away 8. We clamp at zero when slowing down so the fox cannot drift backwards.
+The [movement code](../../shared/walk/motion.h) counts in 24ths of a pixel. We chose 24 because 8, 6 and 3 all divide into it. Holding a direction adds 3 units of speed per frame, letting go takes away 4 and braking takes away 8. We clamp at zero when slowing down so the fox cannot drift backwards.
 
 We carry the fraction between frames and round the total distance up. Even a one-frame tap moves the fox one pixel. Over the first four frames the speeds are 3, 6, 9 and 12. Together they make 30 units, so the fox has moved two pixels by the time the meter reaches half speed. At rest we clear the fraction.
 

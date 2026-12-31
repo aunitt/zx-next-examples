@@ -19,7 +19,7 @@ static void load_banked_artwork(void)
     ZXN_WRITE_MMU3(FOX_PAGE + 1);  /* $6000–$7fff */
     load_artwork();
 
-    /* The hardware now has all 40 patterns. Walking, turning and
+    /* The hardware now has the patterns. Walking, turning and
        blinking only select patterns, so we can give both slots back. */
     ZXN_WRITE_MMU3(old3);
     ZXN_WRITE_MMU2(old2);
