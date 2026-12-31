@@ -1,5 +1,5 @@
 #include <assert.h>
-#include "../jump.h"
+#include "../../../shared/jump/jump.h"
 #include "../../../shared/walk/motion.h"
 
 #define JUMPING

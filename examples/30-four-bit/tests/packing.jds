@@ -1,0 +1,14 @@
+# Split each byte back into two palette indices for the drawing check.
+var writes = 0
+log_target patterns "build/patterns.hex"
+on io_write mask 0xff value 0x5b do
+    log to patterns "%x%x", VALUE >> 4, VALUE & 15
+    set writes = writes + 1
+end
+
+# The first relative sprite is linked immediately after loading Pip.
+on execute @link_square once do
+    assert writes == 12 * 4 * 128 "Four 128-byte pictures per pose"
+    exit 0
+end
+on frame 90 do assert 0 "Pip loader did not finish" end

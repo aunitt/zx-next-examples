@@ -269,6 +269,7 @@ const examples = [
   ['27 · Stereo footsteps', '27-footsteps', pickup],
   ['28 · Acceleration and braking', '28-acceleration', motion],
   ['29 · Jumping and gravity', '29-jump', jump],
+  ['30 · Pip in four bits', '30-four-bit', jump],
 ]
 
 function screen(directory, [file, label]) {
@@ -343,15 +344,16 @@ module.exports = async ({ github, context }) => {
 
   const { TEST_RESULT, RESULTS_URL, PROGRAMS_URL } = process.env
   const passed = TEST_RESULT === 'success'
-  // Embedded PNGs exceeded GitHub's body limit at 29 examples.
-  // Keep each example together and start a new page every ten.
-  const pageSize = 10
-  for (let start = 0; start < examples.length; start += pageSize) {
+  // GitHub rejected 21–30 together at over 1 MB. Give the larger
+  // scenes five examples per page. Keep the same ranges if captures fail.
+  for (let start = 0; start < examples.length;) {
+    const pageSize = start < 20 ? 10 : 5
     const page = examples.slice(start, start + pageSize)
     const first = page[0][0].slice(0, 2)
     const last = page[page.length - 1][0].slice(0, 2)
     await publish(`JNEXT screenshots ${first}-${last}`, 'embedded_html',
       report(pr.head.sha, passed, page))
+    start += pageSize
   }
 
   // GitHub's HTML preview blocks navigation. Markdown lets reviewers open the links.
