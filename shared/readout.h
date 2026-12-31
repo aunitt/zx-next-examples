@@ -24,11 +24,13 @@ static void load_glyph(uint8_t pattern, const uint8_t *rows, uint8_t colour, uin
 static void load_readout(void)
 {
     static const uint8_t rows[][6] = {
-        /* The jump poses leave room for just 0 and 1 on the score. */
+        /* 29 and 30 need 0 and 1. The meadow counts up to 4. */
         {6,9,9,9,9,6}, {2,6,2,2,2,7},
+#if !defined(JUMPING) || defined(MULTI_APPLE)
+        {14,1,1,6,8,15}, {14,1,6,1,1,14}, {9,9,9,15,1,1},
+#endif
 #ifndef JUMPING
-        {14,1,1,6,8,15},
-        {14,1,6,1,1,14}, {9,9,9,15,1,1}, {15,8,14,1,1,14},
+        {15,8,14,1,1,14},
         {7,8,14,9,9,6}, {15,1,2,2,4,4}, {6,9,6,9,9,6}, {6,9,9,7,1,14},
         {15,8,14,8,8,8}, {6,9,9,9,9,6}, {9,9,6,6,9,9}, /* FOX */
         {7,8,8,8,8,7}, {6,9,9,15,9,9}, {17,27,21,17,17,17} /* CAM */

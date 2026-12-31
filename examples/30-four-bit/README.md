@@ -10,7 +10,7 @@ Run `make run` here or open `30-pip.nex` on a Next with **core 3.03.03 or later*
 
 Pip already fits into the first 16 entries of the sprite palette. Zero is transparent. The [drawings](../../shared/grouped_fox_art.h) and [jump poses](../../shared/jump/jump_art.h) use digits and letters for the other 15 entries.
 
-Look for `3F` in a row of fur. Example 29 sends two bytes, `0x03` and `0x0F`. The [new loader](packed.h) sends one byte, `0x3F`. The Next reads the high four bits for the left pixel and the low four for the right. Both pixels still use their original colours.
+Look for `3F` in a row of fur. Example 29 sends two bytes, `0x03` and `0x0F`. The [new loader](../../shared/jump/packed.h) sends one byte, `0x3F`. The Next reads the high four bits for the left pixel and the low four for the right. Both pixels still use their original colours.
 
 ## How do the four squares fit?
 

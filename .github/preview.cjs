@@ -239,6 +239,17 @@ const jump = [
   ['legacy', 'Version check on the older core'],
 ]
 
+const meadow = [
+  ['start', 'Red and green apples from one drawing'],
+  ['first', 'The first apple and its puff'],
+  ['skip', 'Jumping over a green apple'],
+  ['cottage', 'Two collected at the cottage'],
+  ['third', 'Three collected, one to find'],
+  ['return', 'Walking back for the missing apple'],
+  ['full', 'All four collected'],
+  ['reset', 'A fresh set of apples'],
+]
+
 const examples = [
   ['01 · Bouncing ball', '01-bouncing-ball', ball],
   ['02 · Walking character', '02-walking-character', walk],
@@ -270,6 +281,7 @@ const examples = [
   ['28 · Acceleration and braking', '28-acceleration', motion],
   ['29 · Jumping and gravity', '29-jump', jump],
   ['30 · Pip in four bits', '30-four-bit', jump],
+  ['31 · Meadow apples', '31-meadow', meadow],
 ]
 
 function screen(directory, [file, label]) {

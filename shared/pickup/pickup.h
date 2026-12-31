@@ -1,10 +1,17 @@
+#ifdef MULTI_APPLE
+#include "meadow.h"
+#else
 #include "rules.h"
+#endif
 #include "art.h"
 
 /* The apple and puff are the last four patterns we load. Packing
    the fox moves all the 8-bit artwork down together. */
 enum {
-#ifdef JUMPING
+#ifdef MULTI_APPLE
+    SLASH_PATTERN = DIGIT_0 + APPLE_COUNT + 1,
+    S_PATTERN, C_PATTERN, SHADOW_PATTERN,
+#elif defined(JUMPING)
     /* In 29 the jump fills the last eight spare blocks. Keep only
        digits 0 and 1 for the score. Use the same layout in 30. */
     S_PATTERN = DIGIT_0 + 2, C_PATTERN, SHADOW_PATTERN,
@@ -15,7 +22,8 @@ enum {
     P_LETTER, L_PATTERN, E_PATTERN, APPLE_PATTERN, PUFF_PATTERN,
     ITEM_SLOT = SIGN_SLOT + 1,
 #ifdef JUMPING
-    SHADOW_SLOT, SPACE_SLOT, SCORE_SLOT = SPACE_SLOT + 5,
+    SHADOW_SLOT = ITEM_SLOT + APPLE_COUNT,
+    SPACE_SLOT, SCORE_SLOT = SPACE_SLOT + 5,
 #else
     HIT_SLOT, SCORE_SLOT = HIT_SLOT + 4,
 #endif
@@ -55,8 +63,16 @@ static void load_pickup(void)
     for (i = 0; i < PUFF_FRAMES; ++i) load_pattern(PUFF_PATTERN + i, puff_art[i]);
 }
 
+#ifdef MULTI_APPLE
+static void draw_item(int16_t centre, const Pickup *state, uint8_t index)
+{
+    uint8_t slot = ITEM_SLOT + index;
+    uint8_t palette = FRUIT_PALETTE + (index & 1);
+#else
 static void draw_item(int16_t centre, const Pickup *state)
 {
+    enum { slot = ITEM_SLOT, palette = FRUIT_PALETTE };
+#endif
     /* Reuse a single slot. The larger puff rises as it spreads,
        still anchored to the same point on the scrolling path. */
     int16_t left = centre - 8;
@@ -70,13 +86,13 @@ static void draw_item(int16_t centre, const Pickup *state)
         pattern = PUFF_PATTERN + stage;
         scale = SCALE_2X;
     }
-#ifdef JUMPING
+#if defined(JUMPING) && !defined(MULTI_APPLE)
     top -= APPLE_LIFT;  /* The puff starts at the raised apple too. */
 #endif
-    IO_SPRITE_SLOT = ITEM_SLOT;
+    IO_SPRITE_SLOT = slot;
     IO_SPRITE_ATTRIBUTE = (uint8_t)left;
     IO_SPRITE_ATTRIBUTE = top;
-    IO_SPRITE_ATTRIBUTE = (FRUIT_PALETTE << 4) | (((uint16_t)left >> 8) & 1);
+    IO_SPRITE_ATTRIBUTE = (palette << 4) | (((uint16_t)left >> 8) & 1);
     IO_SPRITE_ATTRIBUTE = EXTENDED | pattern | (state->collected && !state->puff ? 0 : VISIBLE);
     IO_SPRITE_ATTRIBUTE = scale;
 }
@@ -85,6 +101,7 @@ static void draw_item(int16_t centre, const Pickup *state)
 static void show_hit(uint8_t hit);
 #endif
 
+#ifndef MULTI_APPLE
 static void show_pickup(const World *scene)
 {
     static Pickup state;
@@ -114,3 +131,4 @@ static void show_pickup(const World *scene)
     show_glyph(SCORE_SLOT + 4, 266, E_PATTERN);
     show_glyph(SCORE_SLOT + 5, 282, DIGIT_0 + state.collected);
 }
+#endif
