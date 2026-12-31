@@ -1,13 +1,14 @@
 EXAMPLES = 01-bouncing-ball 02-walking-character 03-player-movement 04-grouped-fox 05-horizontal-scrolling 06-longer-loop 07-dma-timing 08-ay-sound 09-stereo 10-ay-tune 11-dac-birdsong 12-line-interrupt 13-ctc-music 14-camera 15-tilemap 16-parallax 17-copper 18-fixed-sky 19-owl 20-scrolling-owl 21-banked-fox 22-sunset-border 23-background-music 24-ay-chime 25-birdsong 26-apple 27-footsteps 28-acceleration 29-jump
 EXAMPLE ?= 01-bouncing-ball
 
-# CI runs three slices of the same list. Keep the last slice open
+# CI runs four slices of the same list. Keep the last slice open
 # so new examples join the tests without another workflow change.
 # Only test is scoped. collect always checks the complete list.
 ifdef TEST_GROUP
 GROUP_basics := $(wordlist 1,13,$(EXAMPLES))
 GROUP_scenery := $(wordlist 14,20,$(EXAMPLES))
-GROUP_game := $(wordlist 21,$(words $(EXAMPLES)),$(EXAMPLES))
+GROUP_integration := $(wordlist 21,25,$(EXAMPLES))
+GROUP_game := $(wordlist 26,$(words $(EXAMPLES)),$(EXAMPLES))
 test: EXAMPLES := $(GROUP_$(TEST_GROUP))
 endif
 
