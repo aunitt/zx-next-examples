@@ -19,6 +19,11 @@ static void tile_palette(void)
     }
     ZXN_WRITE_REG(REG_PALETTE_VALUE_8, 0xf2); /* B, wild rose */
     ZXN_WRITE_REG(REG_PALETTE_VALUE_8, 0x7e); /* C, mint */
+#ifdef UNDERGROWTH
+    ZXN_WRITE_REG(REG_PALETTE_VALUE_8, 0x29); /* D, deep teal */
+    ZXN_WRITE_REG(REG_PALETTE_VALUE_8, 0x36); /* E, young leaves */
+    ZXN_WRITE_REG(REG_PALETTE_VALUE_8, 0xe5); /* F, scarlet */
+#endif
     ZXN_WRITE_REG(REG_TILEMAP_TRANSPARENCY_INDEX, 0);
 }
 
@@ -49,6 +54,10 @@ static void setup_tilemap(void)
 #ifdef FINITE_LANE
     uint8_t previous = ZXN_READ_MMU2();
     ZXN_WRITE_MMU2(LANE_PAGE);
+#ifdef UNDERGROWTH
+    /* Copy the plant patterns out of bank 16 before the map replaces them. */
+    memcpy(tiles[PLANT_TILE], level, PLANTS * PER_PLANT * TILE_BYTES);
+#endif
     /* Unlike a static C array the page is not cleared by the runtime. */
     memset(level, EMPTY, ROWS * WORLD_COLS);
 #endif

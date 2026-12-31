@@ -273,6 +273,18 @@ const wood = [
   ['shortcut', 'Shortcut 3 among the first trees'],
 ]
 
+const plants = [
+  ['meadow', 'Meadow pines and sunset'],
+  ['thinning', 'The last few pines'],
+  ['edge', 'Ferns among the trees'],
+  ['fade', 'The sunset border fading'],
+  ['canopy', 'Dark blue above the verge as the canopy closes'],
+  ['wood', 'Solid night colour under the canopy'],
+  ['bands', 'G brings back the bands from Example 33'],
+  ['restored', 'G returns to the solid border'],
+  ['clearing', 'The last mushrooms by the far fence'],
+]
+
 const examples = [
   ['01 · Bouncing ball', '01-bouncing-ball', ball],
   ['02 · Walking character', '02-walking-character', walk],
@@ -307,6 +319,7 @@ const examples = [
   ['31 · Meadow apples', '31-meadow', meadow],
   ['32 · A longer lane', '32-lane', lane],
   ['33 · Into the wood', '33-wood', wood],
+  ['34 · Woodland undergrowth', '34-undergrowth', plants],
 ]
 
 function screen(directory, [file, label]) {
