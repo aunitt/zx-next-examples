@@ -47,7 +47,11 @@ static void forest_border(uint8_t tiles)
 {
     uint8_t hidden = in_key_pressed(IN_KEY_SCANCODE_m) != 0;
     uint8_t gold = stops[INTERVALS].rgb >> 1;
+#ifdef UNDERGROWTH
+    move(REG_FALLBACK_COLOR, hidden ? gold : ridge_ink);
+#else
     move(REG_FALLBACK_COLOR, hidden ? gold : RIDGE);
+#endif
     /* Start at the solid forest tile beneath the trunks. Above it
        the gaps between pines still show the ridge as we scroll. */
     border_at(FOREST_ROW * CELL - TOP_BORDER, hidden ? gold : TREES);

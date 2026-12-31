@@ -1,0 +1,42 @@
+# Keep the tilemap accessible and finish before the beam reaches the path.
+on execute @finish_bird_frame when FRAME >= 170 do
+    assert mmu[2] == 10 and mmu[3] == 11 "Original pages restored"
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 80 "Before line 80"
+end
+on frame 190 do press "2" for 5 end
+on frame 215 do
+    assert mem16[@world+2] == 576 and mem[@ridge_ink] == 0x65 "Meadow colours"
+    screenshot "build/meadow.png"
+end
+on frame 235 do press "3" for 5 end
+on frame 260 do screenshot "build/edge.png" end
+on frame 270 do press "o" end
+on frame 398 do screenshot "build/thinning.png" end
+on frame 400 do release "o" press "p" end
+on frame 590 do press "d" for 4 end
+on frame 690 do
+    assert mem16[@world+2] > 1216 and mem16[@world+2] < 1792 "Mid fade"
+    screenshot "build/fade.png"
+end
+on frame 700 do release "p" press "4" for 5 end
+on frame 725 do
+    assert mem16[@world+2] == 1984 and mem[@ridge_ink] == 0x25 "Solid upper border"
+    screenshot "build/wood.png"
+end
+on frame 730 do press "g" for 18 end
+on frame 745 do
+    assert mem[@banded] == 1 and mem[@ridge_ink] == 0x65 "Held G switched once"
+    screenshot "build/bands.png"
+end
+on frame 754 do press "g" for 4 end
+on frame 765 do
+    assert mem[@banded] == 0 and mem[@ridge_ink] == 0x25 "Back to solid"
+    screenshot "build/restored.png"
+end
+on frame 770 do press "5" for 5 end
+on frame 790 do screenshot "build/clearing.png" end
+on frame 800 do press "2" for 5 end
+on frame 820 do
+    assert mem[@ridge_ink] == 0x65 and mem[@meadow] == 0 "Meadow restored, no free apples"
+    exit 0
+end

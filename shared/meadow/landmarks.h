@@ -6,6 +6,10 @@ typedef struct {
     uint8_t kind, width;
 } Landmark;
 
+#ifdef UNDERGROWTH
+#include "patches.h"
+#endif
+
 static const Landmark lane[] = {
     /* Cottage garden and signpost */
     {10, FENCE, 9}, {19, LAMP, 1}, {21, BLOOMS, 7}, {25, GROVE, 12},
@@ -13,6 +17,13 @@ static const Landmark lane[] = {
     /* An open stretch with a pair of lanterns */
     {78, GROVE, 10}, {88, LAMP, 1}, {89, BLOOMS, 11}, {100, LAMP, 1},
     {107, GROVE, 24}, {115, FENCE, 7}, {133, BLOOMS, 16},
+#ifdef UNDERGROWTH
+    /* Break the last grove into smaller groups, then single pines. */
+    {152, GROVE, 6}, {162, GROVE, 2}, {170, GROVE, 2},
+    {166, FENCE, 15}, {181, LAMP, 1}, {226, FENCE, 11}, {237, LAMP, 1},
+    {277, LAMP, 1}, {302, LAMP, 1}, {303, FENCE, 17}, {320, LAMP, 1},
+    {349, FENCE, 7},
+#else
     {152, GROVE, 14}, {166, FENCE, 15}, {181, LAMP, 1},
     /* The pines get closer together */
     {184, GROVE, 36}, {199, BLOOMS, 8}, {223, GROVE, 20},
@@ -21,6 +32,7 @@ static const Landmark lane[] = {
     /* A last clearing and the fence at the far end */
     {302, LAMP, 1}, {303, FENCE, 17}, {320, LAMP, 1}, {324, BLOOMS, 11},
     {338, GROVE, 14}, {349, FENCE, 7}, {359, GROVE, 40}, {368, BLOOMS, 9},
+#endif
     {387, LAMP, 1}, {388, FENCE, 11}, {399, LAMP, 1}
 };
 
@@ -78,4 +90,7 @@ static void place_landmarks(Tile *tiles)
             }
         }
     }
+#ifdef UNDERGROWTH
+    plant_patches();
+#endif
 }
