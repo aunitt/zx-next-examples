@@ -22,9 +22,10 @@ static void path_edges(void)
            painted path itself, including its lighter pebbles. */
         while (left >= 0 && !on_path(left, PATH + i)) --left;
         while (right < WIDTH && !on_path(right, PATH + i)) ++right;
-        if (left < 0 || right == WIDTH || right - 1 > UINT8_MAX) abort();
+        if (left < 0 || right == WIDTH || right - 1 - RIGHT_ORIGIN > UINT8_MAX) abort();
         limits[i][0] = left + 1;
-        limits[i][1] = right - 1;
+        /* In 42 the far bank passes x=255. Count from the centre. */
+        limits[i][1] = right - 1 - RIGHT_ORIGIN;
     }
     save("build/edges.bin", limits, sizeof limits);
 }
@@ -128,6 +129,17 @@ static void paint_exit(void)
     for (int phase = 0; phase < 256; ++phase)
         for (int i = 0; i < STRIPS; ++i)
             waves[phase][i] = displacement(i, phase) - (i < 16 ? BIAS : 2*BIAS);
+    /* While the river enters, a left shift past its first column
+       would pull the old woodland into the water. Check the actual
+       transparent edges of both rows against every phase. */
+    for (int y = 152; y < HEIGHT; ++y) {
+        int first = 0;
+        while (first < WIDTH && banks[first][y] != OPEN) ++first;
+        for (int phase = 0; phase < 256; ++phase) {
+            int offset = (int8_t)waves[phase][(y - HORIZON) / STRIP];
+            if (offset > 0 || first + offset < 0) abort();
+        }
+    }
     save("build/waves0.bin", waves, 16384);
     save("build/waves1.bin", waves+128, 16384);
 }
