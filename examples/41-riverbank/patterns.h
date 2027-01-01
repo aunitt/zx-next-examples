@@ -32,13 +32,15 @@ static void load_path(void)
    strip of that colour behind each label as water passes below. */
 static void load_panels(void)
 {
-    enum { PANEL = 63, FIRST_PANEL_SLOT = 40 };
+    /* Pip uses all of group 0, including 15 for apricot highlights.
+       The 8-bit panel can address group 6 directly, after the wren. */
+    enum { PANEL = 63, FIRST_PANEL_SLOT = 40, PANEL_COLOUR = 6 * 16 + 1 };
     IO_SPRITE_SLOT = PANEL;
     ZXN_WRITE_REG(REG_PALETTE_CONTROL, RPC_SELECT_SPRITES_PALETTE_0);
-    ZXN_WRITE_REG(REG_PALETTE_INDEX, 15);
+    ZXN_WRITE_REG(REG_PALETTE_INDEX, PANEL_COLOUR);
     ZXN_WRITE_REG(REG_PALETTE_VALUE_16, dusk[GRASS] >> 1);
     ZXN_WRITE_REG(REG_PALETTE_VALUE_16, dusk[GRASS] & 1);
-    for (uint16_t i = 0; i < 256; ++i) IO_SPRITE_PATTERN = 15;
+    for (uint16_t i = 0; i < 256; ++i) IO_SPRITE_PATTERN = PANEL_COLOUR;
     for (uint8_t i = 0; i < 5; ++i) {
         uint16_t x = i < 2 ? 22 + 32*i : 200 + 32*(i-2);
         IO_SPRITE_SLOT = FIRST_PANEL_SLOT + i;
