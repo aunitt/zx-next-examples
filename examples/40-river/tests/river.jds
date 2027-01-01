@@ -1,0 +1,35 @@
+# After the last row the offset must return to zero for the next sky.
+# The CPU must finish patching the list before the first water WAIT.
+var last = 0
+on execute @update_water when FRAME >= 12 do
+    assert nextreg[0x16] == 0 and nextreg[0x71] == 0 "Stationary sky"
+    assert last == 0 or mem16[@frame_clock] == last + 1 "One update per frame"
+    set last = mem16[@frame_clock]
+end
+on execute @wait_for_frame when FRAME >= 12 do
+    assert nextreg[0x1e] == 1 or nextreg[0x1f] >= 224 or nextreg[0x1f] < 87 "Before the river"
+end
+
+on frame 32 do screenshot "build/flow.png" end
+on frame 62 do screenshot "build/drift.png" end
+on frame 70 do press "r" for 10 end
+on frame 76 do
+    assert mem[@still] == 1 "Hold R without toggling twice"
+    screenshot "build/still.png"
+end
+on frame 82 do press "t" for 10 end
+on frame 88 do screenshot "build/open.png" end
+on frame 97 do
+    assert mem[@still] == 1 "Still water after releasing T"
+    press "r" for 3
+end
+on frame 104 do press "b" for 10 end
+on frame 112 do
+    assert mem[@still] == 0 and mem[@broad] == 1 "Eight moving bands"
+    screenshot "build/broad.png"
+end
+on frame 118 do press "b" for 4 end
+on frame 126 do
+    assert mem[@broad] == 0 "Fine ripples restored"
+    exit 0
+end

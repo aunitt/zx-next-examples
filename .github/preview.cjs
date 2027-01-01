@@ -328,6 +328,14 @@ const wren = [
   ['return', 'Back towards the meadow lanterns'],
 ]
 
+const river = [
+  ['flow', 'The sunset reflected between the banks'],
+  ['drift', 'The next wave under the same sky'],
+  ['still', 'Still water with R'],
+  ['open', 'Layer 2 on its own with T held'],
+  ['broad', 'Eight broad bands with B'],
+]
+
 const examples = [
   ['01 · Bouncing ball', '01-bouncing-ball', ball],
   ['02 · Walking character', '02-walking-character', walk],
@@ -368,6 +376,7 @@ const examples = [
   ['37 · A fallen log', '37-log', fallenLog],
   ['38 · Banking the smaller sprites', '38-artwork', fallenLog],
   ['39 · A wren in the meadow', '39-bird', wren],
+  ['40 · Sunset on the river', '40-river', river],
 ]
 
 function screen(directory, [file, label]) {
