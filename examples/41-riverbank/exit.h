@@ -69,14 +69,15 @@ static void paint_exit(void)
     path_edges();
     reed_bed();
 
-    /* The standalone river has a higher grass line. Continue the
-       woodland purple under both rows of pines and leave the reeds,
-       water and sloping edges untouched. */
+    /* Match the first grass pixel in each column of the meadow's
+       VERGE tile (shared/tilemap/tiles.h). Only repaint the ground
+       so the flowers, reeds and sloping waterline stay intact. */
+    static const uint8_t verge[8] = {3, 3, 2, 4, 4, 3, 3, 4};
     for (int x = 0; x < WIDTH; ++x) {
         for (int y = 152; y < 164; ++y) {
             int ink = banks[x][y];
             if (ink == GRASS || ink == HEATHER)
-                banks[x][y] = y < 160 + (x%8)*3%5 ? PINE : GRASS;
+                banks[x][y] = y < 160 + verge[x % 8] ? PINE : GRASS;
         }
     }
 
