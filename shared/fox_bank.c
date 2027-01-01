@@ -5,7 +5,7 @@
 
 #ifdef BANKED_PROPS
 #include "props.h"
-/* Append eight smaller drawings immediately after the last fox pose. */
+/* Append the smaller drawings immediately after the last fox pose. */
 static const Props props = {
     {
 #include "keys.inc"
@@ -16,5 +16,11 @@ static const Props props = {
 #include "pickup/puff.inc"
     },
 #include "log/log.inc"
+#ifdef POSITIONAL_BIRD
+    {
+#include "perched.inc"
+    },
+#include "nest.inc"
+#endif
 };
 #endif

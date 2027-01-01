@@ -320,6 +320,14 @@ const fallenLog = [
   ['puff', 'Collecting the apple on the way home'],
 ]
 
+const wren = [
+  ['approach', 'A wren on the nesting box'],
+  ['singing', 'A greeting from the left'],
+  ['together', 'Pip passes underneath'],
+  ['receding', 'A last chirp from the right'],
+  ['return', 'Back towards the meadow lanterns'],
+]
+
 const examples = [
   ['01 · Bouncing ball', '01-bouncing-ball', ball],
   ['02 · Walking character', '02-walking-character', walk],
@@ -359,6 +367,7 @@ const examples = [
   ['36 · A taller apple tree', '36-canopy', canopy],
   ['37 · A fallen log', '37-log', fallenLog],
   ['38 · Banking the smaller sprites', '38-artwork', fallenLog],
+  ['39 · A wren in the meadow', '39-bird', wren],
 ]
 
 function screen(directory, [file, label]) {

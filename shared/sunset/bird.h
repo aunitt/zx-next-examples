@@ -1,5 +1,6 @@
 /* Example 11's short reply lives in bank 19, between the fox drawings
-   and the shadow picture. Only MMU 1 ($2000-$3fff) is needed to read it. */
+   and the shadow picture. MMU 1 reads the sample. Stereo also uses
+   MMU 2 for the volume table while filling the Copper list. */
 enum {
     BIRD_PAGE = 2 * 19, PAGE_BYTES = 8192, WINDOW = 0x2000,
     SILENT = 128, SAMPLE_X = 8, SPLIT_LINE = 80,
@@ -7,9 +8,17 @@ enum {
 };
 extern const uint16_t bird_length;
 
+#ifdef POSITIONAL_BIRD
+/* A WAIT and two MOVEs every 1.5 lines. Round down at the end of
+   a 311-line frame so the final pair isn't too close to line zero. */
+enum { LEFT_DAC = 0x2c, RIGHT_DAC = 0x2e, MAX_PAIRS = (MAX_LINES * 2 + 2) / 3 };
+static uint16_t sound_slot[MAX_PAIRS];
+static uint16_t pairs;
+#else
 /* The Copper has room for 1024 words. Budget two per scanline for
    sound, plus the 162 graphics words (including the final stop). */
 static uint16_t sound_slot[MAX_LINES];
+#endif
 static uint16_t picture_slot[MAX_PICTURE_WORDS];
 static uint16_t lines, played;
 static uint16_t copper_bytes, picture_word;
@@ -18,6 +27,11 @@ static uint8_t patching;
 static void init_bird(uint16_t height)
 {
     lines = height;
+#ifdef POSITIONAL_BIRD
+    pairs = (height * 2 + 1) / 3;
+    ZXN_WRITE_REG(LEFT_DAC, SILENT);
+    ZXN_WRITE_REG(RIGHT_DAC, SILENT);
+#endif
     played = bird_length + lines;  /* All slots already contain silence. */
     ZXN_WRITE_REG(REG_PERIPHERAL_3, ZXN_READ_REG(REG_PERIPHERAL_3) | RP3_ENABLE_SPECDRUM);
     IO_DAC_M0 = SILENT;
@@ -31,7 +45,7 @@ static void seek_copper(uint16_t address)
     ZXN_NEXTREGA(REG_COPPER_CONTROL_L, (uint8_t)address);
 }
 
-/* During setup, merge one DAC write per line with the original sunset.
+/* During setup, merge the DAC writes with the original sunset.
    CU_WAIT stores the low eight line bits in the second byte and the
    ninth in bit 0 of the first byte. Bit 7 distinguishes WAIT from MOVE. */
 static void emit(uint16_t instruction)
@@ -54,6 +68,18 @@ static void emit(uint16_t instruction)
                 puts("Unsupported Copper frame height");
                 for (;;) {}
             }
+#ifdef POSITIONAL_BIRD
+            /* Both waits (X=8 and X=36) precede the picture at X=40.
+               The last WAIT in the program is a stop, not a scanline. */
+            uint16_t limit = instruction == CU_STOP ? pairs : ((line + 1) * 2 + 2) / 3;
+            while (added < limit) {
+                write_copper(CU_WAIT(added + added / 2, (added & 1) ? 36 : SAMPLE_X));
+                sound_slot[added++] = copper_bytes + 3;
+                write_copper(CU_MOVE(LEFT_DAC, SILENT));
+                write_copper(CU_MOVE(RIGHT_DAC, SILENT));
+                copper_bytes += 6;
+            }
+#else
             while (added <= line) {
                 /* Sound at X=8 precedes any colour changes at X=40.
                    Byte 3 of the WAIT/MOVE pair holds just the level. */
@@ -62,6 +88,7 @@ static void emit(uint16_t instruction)
                 write_copper(CU_MOVE(REG_DAC_MONO, SILENT));
                 copper_bytes += 4;
             }
+#endif
         }
         picture_slot[picture_word++] = copper_bytes;
         copper_bytes += 2;
@@ -75,6 +102,9 @@ static void patch_forest(uint16_t original_address)
     picture_word = original_address / 2;
 }
 
+#ifdef POSITIONAL_BIRD
+#include "stereo.h"
+#else
 /* Keep writing 128 for one full frame after the last sample. Otherwise
    the Copper will repeat the tail every time its program restarts. */
 static void fill_samples(uint16_t first, uint16_t end)
@@ -114,3 +144,4 @@ static void finish_bird_frame(void)
 {
     fill_samples(SPLIT_LINE, lines);
 }
+#endif
