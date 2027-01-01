@@ -308,6 +308,18 @@ const canopy = [
   ['puff', 'Picking the apple'],
 ]
 
+const fallenLog = [
+  ['approach', 'The log beyond the apple tree'],
+  ['short', 'An early jump comes up short'],
+  ['stopped', 'Resting against the wood with P held'],
+  ['rise', 'Taking off from a standstill'],
+  ['above', 'Clear of the twig'],
+  ['landed', 'Back on the path'],
+  ['reverse', 'Stopped on the other side with O held'],
+  ['back', 'Back across towards the tree'],
+  ['puff', 'Collecting the apple on the way home'],
+]
+
 const examples = [
   ['01 · Bouncing ball', '01-bouncing-ball', ball],
   ['02 · Walking character', '02-walking-character', walk],
@@ -345,6 +357,7 @@ const examples = [
   ['34 · Woodland undergrowth', '34-undergrowth', plants],
   ['35 · The first apple tree', '35-apple-tree', appleTree],
   ['36 · A taller apple tree', '36-canopy', canopy],
+  ['37 · A fallen log', '37-log', fallenLog],
 ]
 
 function screen(directory, [file, label]) {

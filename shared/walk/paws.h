@@ -1,5 +1,8 @@
 #include "contact.h"
 #include "../footsteps.h"
+#ifdef FALLEN_LOG
+#include "knock.h"
+#endif
 
 /* One byte carries the paw and its screen position to the CTC interrupt.
    The interrupt owns the sound from the scuff to the end of the thud. */
@@ -10,6 +13,15 @@ static void check_paws(uint8_t current_pose, int16_t x)
 {
     static Gait gait = {FRONT, 0};
     uint8_t request = contact(&gait, current_pose, x);
+#ifdef FALLEN_LOG
+    /* Replace a coincident footstep before posting the single byte
+       to the interrupt. A quick turn must let the knock finish. */
+    if (knock_pending) {
+        knock_pending = 0;
+        gait.cooldown = MIN_GAP;
+        request = KNOCK | balance(x);
+    }
+#endif
     if (request) paw_request = request;
 }
 
@@ -59,8 +71,16 @@ static void tick_paws(void)
     uint8_t request = paw_request;
     if (request) {
         paw_request = 0;
-        next = steps + (request & OTHER_PAW ? SECOND_FOOT : 0);
-        pan = request & ~OTHER_PAW;
+#ifdef FALLEN_LOG
+        if (request & KNOCK) {
+            next = knock;
+            pan = request & ~KNOCK;
+        } else
+#endif
+        {
+            next = steps + (request & OTHER_PAW ? SECOND_FOOT : 0);
+            pan = request & ~OTHER_PAW;
+        }
         remaining = 0;
     }
     if (!next) return;
