@@ -11,6 +11,9 @@ Motion motion;
 #include "log_sprite.h"
 #endif
 #include "leap.h"
+#ifdef POSITIONAL_BIRD
+#include "wren.h"
+#endif
 
 Meadow meadow;
 #ifdef WOODLAND
@@ -66,6 +69,9 @@ static void load_props(void)
     load_readout();
     load_meadow();
     load_log();
+#ifdef POSITIONAL_BIRD
+    load_wren();
+#endif
 }
 #endif
 
@@ -121,6 +127,12 @@ int main(void)
         }
         IO_LAYER_2_CONFIG = in_key_pressed(IN_KEY_SCANCODE_m) ? 0 : IL2C_SHOW_LAYER_2;
         prepare_forest(view.tile_x);
+#ifdef POSITIONAL_BIRD
+        /* Two DAC writes per sample. Finish the first batch before
+           line zero, then use the sky time to draw the sprites. */
+        start_bird_frame();
+        show_wren();
+#endif
         draw_actors(&world, held);
         check_paws(pose, screen_x(world.fox, world.camera));
         show_jump(&world);
@@ -128,9 +140,11 @@ int main(void)
         show_log(world.camera);
 #endif
 
+#ifndef POSITIONAL_BIRD
         /* Give the first 80 scanlines of bird audio priority over
            updating the apples and score further down the picture. */
         start_bird_frame();
+#endif
         show_meadow();
 #ifdef FINITE_LANE
         /* The old foreground has finished at line 224. Update its edge

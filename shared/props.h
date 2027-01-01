@@ -8,4 +8,8 @@ typedef struct {
     Drawing apple_art;
     Drawing puff_art[3];
     Drawing log_art;
+#ifdef POSITIONAL_BIRD
+    Drawing wren[2];
+    Drawing nest;
+#endif
 } Props;

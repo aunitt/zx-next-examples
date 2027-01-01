@@ -24,7 +24,7 @@ The other changes cost 30 resident bytes in this build, leaving **2,026 extra by
 
 ## Follow the apple
 
-1. [The compiler](../../shared/fox_bank.c) puts the smaller drawings immediately after Pip. The [Props structure](props.h) describes their order. Each example uses the same source pixels.
+1. [The compiler](../../shared/fox_bank.c) puts the smaller drawings immediately after Pip. The [Props structure](../../shared/props.h) describes their order. Each example uses the same source pixels.
 2. [The loader](../../shared/banked_fox.h) saves the current mappings and puts pages 36 and 37 side by side at `$4000–$7FFF`. Pip starts at `$4000`. Adding 12,672 bytes gives `$7180`, the start of the two keys. The apple follows the keys and sign at `$7483`.
 3. [load_props](../../shared/meadow/meadow.c) calls the usual loaders while the bank is visible. [load_pattern](../../shared/sprites.h) turns each digit into a palette index and sends 256 bytes to the sprite port. The zero terminator stays in the bank.
 4. The loader restores both mappings before interrupts start. The tilemap is visible to the CPU again. Collecting an apple simply selects each puff pattern in turn, with no extra paging during play.

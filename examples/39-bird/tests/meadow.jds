@@ -1,0 +1,41 @@
+on frame 1 do
+    assert @__BANK_18_size == 12 * 32 * 33 + 11 * 257 "Pip, props, wren and box"
+    assert @__BANK_19_size == 8192 + 17 * 256 "Call and gain table in bank 19"
+    assert @__BSS_END_tail + 1536 <= @__register_sp "Room below stack"
+end
+
+# The first 54 pairs are ready before the raster wraps. Finish the
+# rest before the Copper reaches pair 54 on line 81.
+on execute @show_wren when FRAME >= 170 do
+    assert nextreg[0x1e] == 1 or nextreg[0x1f] >= 224 "First batch before line zero"
+end
+var filling = 0
+on execute @finish_bird_frame when FRAME >= 170 do
+    set filling = 1
+    assert mmu[1] == 255 and mmu[2] == 10 and mmu[3] == 11 "Map restored"
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 80 "Before line 80"
+end
+on execute @wait_for_foothills when filling == 1 do
+    set filling = 0
+    assert mmu[1] == 255 and mmu[2] == 10 "Sample and gain pages restored"
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 81 "Second batch before line 81"
+end
+on execute @next_frame when FRAME >= 170 do
+    assert mem16[@copper_bytes] == 324 + 6 * mem16[@pairs] "Picture and stereo pairs"
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 224 "Ready for the next frame"
+end
+
+# Walk west from the meadow lanterns. Turn just beyond earshot.
+on frame 180 do press "2" for 5 end
+on frame 210 do press "o" end
+on frame 327 do screenshot "build/approach.png" end
+on frame 342 do screenshot "build/singing.png" end
+on frame 427 do screenshot "build/together.png" end
+on frame 490 do screenshot "build/receding.png" end
+on frame 570 do release "o" press "p" end
+on frame 642 do screenshot "build/return.png" end
+
+# Hold D for one centred audition across a change of scenery.
+on frame 840 do release "p" press "d" for 55 end
+on frame 844 do press "4" for 5 end
+on frame 915 do exit 0 end
