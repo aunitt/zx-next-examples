@@ -12,6 +12,9 @@ Meadow meadow;
 #ifdef WOODLAND
 #include "wood.h"
 #endif
+#ifdef TALL_WOOD
+#include "canopy.h"
+#endif
 
 static void load_meadow(void)
 {
@@ -70,18 +73,30 @@ int main(void)
     prepare_wood();
 #endif
     make_sky();
+#ifdef TALL_WOOD
+    memcpy(SAVED_SKY, map, SKY_BYTES);
+#endif
     setup_copper();
     start_background_music();
     next_frame();
     ZXN_WRITE_REG(REG_FALLBACK_COLOR, NIGHT);
     ZXN_WRITE_REG(REG_COPPER_CONTROL_H, RCCH_COPPER_RUN_VBI);
     for (;;) {
-        /* Start with the stationary sky. The Copper switches to the
-           moving forest at row 120, as in Example 18. */
-        set_tile_scroll(0);
-        ZXN_WRITE_REG(REG_TILE_DEFINITIONS_BASE_ADDRESS, 0);
-        ZXN_WRITE_REG(REG_TILEMAP_CONTROL, SKY_TILES);
-        ZXN_WRITE_REG(REG_SPRITE_LAYER_SYSTEM, FLAGS | RSLS_LAYER_PRIORITY_SLU);
+#ifdef TALL_WOOD
+        if (in_wood) {
+            set_tile_scroll(view.tile_x);
+            ZXN_WRITE_REG(REG_TILE_DEFINITIONS_BASE_ADDRESS, CANOPY_ART);
+            ZXN_WRITE_REG(REG_TILEMAP_CONTROL, in_key_pressed(IN_KEY_SCANCODE_t) ? 0 : SHOW_TILES);
+            ZXN_WRITE_REG(REG_SPRITE_LAYER_SYSTEM, FLAGS | RSLS_LAYER_PRIORITY_SUL);
+        } else
+#endif
+        {
+            /* The Copper switches to the path at row 120 in both cases. */
+            set_tile_scroll(0);
+            ZXN_WRITE_REG(REG_TILE_DEFINITIONS_BASE_ADDRESS, 0);
+            ZXN_WRITE_REG(REG_TILEMAP_CONTROL, SKY_TILES);
+            ZXN_WRITE_REG(REG_SPRITE_LAYER_SYSTEM, FLAGS | RSLS_LAYER_PRIORITY_SLU);
+        }
         IO_LAYER_2_CONFIG = in_key_pressed(IN_KEY_SCANCODE_m) ? 0 : IL2C_SHOW_LAYER_2;
         prepare_forest(view.tile_x);
         draw_actors(&world, held);
@@ -119,7 +134,11 @@ int main(void)
         trip = travel();
         camera_step = trip ? 0 : leap(&world, step);
         follow_lane(camera_step);
-        shade_border(trip == ARRIVING ? stops_along_lane[destination].camera : world.camera);
+        uint16_t camera = trip == ARRIVING ? stops_along_lane[destination].camera : world.camera;
+        shade_border(camera);
+#ifdef TALL_WOOD
+        prepare_canopy(camera, trip, camera_step);
+#endif
         next_frame();
         if (trip == ARRIVING) arrive();
 #else

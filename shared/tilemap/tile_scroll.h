@@ -95,8 +95,8 @@ static void split_tile(uint8_t *out, const uint8_t *left,
 
 /* Called after one pixel of movement. Only the hardware slot wraps
    at 320. On a finite lane the camera stops at the final full view. */
-static void update_edge(MapRow *map, Tile *tiles, uint16_t camera,
-                        uint16_t scroll, int8_t step)
+static void update_rows(MapRow *dest, Tile *tiles, uint16_t camera,
+                        uint16_t scroll, int8_t step, uint8_t rows, uint8_t edge)
 {
     uint8_t offset = camera % CELL;
     uint8_t slot = scroll / CELL;
@@ -117,19 +117,25 @@ static void update_edge(MapRow *map, Tile *tiles, uint16_t camera,
             slot = slot ? slot - 1 : MAP_COLS - 1;
             first = last ? last - 1 : WORLD_COLS - 1;
         }
-        for (y = 0; y < ROWS; ++y)
-            map[FIRST_ROW + y][slot] = level[y][first];
+        for (y = 0; y < rows; ++y)
+            dest[y][slot] = level[y][first];
         return;
     }
 
-    for (y = 0; y < ROWS; ++y) {
+    for (y = 0; y < rows; ++y) {
         uint8_t left = level[y][first], right = level[y][last];
         if (left != right) {
             /* A temporary pattern per row keeps the original art intact. */
-            split_tile(tiles[EDGE_TILE + y], tiles[left], tiles[right], offset, step);
-            left = EDGE_TILE + y;
+            split_tile(tiles[edge + y], tiles[left], tiles[right], offset, step);
+            left = edge + y;
         }
-        map[FIRST_ROW + y][slot] = left;
+        dest[y][slot] = left;
     }
+}
+
+static void update_edge(MapRow *map, Tile *tiles, uint16_t camera,
+                        uint16_t scroll, int8_t step)
+{
+    update_rows(map + FIRST_ROW, tiles, camera, scroll, step, ROWS, EDGE_TILE);
 }
 #endif

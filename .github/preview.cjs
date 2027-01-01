@@ -297,6 +297,17 @@ const appleTree = [
   ['back', 'Walking back towards the apple'],
 ]
 
+const canopy = [
+  ['tree', 'Shortcut 4 beside the taller tree'],
+  ['passed', 'Walking under the apple'],
+  ['edge', 'The crown and branch leaving together'],
+  ['entering', 'Retracing the same edge'],
+  ['back', 'Back under the crown on foot'],
+  ['sky', 'The fixed sky restored at home'],
+  ['branch', 'Under the left fork'],
+  ['puff', 'Picking the apple'],
+]
+
 const examples = [
   ['01 · Bouncing ball', '01-bouncing-ball', ball],
   ['02 · Walking character', '02-walking-character', walk],
@@ -333,6 +344,7 @@ const examples = [
   ['33 · Into the wood', '33-wood', wood],
   ['34 · Woodland undergrowth', '34-undergrowth', plants],
   ['35 · The first apple tree', '35-apple-tree', appleTree],
+  ['36 · A taller apple tree', '36-canopy', canopy],
 ]
 
 function screen(directory, [file, label]) {

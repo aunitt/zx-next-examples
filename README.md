@@ -188,11 +188,15 @@ Press **3** to find the last few pines and the first ferns. Press **4** and tap 
 
 Press **4**, walk left under the red apple and jump with **Space** or **fire**. [See how the tree is drawn](examples/35-apple-tree/tree.inc) and [how Pip reaches the fruit](shared/meadow/meadow.h).
 
+## [36 · A taller apple tree](examples/36-canopy/)
+
+Press **4** to see a single crown above the forked trunk. Hold **O** to walk back towards the meadow. [See how the sky gives way to scrolling leaves](examples/36-canopy/canopy.h).
+
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
 2. While signed in to GitHub, download **zx-next-examples** and unzip it. The archive contains all the numbered programs in one folder.
-3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–30 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`. Add `--full-border` for Examples 22–35 to see the surround.
+3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–30 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`. Add `--full-border` for Examples 22–36 to see the surround.
 
 | Example directory | Program |
 | --- | --- |
@@ -231,10 +235,11 @@ Press **4**, walk left under the red apple and jump with **Space** or **fire**. 
 | `33-wood` | `33-wood.nex` |
 | `34-undergrowth` | `34-plants.nex` |
 | `35-apple-tree` | `35-tree.nex` |
+| `36-canopy` | `36-canopy.nex` |
 
 ## Build and run
 
-Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09, 11, 25 and 27, the unit tests in 14–16 and 31–32, the artwork packer and tests in 19–30, and the artwork and tests in 33–35 also need a native C99 compiler (`cc` or set `HOSTCC`).
+Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09, 11, 25 and 27, the unit tests in 14–16 and 31–32, the artwork packer and tests in 19–30, and the artwork and tests in 33–36 also need a native C99 compiler (`cc` or set `HOSTCC`).
 
 Keep [shared/](shared/) alongside `examples/` when building from source. The [shared compiler settings](shared/compiler.mk) make ZSDCC warnings fail the build locally and in CI.
 
@@ -286,6 +291,7 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=33-wood` | Walk from the meadow into the wood |
 | `make run EXAMPLE=34-undergrowth` | Compare the woodland borders with G |
 | `make run EXAMPLE=35-apple-tree` | Jump to pick the apple from a low branch |
+| `make run EXAMPLE=36-canopy` | Switch from fixed sky to scrolling treetops |
 | `make test` | Rebuild all examples, check motion, input, AY writes, stereo audio, DAC transfers and interrupt timing, and compare rendered frames |
 | `make clean` | Remove local build output |
 

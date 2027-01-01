@@ -20,7 +20,7 @@ The distant wood moves at half speed. Drawing the tree there would let the apple
 
 The Copper switches from the fixed sky to the scrolling foreground at picture row 120. The path starts at 192. That leaves **72 pixels**, or nine tile rows.
 
-[The drawing](tree.inc) is nine tiles across as well. It would take 81 patterns to store the full square. [The packer](pack_tree.c) skips empty cells outside the outline, especially beside the trunk. [The Next](plant_tree.h) follows that outline to put the remaining 47 tiles in the lane. They occupy slots 145–191, just after the 17 temporary scrolling tiles. The tree uses no sprite slots.
+[The drawing](tree.inc) is nine tiles across as well. It would take 81 patterns to store the full square. [The packer](../../shared/undergrowth/pack_tree.c) skips empty cells outside the outline, especially beside the trunk. [The Next](../../shared/undergrowth/plant_tree.h) follows that outline to put the remaining 47 tiles in the lane. They occupy slots 145–191, just after the 17 temporary scrolling tiles. The tree uses no sprite slots.
 
 ## Tests
 
