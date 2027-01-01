@@ -306,17 +306,19 @@ docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
   -v "$PWD:/src" ghcr.io/aunitt/zx-next-ci:0.1.3 make test collect
 ```
 
-GitHub Actions runs eight groups in parallel using the same image. To repeat one group locally, use the matching command.
+GitHub Actions runs ten groups in parallel using the same image. To repeat one group locally, use the matching command.
 
 | Examples | Command |
 | --- | --- |
 | 01–13 | `make test TEST_GROUP=basics` |
 | 14–20 | `make test TEST_GROUP=scenery` |
-| 21–25 | `make test TEST_GROUP=integration` |
+| 21–23 | `make test TEST_GROUP=integration` |
+| 24–25 | `make test TEST_GROUP=effects` |
 | 26–28 | `make test TEST_GROUP=game` |
 | 29–31 | `make test TEST_GROUP=movement` |
 | 32 | `make test TEST_GROUP=lane` |
-| 33–34 | `make test TEST_GROUP=woodland` |
+| 33 | `make test TEST_GROUP=woodland` |
+| 34 | `make test TEST_GROUP=undergrowth` |
 | 35 onwards | `make test TEST_GROUP=trees` |
 
 Plain `make test` still runs everything. Append new examples to the [root list](Makefile) and the last group picks them up automatically.
