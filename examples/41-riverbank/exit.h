@@ -29,6 +29,32 @@ static void path_edges(void)
     save("build/edges.bin", limits, sizeof limits);
 }
 
+/* The woodland's dark soil meets the shadow at about row 226.
+   Open the purple strip gradually behind the first clump of reeds.
+   Repeat the soil edge every tile after that so the reed drawings
+   can share tiles, leaving room for the taper. */
+static void reed_bed(void)
+{
+    enum { BED_WIDTH = 40, TAPER = 16, TILE = 8 };
+    static const uint8_t top[TAPER] = {
+        227, 226, 226, 225, 226, 224, 225, 224,
+        223, 224, 222, 223, 221, 219, 222, 221
+    };
+    static const uint8_t base[TILE] = {227, 228, 227, 229, 229, 230, 229, 232};
+    static const uint8_t soil[TILE] = {234, 234, 233, 231, 234, 233, 234, 232};
+    for (int x = 0; x < WIDTH; ++x) {
+        if (x >= BED_WIDTH && x < WIDTH - BED_WIDTH) continue;
+        int bottom = x < TILE ? base[x] : soil[x % TILE];
+        for (int y = 218; y < 234; ++y) {
+            int ink = banks[x][y];
+            if (ink != SHADE && ink != PINE && ink != NIGHT) continue;
+            if (y >= bottom) banks[x][y] = NIGHT;
+            else if (x < TAPER) banks[x][y] = y < top[x] ? SHADE : PINE;
+            else if (ink == NIGHT) banks[x][y] = PINE;
+        }
+    }
+}
+
 static void paint_exit(void)
 {
     enum { FIRST_INK = 40, SHOW_HILLS = 255 };
@@ -41,6 +67,7 @@ static void paint_exit(void)
     }
 
     path_edges();
+    reed_bed();
 
     /* The standalone river has a higher grass line. Continue the
        woodland purple under both rows of pines and leave the reeds,
