@@ -194,13 +194,17 @@ Press **4** to see a single crown above the forked trunk. Hold **O** to walk bac
 
 ## [37 · A fallen log](examples/37-log/)
 
-Press **4**, then hold **P** until Pip stops at the log. Keep holding right and tap **Space**. [See how Pip clears the wood from a standing start](examples/37-log/log.h).
+Press **4**, then hold **P** until Pip stops at the log. Keep holding right and tap **Space**. [See how Pip clears the wood from a standing start](shared/log/log.h).
+
+## [38 · Banking the smaller sprites](examples/38-artwork/)
+
+The log, apple and keycaps look the same. [See where the drawings moved](examples/38-artwork/memory.svg) and how much room that left for the stack.
 
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
 2. While signed in to GitHub, download **zx-next-examples** and unzip it. The archive contains all the numbered programs in one folder.
-3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–30 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`. Add `--full-border` for Examples 22–37 to see the surround.
+3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–30 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`. Add `--full-border` for Examples 22–38 to see the surround.
 
 | Example directory | Program |
 | --- | --- |
@@ -241,10 +245,11 @@ Press **4**, then hold **P** until Pip stops at the log. Keep holding right and 
 | `35-apple-tree` | `35-tree.nex` |
 | `36-canopy` | `36-canopy.nex` |
 | `37-log` | `37-log.nex` |
+| `38-artwork` | `38-art.nex` |
 
 ## Build and run
 
-Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09, 11, 25 and 27, the unit tests in 14–16 and 31–32, the artwork packer and tests in 19–30, and the artwork and tests in 33–37 also need a native C99 compiler (`cc` or set `HOSTCC`).
+Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09, 11, 25 and 27, the unit tests in 14–16 and 31–32, the artwork packer and tests in 19–30, and the artwork and tests in 33–38 also need a native C99 compiler (`cc` or set `HOSTCC`).
 
 Keep [shared/](shared/) alongside `examples/` when building from source. The [shared compiler settings](shared/compiler.mk) make ZSDCC warnings fail the build locally and in CI.
 
@@ -298,6 +303,7 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=35-apple-tree` | Jump to pick the apple from a low branch |
 | `make run EXAMPLE=36-canopy` | Switch from fixed sky to scrolling treetops |
 | `make run EXAMPLE=37-log` | Jump over a fallen log |
+| `make run EXAMPLE=38-artwork` | Load eight more drawings from Pip’s bank |
 | `make test` | Rebuild all examples, check motion, input, AY writes, stereo audio, DAC transfers and interrupt timing, and compare rendered frames |
 | `make clean` | Remove local build output |
 

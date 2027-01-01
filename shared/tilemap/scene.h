@@ -39,9 +39,13 @@ static void setup_trail(void)
     configure_dma();
     use_dma = 1;
     load_group();
+    /* In Example 38 load_group already uploaded these while bank 18
+       was visible, along with the fruit, puffs and fallen log. */
+#ifndef BANKED_PROPS
     load_keycaps();
     load_pattern(SIGN_PATTERN, sign_art);
     load_readout();
+#endif
 #ifndef FIXED_SKY
     ZXN_WRITE_REG(REG_SPRITE_LAYER_SYSTEM,
                   LOW_SLOTS_ON_TOP | RSLS_LAYER_PRIORITY_SUL |

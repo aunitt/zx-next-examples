@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 415" role="img" aria-labelledby="title desc">
+  <title id="title">Eight more drawings in Pip’s bank</title>
+  <desc id="desc">The last 4 KiB below the initial stack pointer in the local build. Moving eight drawings to page 37 increases the gap from 609 to 2,635 bytes. Page 37 still has 1,656 spare bytes.</desc>
+  <rect width="960" height="415" fill="#211534"/>
+  <g font-family="monospace" font-size="19" fill="#fff7dd">
+    <text x="70" y="44" font-size="25" font-weight="bold">Room below the initial stack pointer</text>
+    <text x="890" y="44" text-anchor="end" fill="#cdc0e5">Last 4 KiB</text>
+    <text x="70" y="88">37 · A fallen log</text>
+    <text x="890" y="88" text-anchor="end" fill="#77eadf">609 bytes</text>
+    <rect x="70" y="101" width="698" height="42" fill="#725390"/>
+    <rect x="768" y="101" width="122" height="42" fill="#77eadf"/>
+    <text x="70" y="182">38 · Banking the smaller sprites</text>
+    <text x="890" y="182" text-anchor="end" fill="#77eadf">2,635 bytes</text>
+    <rect x="70" y="195" width="292" height="42" fill="#725390"/>
+    <rect x="362" y="195" width="528" height="42" fill="#77eadf"/>
+    <text x="216" y="223" text-anchor="middle">Resident data</text>
+    <text x="626" y="223" text-anchor="middle" fill="#211534">Room for stack and growth</text>
+    <path d="M70 265H890" stroke="#725390"/>
+    <text x="70" y="308" font-size="24" font-weight="bold">Bank 18 · page 37</text>
+    <text x="890" y="308" text-anchor="end" fill="#cdc0e5">8 KiB</text>
+    <rect x="70" y="324" width="448" height="44" fill="#725390"/>
+    <rect x="518" y="324" width="206" height="44" fill="#ffad5d"/>
+    <rect x="724" y="324" width="166" height="44" fill="#77eadf"/>
+    <g text-anchor="middle">
+      <text x="294" y="353">Rest of Pip</text>
+      <text x="621" y="353" fill="#211534">8 drawings</text>
+      <text x="807" y="353" fill="#211534">Unused</text>
+      <text x="294" y="394">4,480 bytes</text>
+      <text x="621" y="394">2,056 bytes</text>
+      <text x="807" y="394">1,656 bytes</text>
+    </g>
+  </g>
+</svg>
