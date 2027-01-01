@@ -1,0 +1,43 @@
+# Each drawing includes one zero terminator per row for Pip, or one
+# per complete 16x16 picture for the smaller sprites.
+on frame 1 do
+    assert @__BANK_18_size == 12 * 32 * 33 + 8 * 257 "All drawings in bank 18"
+    assert @__BSS_END_tail + 2048 <= @__register_sp "At least 2 KiB before the stack"
+    log "Bytes between static data and initial SP: %u", @__register_sp - @__BSS_END_tail
+end
+
+# Reverse the usual pages to catch a loader that just restores 10 and 11.
+on execute @load_banked_artwork do
+    set nextreg[0x52] = 11
+    set nextreg[0x53] = 10
+    assert mmu[2] == 11 and mmu[3] == 10 "Reversed test pages"
+    snap before
+end
+on execute @load_artwork do
+    assert mmu[2] == 36 and mmu[3] == 37 "Pip in the two mapped pages"
+end
+
+# Only load_pattern reads the eight digit strings. Ignore the packed
+# fox, generated lettering and shadow that also use the sprite port.
+var left = 0
+var count = 0
+log_target patterns "build/patterns.hex"
+on execute @load_pattern do
+    assert mmu[2] == 36 and mmu[3] == 37 "Sprite drawings still mapped"
+    assert left == 0 "Previous upload complete"
+    set left = 256
+    set count = count + 1
+end
+on io_write mask 0xff value 0x5b when left > 0 do
+    assert VALUE < 10 "One decimal palette digit per pixel"
+    log to patterns "%x", VALUE
+    set left = left - 1
+end
+
+# Stop before the scene tries to use the deliberately reversed pages.
+on execute @link_square once do
+    assert count == 8 and left == 0 "Eight complete drawings uploaded"
+    assert changed(before, mmu) == 0 "Original mappings restored"
+    exit 0
+end
+on frame 170 do assert 0 "Sprite loader did not finish" end

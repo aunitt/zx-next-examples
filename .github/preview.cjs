@@ -358,6 +358,7 @@ const examples = [
   ['35 · The first apple tree', '35-apple-tree', appleTree],
   ['36 · A taller apple tree', '36-canopy', canopy],
   ['37 · A fallen log', '37-log', fallenLog],
+  ['38 · Banking the smaller sprites', '38-artwork', fallenLog],
 ]
 
 function screen(directory, [file, label]) {

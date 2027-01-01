@@ -56,6 +56,19 @@ static void show_meadow(void)
     show_glyph(SCORE_SLOT + 8, 290, DIGIT_0 + APPLE_COUNT);
 }
 
+#ifdef BANKED_PROPS
+/* While Pip's bank is still visible, finish the other sprite uploads
+   in their original order. Only read the banked drawings here. */
+static void load_props(void)
+{
+    load_keycaps();
+    load_pattern(SIGN_PATTERN, sign_art);
+    load_readout();
+    load_meadow();
+    load_log();
+}
+#endif
+
 int main(void)
 {
     uint8_t held = 0;
@@ -72,9 +85,11 @@ int main(void)
     ZXN_WRITE_REG(REG_FALLBACK_COLOR, 0);
     prepare_sky();
     setup_trail();
+#ifndef BANKED_PROPS
     load_meadow();
 #ifdef FALLEN_LOG
     load_log();
+#endif
 #endif
 #ifdef WOODLAND
     prepare_wood();
