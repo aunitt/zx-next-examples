@@ -89,6 +89,12 @@ static void mountains(void)
     }
 }
 
+enum { CENTRE_SPAN = 190 };
+static int ripple_ink(int depth)
+{
+    return (depth < 45 ? ROSE : depth < 85 ? PLUM : VIOLET) + noise(3) - 1;
+}
+
 static void water(void)
 {
     /* Invert the skyline. Stretch the disc into broken light towards
@@ -118,10 +124,10 @@ static void water(void)
             scene[(x + BIAS) % WIDTH][y] = colour;
         }
         for (int i = 0; i < 10; ++i) {
-            int x = CENTRE + noise(190) - 95;
+            int x = CENTRE + noise(CENTRE_SPAN) - CENTRE_SPAN / 2;
             int length = 1 + noise(3 + d / 12);
             int colour = abs(x - CENTRE) < width + 7 ? glare - noise(2) :
-                         (d < 45 ? ROSE : d < 85 ? PLUM : VIOLET) + noise(3) - 1;
+                         ripple_ink(d);
             for (int j = 0; j < length; ++j) scene[x + BIAS + j][y] = colour;
         }
         /* Small, disconnected flecks of sunlight on the wave crests. */
@@ -190,6 +196,9 @@ int main(void)
     mountains();
     water();
     shores();
+#ifdef WIDE_RIVER
+    outer_ripples();
+#endif
 #ifdef RIVERBANK
     paint_exit();
 #endif

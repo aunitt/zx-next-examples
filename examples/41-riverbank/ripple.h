@@ -21,7 +21,7 @@ static void path_border(uint16_t camera)
     if (previous == column) return;
     previous = column;
     for (uint8_t row = 0; row < PATH_HEIGHT; ++row) {
-        uint8_t gap = column >= path_limits[row][0] && column <= path_limits[row][1];
+        uint8_t gap = column >= path_limits[row][0] && column <= RIGHT_ORIGIN + path_limits[row][1];
         seek_copper(right_slot[row]);
         ZXN_NEXTREGA(REG_COPPER_DATA, gap ? dusk[SHADE] >> 1 : path_colour(row));
     }

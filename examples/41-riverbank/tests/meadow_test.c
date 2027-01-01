@@ -22,7 +22,7 @@ static void walk(World w)
             assert(turn.fox == w.fox-1 && turn.camera == w.camera);
         }
     }
-    assert(w.camera == LAST_CAMERA && screen_x(w.fox, w.camera) == 90);
+    assert(w.camera == LAST_CAMERA && screen_x(w.fox, w.camera) == LANDING_X);
     for (int i = 0; i < 200; ++i) assert(!move_fox(&w, 1));
     assert(w.fox == LAST_X && w.camera == LAST_CAMERA);
     frames = 0;

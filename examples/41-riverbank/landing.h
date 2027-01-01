@@ -1,14 +1,14 @@
 /* The eleventh screen includes the water and the opposite shore.
-   At path height the near edge is x=102. Leave room for Pip's paws. */
+   Stop Pip just short of the near bank. */
 #include "geometry.h"
 enum {
     WORLD_WIDTH = LANE_COLS * 8, START_FOX = 96,
-    FIRST_X = 16, LAST_X = LAST_CAMERA + 90
+    FIRST_X = 16, LAST_X = LAST_CAMERA + LANDING_X
 };
 
 /* Look ahead a little further every four camera pixels. On those
-   steps only the camera moves. By the river Pip is at x=80 instead
-   of x=208, leaving ten steps to walk with the camera stationary.
+   steps only the camera moves. After 512 pixels (736 in Example 42)
+   Pip is at x=80 (24 in 42), with a short walk left to the bank.
    Undo the same change on the return walk, with room to turn. */
 static int8_t track_bank(World *w, int8_t step)
 {

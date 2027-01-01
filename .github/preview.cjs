@@ -386,6 +386,7 @@ const examples = [
   ['39 · A wren in the meadow', '39-bird', wren],
   ['40 · Sunset on the river', '40-river', river],
   ['41 · Down to the riverbank', '41-riverbank', riverbank],
+  ['42 · A wider river', '42-wide-river', riverbank],
 ]
 
 function screen(directory, [file, label]) {

@@ -1,0 +1,87 @@
+on frame 1 do
+    assert @__BSS_END_tail + 1536 <= @__register_sp "Stack reserve"
+    assert @__BANK_16_size == 8192 + 192 * 32 "Map and path patterns"
+    assert @__BANK_17_size == 192 * 32 + 60 + 36 "Bank patterns and palette"
+end
+# The first 54 pairs are ready before the raster wraps. Finish the
+# rest before the Copper reaches pair 54 on line 81.
+on execute @show_wren when FRAME >= 170 do
+    assert nextreg[0x1e] == 1 or nextreg[0x1f] >= 224 "First batch before line zero"
+end
+var filling = 0
+on execute @finish_bird_frame when FRAME >= 170 do
+    set filling = 1
+    assert mmu[1] == 255 and mmu[2] == 10 and mmu[3] == 11 "Map restored"
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 80 "Before line 80"
+end
+on execute @update_water when filling == 1 do
+    set filling = 2
+    assert mmu[1] == 255 and mmu[2] == 10 "Sample and gain pages restored"
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 81 "Second batch before line 81"
+end
+on execute @wait_for_foothills when filling == 2 do
+    set filling = 0
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 87 "Water before line 87"
+end
+on execute @next_frame when FRAME >= 170 do
+    assert mem16[@copper_bytes] <= 2048 "Copper list fits"
+    assert mem16[@copper_bytes] == 788 + 6 * mem16[@pairs] "Picture and stereo pairs"
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 224 "Ready for the next frame"
+end
+
+# Arrive before the last apple. Force a stereo call across the
+# tile change, another at the scroll wrap, and one on the way back.
+on frame 180 do press "5" for 4 end
+on frame 200 do
+    assert mem16[@world] == 2936 and mem16[@world + 2] == 2816 "Wood exit"
+    screenshot "build/clearing.png"
+    press "p"
+end
+on frame 257 do press "d" for 5 end
+on frame 435 do screenshot "build/approach.png" end
+
+# The right edge passes column 255 while it is still over water.
+# Check all 18 Copper writes there and again on the opposite shore.
+var water_rows = 0
+var land_rows = 0
+on copper move 0x4a when FRAME == 535 and HC_ULA < 256 and CVC >= 160 and CVC < 178 do
+    assert CVC == 160 + water_rows and VALUE == 0x25 "Water beyond column 255"
+    set water_rows = water_rows + 1
+end
+on copper move 0x4a when FRAME == 570 and HC_ULA < 256 and CVC >= 160 and CVC < 178 do
+    assert CVC == 160 + land_rows "Far bank"
+    if land_rows < 2 then assert VALUE == 0xf6 "Pink rim" end
+    if land_rows >= 2 and land_rows < 6 then assert VALUE == 0x96 "Highlight" end
+    if land_rows >= 6 then assert VALUE == 0x52 "Path" end
+    set land_rows = land_rows + 1
+end
+on frame 572 do
+    assert water_rows == 18 and land_rows == 18 "Crossed the full river"
+end
+on frame 560 do press "d" for 4 end
+on frame 640 do
+    assert mem16[@world] == 3232 and mem16[@world + 2] == 3200 "Stop on dry land"
+    assert mem[@meadow] == 1 and mem[@motion] == 0 "Collected and stationary"
+    screenshot "build/bank.png"
+end
+on frame 650 do press "space" for 4 end
+on frame 665 do
+    assert mem16[@jump] > 0 and mem16[@world] == 3232 "Jump stays on the bank"
+    screenshot "build/leap.png"
+end
+on frame 700 do
+    assert mem16[@jump] == 0 and mem16[@world] == 3232 "Land safely"
+    release "p"
+    press "o"
+end
+on frame 930 do screenshot "build/return.png" end
+on frame 1060 do press "d" for 4 end
+on frame 1150 do
+    assert mem16[@world + 2] < 2880 and mem[@meadow] == 1 "Back in wood, apple still collected"
+    release "o"
+end
+on frame 1160 do press "1" for 5 end
+on frame 1180 do
+    assert mem16[@world] == 96 and mem16[@world + 2] == 0 "Home again"
+end
+on frame 1190 do exit 0 end

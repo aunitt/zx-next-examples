@@ -9,14 +9,24 @@ static const uint16_t land[] = {
     0245, 0457, 0764, 0755, 0133, 0653, 0112, 0545
 };
 
+#ifdef WIDE_RIVER
+#include "../42-wide-river/width.h"
+#else
+static const int half_width[2][18] = {
+    {17,25,31,35,38,43,47,50,54,58,61,63,70,77,82,87,96,103},
+    {15,20,24,31,37,40,43,50,55,59,62,66,72,75,80,92,99,106}
+};
+enum {
+    FIELD_EDGE = 72, FLOWER_EDGE = 72, TUFT_EDGE = 72,
+    BLADE_EDGE = 96, RUSH_EDGE = 115,
+    FAR_REEDS = 47, NEAR_REEDS = 95, STEM_COUNT = 6
+};
+#endif
+
 /* The two sides slope out at different rates. Small shelves soften
    the edges and leave enough flat ground for a future landing. */
 static int edge(int d, int side)
 {
-    static const int half_width[2][18] = {
-        {17,25,31,35,38,43,47,50,54,58,61,63,70,77,82,87,96,103},
-        {15,20,24,31,37,40,43,50,55,59,62,66,72,75,80,92,99,106}
-    };
     int i = d / 8, t = d % 8;
     return (half_width[side][i]*(8-t) + half_width[side][i+1]*t) / 8;
 }
@@ -79,26 +89,27 @@ static void shores(void)
 
     /* Repeat tufts and flowers at tile boundaries so they share art. */
     for (int x = 0; x < WIDTH; ++x) {
-        if (abs(x - CENTRE) < 72) continue;
+        int distance = abs(x - CENTRE);
+        if (distance < FIELD_EDGE) continue;
         for (int y = 150; y < 157; ++y)
             banks[x][y] = y < 152 + (x%8)*3%5 ? HEATHER : GRASS;
         if (x%32 == 4) {
             banks[x][167] = banks[x+1][167] = LILAC;
             banks[x+9][161] = TEAL;
         }
-        if (x%32 == 20) {
+        if (distance >= FLOWER_EDGE && x%32 == 20) {
             plant(x, 188, 7, -2, 0);
             banks[x-2][182] = banks[x][182] = PINK;
             banks[x-1][181] = banks[x-1][183] = SUNLIT;
             plant(x+6, 190, 5, 1, 0);
         }
-        if (x%64 == 7) {
+        if (distance >= TUFT_EDGE && x%64 == 7) {
             plant(x, 190, 9, 2, 0);
             banks[x][182] = banks[x+2][182] = LILAC;
             banks[x+1][181] = banks[x+1][183] = PINK;
         }
-        if (x%8 == 2) banks[x][189] = TEAL;
-        if (x%16 == 2 && abs(x - CENTRE) > 96) {
+        if (distance >= TUFT_EDGE && x%8 == 2) banks[x][189] = TEAL;
+        if (x%16 == 2 && distance > BLADE_EDGE) {
             for (int i = 0; i < 12; ++i) {
                 static const int blades[12] = {2, 1, 4, 2, 0, 1, 3, 1, 2, 1, 1, 0};
                 int top = 222 - blades[i];
@@ -109,19 +120,19 @@ static void shores(void)
     }
     /* Little stands of rushes on the near bank. */
     for (int x = 8; x < WIDTH; x += 24) {
-        if (abs(x - CENTRE) < 115) continue;
+        if (abs(x - CENTRE) < RUSH_EDGE) continue;
         plant(x, 240, 15, 2, 0);
         plant(x-3, 239, 10, -3, 0);
         plant(x+4, 239, 8, 2, 0);
     }
     /* Near reeds rise above the water's edge. Leave the path clear. */
     for (int side = -1; side <= 1; side += 2) {
-        int x = CENTRE + side * 47;
+        int x = CENTRE + side * FAR_REEDS;
         plant(x, 165, 14, -side*3, OCHRE);
         plant(x+side*5, 167, 11, side*3, PINK);
         plant(x+side*8, 170, 8, side, 0);
-        x = CENTRE + side * 95;
-        for (int i = 0; i < 6; ++i) {
+        x = CENTRE + side * NEAR_REEDS;
+        for (int i = 0; i < STEM_COUNT; ++i) {
             /* Draw random values separately for a stable order on
                both GCC and Clang. */
             int height = 14 + noise(13);

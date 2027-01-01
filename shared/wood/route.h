@@ -34,7 +34,10 @@ static const World stops_along_lane[] = {
 #else
     {2144, 1984},
 #endif
-#ifdef RIVERBANK
+#ifdef WIDE_RIVER
+    /* The camera starts looking ahead earlier on the wider approach. */
+    {2936, 2816}
+#elif defined(RIVERBANK)
     {2976, 2816}  /* Approach on foot, just before the last apple. */
 #else
     {LAST_X, LAST_CAMERA}
