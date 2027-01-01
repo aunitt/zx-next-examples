@@ -2,7 +2,12 @@
 
 /* Measure upwards from the path in quarters of a pixel. Gravity
    takes one quarter-pixel per frame off our upward speed. */
-enum { LIFT = 18, GRAVITY = 1, APPLE_LIFT = 48 };
+enum { LIFT = 18, GRAVITY = 1 };
+#ifdef APPLE_TREE
+#include "tree.h"
+#else
+enum { APPLE_LIFT = 48 };
+#endif
 
 typedef struct {
     int16_t height;

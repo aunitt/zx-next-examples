@@ -86,7 +86,9 @@ static void draw_item(int16_t centre, const Pickup *state)
         pattern = PUFF_PATTERN + stage;
         scale = SCALE_2X;
     }
-#if defined(JUMPING) && !defined(MULTI_APPLE)
+#ifdef APPLE_TREE
+    if (index == TREE_APPLE) top -= APPLE_LIFT;
+#elif defined(JUMPING) && !defined(MULTI_APPLE)
     top -= APPLE_LIFT;  /* The puff starts at the raised apple too. */
 #endif
     IO_SPRITE_SLOT = slot;
