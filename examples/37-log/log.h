@@ -7,6 +7,14 @@ enum {
     STOP_RIGHT = LOG_X + WOOD_RADIUS + PAW_RADIUS
 };
 
+/* Only a walking step arriving at a face makes a sound. Pushing
+   against it, taking off and sliding back down are all silent. */
+static uint8_t hits_log(uint16_t fox, int8_t step, uint8_t airborne)
+{
+    return !airborne && ((step > 0 && fox == STOP_LEFT - 1) ||
+                         (step < 0 && fox == STOP_RIGHT + 1));
+}
+
 /* Test the proposed one-pixel move after gravity, before moving either
    Pip or the camera. A step ending exactly at a face is allowed. */
 static int8_t log_step(uint16_t fox, int8_t step, Motion *motion, Jump *jump)

@@ -19,6 +19,7 @@ static int8_t leap(World *scene, int8_t input)
     int8_t allowed = log_step(scene->fox, pixel, &motion, &jump);
     if (pixel && !allowed) input = 0;  /* Rest against the log even with a direction held. */
     pixel = allowed;
+    knock_pending = hits_log(scene->fox, pixel, was_airborne || jump.height);
 #endif
     if (jump.height) {
         /* Neither pose is a paw contact, so no footsteps in flight. */
