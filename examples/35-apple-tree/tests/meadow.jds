@@ -1,0 +1,44 @@
+# The foreground must be ready before the Copper reaches the first leaves.
+on execute @finish_bird_frame when FRAME >= 170 do
+    assert mmu[2] == 10 and mmu[3] == 11 "Tile pages restored"
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 80 "Before line 80"
+end
+on frame 180 do press "4" for 5 end
+on frame 205 do screenshot "build/tree.png" end
+on frame 210 do press "o" end
+on frame 322 do release "o" end
+on frame 340 do
+    assert mem16[@world] < 2062 and mem[@meadow] == 0 "Walked under the apple"
+    screenshot "build/passed.png"
+end
+on frame 350 do press "p" end
+on frame 390 do release "p" end
+on frame 404 do
+    assert mem16[@world] >= 2062 and mem16[@world] <= 2082 and mem[@meadow] == 0 "Under the branch"
+    screenshot "build/underneath.png"
+end
+on frame 410 do press "space" for 5 end
+on frame 414 do screenshot "build/jump.png" end
+on frame 425 do
+    assert mem[@meadow] == 1 and mem[@meadow+7] > 0 "Puff from the third apple"
+    screenshot "build/puff.png"
+end
+on frame 458 do
+    assert mem[@meadow] == 1 and mem16[@jump] == 0 "Landed with one apple"
+    screenshot "build/empty.png"
+end
+on frame 465 do press "5" for 5 end
+on frame 490 do press "4" for 5 end
+on frame 512 do
+    assert mem[@meadow] == 1 "Shortcut kept the basket"
+    screenshot "build/return.png"
+end
+on frame 520 do press "r" for 4 end
+on frame 530 do press "p" end
+on frame 660 do screenshot "build/edge.png" end
+on frame 776 do release "p" press "o" end
+on frame 1025 do
+    assert mem[@meadow] == 0 "Reset restored the apple"
+    screenshot "build/back.png"
+end
+on frame 1030 do exit 0 end

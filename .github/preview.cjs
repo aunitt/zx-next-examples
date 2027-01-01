@@ -285,6 +285,18 @@ const plants = [
   ['clearing', 'The last mushrooms by the far fence'],
 ]
 
+const appleTree = [
+  ['tree', 'Shortcut 4 beside the apple tree'],
+  ['passed', 'Walking past leaves the apple in place'],
+  ['underneath', 'Ready to jump'],
+  ['jump', 'Reaching the apple'],
+  ['puff', 'A puff among the leaves'],
+  ['empty', 'Back on the path with one apple'],
+  ['return', 'An empty branch after leaving and returning'],
+  ['edge', 'The restored tree leaving the screen'],
+  ['back', 'Walking back towards the apple'],
+]
+
 const examples = [
   ['01 · Bouncing ball', '01-bouncing-ball', ball],
   ['02 · Walking character', '02-walking-character', walk],
@@ -320,6 +332,7 @@ const examples = [
   ['32 · A longer lane', '32-lane', lane],
   ['33 · Into the wood', '33-wood', wood],
   ['34 · Woodland undergrowth', '34-undergrowth', plants],
+  ['35 · The first apple tree', '35-apple-tree', appleTree],
 ]
 
 function screen(directory, [file, label]) {

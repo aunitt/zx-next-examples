@@ -33,6 +33,10 @@ static void set_tile_scroll(uint16_t tile_x)
     ZXN_WRITE_REG(REG_TILEMAP_OFFSET_X_LSB, (uint8_t)tile_x);
 }
 
+#ifdef APPLE_TREE
+#include "plant_tree.h"
+#endif
+
 static void setup_tilemap(void)
 {
     ZXN_WRITE_REG(REG_ULA_CONTROL, RUC_DISABLE_ULA_OUTPUT);
@@ -57,6 +61,11 @@ static void setup_tilemap(void)
 #ifdef UNDERGROWTH
     /* Copy the plant patterns out of bank 16 before the map replaces them. */
     memcpy(tiles[PLANT_TILE], level, PLANTS * PER_PLANT * TILE_BYTES);
+#ifdef APPLE_TREE
+    /* The tree follows the plants in bank 16. Leave the split tiles free. */
+    memcpy(tiles[TREE_TILE], (uint8_t *)level + PLANTS * PER_PLANT * TILE_BYTES,
+           TREE_TILES * TILE_BYTES);
+#endif
 #endif
     /* Unlike a static C array the page is not cleared by the runtime. */
     memset(level, EMPTY, ROWS * WORLD_COLS);
@@ -64,6 +73,9 @@ static void setup_tilemap(void)
     plant_trail();
 #ifdef FINITE_LANE
     place_landmarks(tiles);
+#endif
+#ifdef APPLE_TREE
+    plant_tree();
 #endif
     build_cabin(tiles);
     fill_map(map);

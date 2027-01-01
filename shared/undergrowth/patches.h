@@ -12,7 +12,11 @@ static const struct {
     {210, LEAVES}, {213, FERN}, {217, SPROUT}, {223, BRAMBLE},
     {230, FERN}, {233, LEAVES}, {240, ROOT}, {243, FERN},
     {247, SPROUT}, {249, BRAMBLE}, {252, FERN}, {254, CAPS},
-    {259, LEAVES}, {263, FERN}, {271, ROOT}, {272, BRAMBLE},
+#ifndef APPLE_TREE
+    /* Leave the space under the apple tree clear in Example 35. */
+    {259, LEAVES}, {263, FERN},
+#endif
+    {271, ROOT}, {272, BRAMBLE},
     {275, LEAVES}, {279, SPROUT}, {283, FERN}, {287, CAPS},
     {291, BRAMBLE}, {294, FERN}, {297, SPROUT}, {301, LEAVES},
     {310, FERN}, {313, BRAMBLE}, {322, CAPS}, {324, LEAVES},

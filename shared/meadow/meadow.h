@@ -2,7 +2,9 @@
 
 /* Each entry keeps the same identity when it scrolls off screen.
    Alternate red and green in walking order from Pip's starting point. */
-#ifdef FINITE_LANE
+#ifdef APPLE_TREE
+static const uint16_t apple_x[] = {184, 836, TREE_COLUMN * CELL_SIZE + STEM_X, 3056};
+#elif defined(FINITE_LANE)
 static const uint16_t apple_x[] = {184, 836, 2072, 3056};
 #else
 static const uint16_t apple_x[] = {204, 294, 380, 92};
@@ -30,7 +32,14 @@ static uint8_t gather(Meadow *m, uint16_t fox, uint8_t height, uint8_t reset)
     for (i = 0; i < APPLE_COUNT; ++i) {
         Pickup *item = &m->apples[i];
         if (item->puff) --item->puff;
+#ifdef APPLE_TREE
+        /* The apple on the branch uses the jump test from Example 29.
+           The other three can still be stepped over in mid-air. */
+        if (!within_reach(fox, apple_x[i])) continue;
+        if (i == TREE_APPLE ? !reaches_apple(height) : height > APPLE_CENTRE) continue;
+#else
         if (height > APPLE_CENTRE || !within_reach(fox, apple_x[i])) continue;
+#endif
 
         /* Ignore R over an apple, even a collected one. Otherwise it
            could instantly reappear, disappear and chime again. */
