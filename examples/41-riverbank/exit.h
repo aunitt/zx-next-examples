@@ -3,6 +3,32 @@
    new sunset through the very same gaps in the leaves. */
 #include "../../shared/wood/layout.h"
 #include "../40-river/waves.h"
+#include "geometry.h"
+
+/* Record where solid ground ends on each path row. The right margin
+   sees these columns in order as the river scrolls into view. */
+static int on_path(int x, int y)
+{
+    int ink = banks[x][y];
+    return ink == SUNLIT || ink == LIP || ink == TRACK;
+}
+
+static void path_edges(void)
+{
+    uint8_t limits[PATH_HEIGHT][2];
+    for (int i = 0; i < PATH_HEIGHT; ++i) {
+        int left = CENTRE, right = CENTRE;
+        /* Include the dark lip of the bank in the gap. Find the
+           painted path itself, including its lighter pebbles. */
+        while (left >= 0 && !on_path(left, PATH + i)) --left;
+        while (right < WIDTH && !on_path(right, PATH + i)) ++right;
+        if (left < 0 || right == WIDTH || right - 1 > UINT8_MAX) abort();
+        limits[i][0] = left + 1;
+        limits[i][1] = right - 1;
+    }
+    save("build/edges.bin", limits, sizeof limits);
+}
+
 static void paint_exit(void)
 {
     enum { FIRST_INK = 40, SHOW_HILLS = 255 };
@@ -12,6 +38,19 @@ static void paint_exit(void)
         snprintf(file, sizeof file, "build/wood%d.bin", i);
         FILE *in = fopen(file, "rb");
         if (!in || fread(trees + i*64, HEIGHT, 64, in) != 64 || fclose(in)) abort();
+    }
+
+    path_edges();
+
+    /* The standalone river has a higher grass line. Continue the
+       woodland purple under both rows of pines and leave the reeds,
+       water and sloping edges untouched. */
+    for (int x = 0; x < WIDTH; ++x) {
+        for (int y = 152; y < 164; ++y) {
+            int ink = banks[x][y];
+            if (ink == GRASS || ink == HEATHER)
+                banks[x][y] = y < 160 + (x%8)*3%5 ? PINE : GRASS;
+        }
     }
 
     /* Extend the left ridge without repeating the sun. Mirror the

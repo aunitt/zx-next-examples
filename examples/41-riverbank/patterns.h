@@ -14,6 +14,8 @@ static void select_patterns(uint16_t camera)
     }
 }
 
+static uint8_t path_limits[PATH_HEIGHT][2];
+
 static void load_path(void)
 {
     uint8_t old = ZXN_READ_MMU2();
@@ -23,6 +25,7 @@ static void load_path(void)
     ZXN_WRITE_REG(REG_PALETTE_INDEX, 40);
     for (uint8_t i = 0; i < 2*30; ++i)
         ZXN_WRITE_REG(REG_PALETTE_VALUE_16, *palette++);
+    memcpy(path_limits, palette, sizeof path_limits);
     ZXN_WRITE_MMU2(LANE_PAGE);
     fill_map(map);
     ZXN_WRITE_MMU2(old);

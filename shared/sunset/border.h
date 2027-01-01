@@ -109,13 +109,23 @@ static void finish_border(void)
     paint(BORDER_INK, dusk[MEADOW]);
 #endif
     path_at(GROUND, RIM);
-#ifndef RIVERBANK
+#ifdef RIVERBANK
+    for (uint8_t i = 0; i < PATH_HEIGHT; ++i) {
+        /* The beam is safely inside the picture. Set the right edge,
+           then restore the next left edge after the visible line. */
+        emit(CU_WAIT(PATH_LINE + i, MID_LINE));
+        right_slot[i] = copper_bytes + 1;
+        move(REG_FALLBACK_COLOR, path_colour(i));
+        emit(CU_WAIT(PATH_LINE + i, HBLANK));
+        move(REG_FALLBACK_COLOR, path_colour(i + 1));
+    }
+#else
     /* T hides the path and exposes Layer 2’s dark band at row 192. */
     move(REG_FALLBACK_COLOR, NIGHT);
-#endif
     path_at(GROUND + 2u, HIGHLIGHT);
     path_at(GROUND + 6u, PATH);
     path_at(GROUND + 18u, SHADE);
+#endif
     path_at(GROUND + 35u, GRASS);
 #ifndef RIVERBANK
     move(REG_PALETTE_CONTROL, RPC_SELECT_TILEMAP_PALETTE_1);

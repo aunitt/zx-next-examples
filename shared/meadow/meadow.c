@@ -176,6 +176,9 @@ int main(void)
         if (camera_step) update_edge(map, tiles, world.camera, view.tile_x, camera_step);
 #endif
         wait_for_foothills();
+#ifdef RIVERBANK
+        path_border(world.camera);
+#endif
         check_audio_keys();
         held = read_controls();
         step = held == RIGHT_HELD ? 1 : held == LEFT_HELD ? -1 : 0;

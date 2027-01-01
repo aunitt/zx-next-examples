@@ -6,6 +6,7 @@ SECTION BANK_16
 SECTION BANK_17
     BINARY "build/bank.bin"
     BINARY "build/dusk.bin"
+    BINARY "build/edges.bin"
 
 ; Five 16 KiB banks of mirrored trees, five of river.
 SECTION BANK_43

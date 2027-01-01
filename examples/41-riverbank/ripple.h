@@ -4,6 +4,29 @@
 enum { STRIPS = 68, FIRST_WAIT = 120 - 32 - 1, WAVE_PAGE = 2*53 };
 uint16_t water_slot[STRIPS];
 
+enum { PATH_LINE = GROUND - 32, MID_LINE = 16 };
+static uint16_t right_slot[PATH_HEIGHT];
+
+static uint8_t path_colour(uint8_t row)
+{
+    return dusk[row < 2 ? RIM : row < 6 ? HIGHLIGHT : row < PATH_HEIGHT ? PATH : SHADE] >> 1;
+}
+
+/* The left edge stays on land. At the right edge, let the path
+   taper away one row at a time, following the two sloping banks. */
+static void path_border(uint16_t camera)
+{
+    static uint16_t previous;
+    uint16_t column = camera > CLEARING ? camera - CLEARING - 1 : 0;
+    if (previous == column) return;
+    previous = column;
+    for (uint8_t row = 0; row < PATH_HEIGHT; ++row) {
+        uint8_t gap = column >= path_limits[row][0] && column <= path_limits[row][1];
+        seek_copper(right_slot[row]);
+        ZXN_NEXTREGA(REG_COPPER_DATA, gap ? dusk[SHADE] >> 1 : path_colour(row));
+    }
+}
+
 static void water_before(uint16_t line)
 {
     static uint8_t strip;

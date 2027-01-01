@@ -1,7 +1,7 @@
 on frame 1 do
     assert @__BSS_END_tail + 1536 <= @__register_sp "Stack reserve"
     assert @__BANK_16_size == 8192 + 192 * 32 "Map and path patterns"
-    assert @__BANK_17_size == 192 * 32 + 60 "Bank patterns and palette"
+    assert @__BANK_17_size == 192 * 32 + 60 + 36 "Bank patterns and palette"
 end
 # The first 54 pairs are ready before the raster wraps. Finish the
 # rest before the Copper reaches pair 54 on line 81.
@@ -24,7 +24,8 @@ on execute @wait_for_foothills when filling == 2 do
     assert nextreg[0x1e] == 0 and nextreg[0x1f] < 87 "Water before line 87"
 end
 on execute @next_frame when FRAME >= 170 do
-    assert mem16[@copper_bytes] == 700 + 6 * mem16[@pairs] "Picture and stereo pairs"
+    assert mem16[@copper_bytes] <= 2048 "Copper list fits"
+    assert mem16[@copper_bytes] == 788 + 6 * mem16[@pairs] "Picture and stereo pairs"
     assert nextreg[0x1e] == 0 and nextreg[0x1f] < 224 "Ready for the next frame"
 end
 
@@ -37,7 +38,27 @@ on frame 200 do
     press "p"
 end
 on frame 257 do press "d" for 5 end
+# JNEXT 1.5.46 renders a single fallback colour across a line. Check
+# the actual Copper writes while the right edge is over the water.
+var right_rows = 0
+var left_rows = 0
+on copper move 0x4a when FRAME == 435 and CVC >= 159 and CVC < 178 do
+    if HC_ULA < 256 then
+        assert CVC == 160 + right_rows and VALUE == 0x25 "Dark right margin"
+        set right_rows = right_rows + 1
+    end
+    if HC_ULA >= 320 and CVC < 177 then
+        assert CVC == 159 + left_rows "Next left margin after horizontal blank starts"
+        if left_rows < 2 then assert VALUE == 0xf6 "Pink rim" end
+        if left_rows >= 2 and left_rows < 6 then assert VALUE == 0x96 "Highlight" end
+        if left_rows >= 6 then assert VALUE == 0x52 "Path" end
+        set left_rows = left_rows + 1
+    end
+end
 on frame 435 do screenshot "build/approach.png" end
+on frame 437 do
+    assert right_rows == 18 and left_rows == 18 "Both path margins"
+end
 on frame 560 do press "d" for 4 end
 on frame 640 do
     assert mem16[@world] == 3290 and mem16[@world + 2] == 3200 "Stop on dry land"

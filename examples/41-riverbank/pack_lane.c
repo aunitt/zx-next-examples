@@ -113,15 +113,12 @@ int main(void)
     plant_tree();
     build_cabin(original);
 
-    /* Thin out the undergrowth. Step the verge up in two stages
-       so the river grass starts before the first pine. Index 123 is
-       free between the last plant and the temporary edge tiles. */
-    enum { LOW_GRASS = PLANT_TILE + PLANTS * PER_PLANT };
-    memcpy(original[LOW_GRASS], shore[river[FOREST_ROW][0]], TILE_BYTES);
+    /* Clear the last plants without raising the purple verge. Keep
+       the same FOREST and VERGE rows all the way to the river. */
     for (int x = CHANGE; x < SHORE; ++x) {
         for (int y = 0; y < FOREST_ROW - FIRST_ROW; ++y) level[y][x] = EMPTY;
-        level[FOREST_ROW - FIRST_ROW][x] = x < SHORE - 12 ? FOREST : x < SHORE - 7 ? VERGE : LOW_GRASS;
-        level[FOREST_ROW - FIRST_ROW+1][x] = x < SHORE - 12 ? VERGE : FIELD;
+        level[FOREST_ROW - FIRST_ROW][x] = FOREST;
+        level[FOREST_ROW - FIRST_ROW+1][x] = VERGE;
         level[PATH_ROW - FIRST_ROW-3][x] = FIELD;
         level[PATH_ROW - FIRST_ROW-2][x] = FIELD;
         level[PATH_ROW - FIRST_ROW-1][x] = x%4 == 2 ? TUFT : FIELD;

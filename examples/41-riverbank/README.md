@@ -22,9 +22,19 @@ The scenery behind Pip normally scrolls one pixel for every two camera pixels. A
 
 ## How do the tiles change without a cut?
 
-The 440-column lane needs 7,480 bytes for the 17 rows below the sky. [The build](pack_lane.c) prepares this map and two sets of tiles. It packs one screen of grass and path **first** so the same 14 tile numbers draw it in either set. The rest of the slots can hold different drawings.
+The 440-column lane needs 7,480 bytes for the 17 rows below the sky. [The build](pack_lane.c) prepares this map and two sets of tiles. It packs one screen of grass and path **first** so the same 13 tile numbers draw it in either set. The rest of the slots can hold different drawings.
 
 At camera position 2,880 only that common screen is visible. As Pip leaves it, [DMA copies 6 KiB](patterns.h) of patterns for the next stretch. Only unused drawings change. The reverse walk uses the same trick. The map and path patterns occupy bank 16. Bank 17 holds the riverbank patterns and colours.
+
+## Why does the path disappear from only one border?
+
+The grass in the standalone river scene starts a tile higher than the woodland grass. [The painter](exit.h) carries the purple strip under the pines on both banks so the first solid grass row stays at 164. The grass and the two blue bands of the path use the same two blue bits as the border.
+
+The left margin stays on land. The right margin passes over water. For each of the 18 path rows, the painter records the first and last columns of the gap, including the dark lip. These 36 bytes follow the palette in bank 17.
+
+[The Copper](../../shared/sunset/border.h) changes the fallback colour halfway across each of those rows, safely behind the picture. [The CPU](ripple.h) sets the right-hand colour to dark blue when the last visible column falls in the gap. After the right margin the Copper restores the next row's left colour. This follows the slope in both directions.
+
+JNEXT 1.5.46 displays one fallback colour per scanline, so its screenshots show both margins dark while the river passes the right edge. [The test](tests/meadow.jds) also checks the timing and colours of all 36 Copper writes on the approach. On a Next, look for a continuous path on the left.
 
 ## Keeping the water and the sound in step
 
@@ -34,10 +44,12 @@ The screen wraps horizontally. When the water first appears on the right, lookin
 
 | Copper instructions | 50 Hz | 60 Hz |
 | --- | ---: | ---: |
-| Sky, tile split and border | 146 | 146 |
+| Sky, tile split and border | 190 | 190 |
 | 68 water strips, each with a WAIT and two MOVEs | 204 | 204 |
 | Stereo bird samples, three instructions per pair | 621 | 528 |
-| **Total out of 1,024** | **971** | **878** |
+| **Total out of 1,024** | **1,015** | **922** |
+
+The two sky inks are consecutive, so the palette auto-increment saves 13 instructions. Nine path rows reuse the water's horizontal blank wait. On a 312-line display one extra stereo pair brings the total to 1,018.
 
 The line interrupt wakes the CPU after the picture. It refills the first 54 stereo pairs before raster line zero, then the rest before line 81. [Two short assembly loops](crossing.asm) write samples in batches and patch the ripple offsets before the water starts on line 88. Banks 43–47 hold the mirrored exit, 48–52 the river and 53–54 the precomputed wave offsets.
 

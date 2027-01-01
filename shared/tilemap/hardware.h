@@ -14,6 +14,14 @@ static void tile_palette(void)
     ZXN_WRITE_REG(REG_PALETTE_CONTROL, RPC_SELECT_TILEMAP_PALETTE_0);
     ZXN_WRITE_REG(REG_PALETTE_INDEX, 1);
     for (i = SUN; i <= RIM; ++i) {
+#ifdef RIVERBANK
+        /* The fallback border has two blue bits. Use the same
+           precision for the three light bands that meet it. */
+        if (i == MEADOW || i == PATH || i == HIGHLIGHT) {
+            ZXN_WRITE_REG(REG_PALETTE_VALUE_8, dusk[i] >> 1);
+            continue;
+        }
+#endif
         ZXN_WRITE_REG(REG_PALETTE_VALUE_16, dusk[i] >> 1);
         ZXN_WRITE_REG(REG_PALETTE_VALUE_16, dusk[i] & 1);
     }
