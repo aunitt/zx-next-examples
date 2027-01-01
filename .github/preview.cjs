@@ -336,6 +336,14 @@ const river = [
   ['broad', 'Eight broad bands with B'],
 ]
 
+const riverbank = [
+  ['clearing', 'Out of the wood with shortcut 5'],
+  ['approach', 'The sunset and reflection enter together'],
+  ['bank', 'Pip stops at the water'],
+  ['leap', 'A jump on the near bank'],
+  ['return', 'Back towards the wood'],
+]
+
 const examples = [
   ['01 · Bouncing ball', '01-bouncing-ball', ball],
   ['02 · Walking character', '02-walking-character', walk],
@@ -377,6 +385,7 @@ const examples = [
   ['38 · Banking the smaller sprites', '38-artwork', fallenLog],
   ['39 · A wren in the meadow', '39-bird', wren],
   ['40 · Sunset on the river', '40-river', river],
+  ['41 · Down to the riverbank', '41-riverbank', riverbank],
 ]
 
 function screen(directory, [file, label]) {

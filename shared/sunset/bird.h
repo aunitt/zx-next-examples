@@ -29,6 +29,14 @@ static void init_bird(uint16_t height)
     lines = height;
 #ifdef POSITIONAL_BIRD
     pairs = (height * 2 + 1) / 3;
+#ifdef RIVERBANK
+    /* A 312-line frame uses 1,018 words. Never wrap the list on
+       a timing with more samples than we have room for. */
+    if (394 + 3 * pairs > 1024) {
+        puts("Unsupported river frame height");
+        for (;;) {}
+    }
+#endif
     ZXN_WRITE_REG(LEFT_DAC, SILENT);
     ZXN_WRITE_REG(RIGHT_DAC, SILENT);
 #endif
@@ -44,6 +52,10 @@ static void seek_copper(uint16_t address)
     ZXN_NEXTREGA(REG_COPPER_CONTROL_H, RCCH_COPPER_RUN_VBI | (address >> 8));
     ZXN_NEXTREGA(REG_COPPER_CONTROL_L, (uint8_t)address);
 }
+
+#ifdef RIVERBANK
+#include "ripple.h"
+#endif
 
 /* During setup, merge the DAC writes with the original sunset.
    CU_WAIT stores the low eight line bits in the second byte and the
@@ -72,13 +84,29 @@ static void emit(uint16_t instruction)
             /* Both waits (X=8 and X=36) precede the picture at X=40.
                The last WAIT in the program is a stop, not a scanline. */
             uint16_t limit = instruction == CU_STOP ? pairs : ((line + 1) * 2 + 2) / 3;
+#ifdef RIVERBANK
+            /* The right path margin changes at X=16. A sample at
+               X=36 and the water at X=40 still belong after it. */
+            uint8_t middle = instruction == CU_WAIT(line, MID_LINE);
+            if (middle && line % 3 == 1) --limit;
+#endif
             while (added < limit) {
+#ifdef RIVERBANK
+                water_before(added + added / 2);
+#endif
                 write_copper(CU_WAIT(added + added / 2, (added & 1) ? 36 : SAMPLE_X));
                 sound_slot[added++] = copper_bytes + 3;
                 write_copper(CU_MOVE(LEFT_DAC, SILENT));
                 write_copper(CU_MOVE(RIGHT_DAC, SILENT));
                 copper_bytes += 6;
             }
+#ifdef RIVERBANK
+            water_before(middle ? line : line + 1);
+            /* On alternate path rows the last ripple WAIT has
+               already taken us to horizontal blank. */
+            if (!middle && line >= PATH_LINE && line < PATH_LINE + PATH_HEIGHT && (line & 1))
+                return;
+#endif
 #else
             while (added <= line) {
                 /* Sound at X=8 precedes any colour changes at X=40.

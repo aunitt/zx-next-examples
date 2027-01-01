@@ -6,12 +6,20 @@ enum {
     SPARE_BANK = 38, BLOCK = 16
 };
 
+#ifdef RIVERBANK
+#include "channel.h"
+#endif
+
 /* Each source page holds 32 columns. Only the deep wood repeats
    once we leave the meadow. */
 static uint16_t source_column(uint16_t x)
 {
     if (x < ENTRANCE)
         return HILLS_PAGE * 32 + (x < PANORAMA_WIDTH ? x : x - PANORAMA_WIDTH);
+#ifdef RIVERBANK
+    if (x >= CLEARING / 2)
+        return EXIT_PAGE * 32 + x - CLEARING / 2;
+#endif
     if (x >= TREES_START)
         return WOOD_PAGE * 32 + JOIN_WIDTH + (x - TREES_START) % WOOD_WIDTH;
     return WOOD_PAGE * 32 + x - ENTRANCE;
@@ -26,7 +34,11 @@ static const World stops_along_lane[] = {
 #else
     {2144, 1984},
 #endif
+#ifdef RIVERBANK
+    {2976, 2816}  /* Approach on foot, just before the last apple. */
+#else
     {LAST_X, LAST_CAMERA}
+#endif
 };
 
 /* A shift to the right reuses the old left column for the new

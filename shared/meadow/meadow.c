@@ -104,6 +104,10 @@ int main(void)
 #ifdef TALL_WOOD
     memcpy(SAVED_SKY, map, SKY_BYTES);
 #endif
+#ifdef RIVERBANK
+    select_patterns(0);
+    load_panels();
+#endif
     setup_copper();
     start_background_music();
     next_frame();
@@ -151,6 +155,9 @@ int main(void)
            now, before filling the rest of the Copper audio. Waiting for
            that audio first can miss the first pines at raster line 88. */
 #ifdef WOODLAND
+#ifdef RIVERBANK
+        if (trip == ARRIVING) select_patterns(world.camera);
+#endif
         if (trip == ARRIVING) refill_map();
 #endif
         if (camera_step) {
@@ -162,16 +169,28 @@ int main(void)
 #endif
         wait_for_sky();
         finish_bird_frame();
+#ifdef RIVERBANK
+        update_water();
+#endif
 #ifndef FINITE_LANE
         if (camera_step) update_edge(map, tiles, world.camera, view.tile_x, camera_step);
 #endif
         wait_for_foothills();
+#ifdef RIVERBANK
+        path_border(world.camera);
+#endif
         check_audio_keys();
         held = read_controls();
         step = held == RIGHT_HELD ? 1 : held == LEFT_HELD ? -1 : 0;
 #ifdef WOODLAND
         trip = travel();
         camera_step = trip ? 0 : leap(&world, step);
+#ifdef RIVERBANK
+        /* Only common tiles are visible as we leave the clearing.
+           Change the unused patterns now, away from the DAC refill. */
+        if (camera_step && world.camera - camera_step == CLEARING)
+            select_patterns(world.camera);
+#endif
         follow_lane(camera_step);
         uint16_t camera = trip == ARRIVING ? stops_along_lane[destination].camera : world.camera;
         shade_border(camera);
@@ -180,6 +199,10 @@ int main(void)
 #endif
         next_frame();
         if (trip == ARRIVING) arrive();
+#ifdef RIVERBANK
+        /* The last row of water is now safely behind the beam. */
+        finish_scroll();
+#endif
 #else
         camera_step = leap(&world, step);
         full_speed = in_key_pressed(IN_KEY_SCANCODE_f) != 0;

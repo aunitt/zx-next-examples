@@ -9,6 +9,10 @@ Gains gains;
 uint8_t pair_sample;
 extern void write_pair(uint16_t address) __z88dk_fastcall;
 
+#ifdef RIVERBANK
+#include "burst.h"
+#endif
+
 static void fill_pairs(uint8_t first, uint8_t end)
 {
     uint8_t old1, old2;
@@ -19,11 +23,15 @@ static void fill_pairs(uint8_t first, uint8_t end)
     old2 = ZXN_READ_MMU2();
     ZXN_WRITE_MMU1(BIRD_PAGE);
     ZXN_WRITE_MMU2(BIRD_PAGE + 1);
+#ifdef RIVERBANK
+    refill(first, end);
+#else
     for (uint8_t i = first; i < end; ++i) {
         pair_sample = played < stop_at ? *(const uint8_t *)(WINDOW + played) : SILENT;
         ++played;
         write_pair(sound_slot[i]);
     }
+#endif
     ZXN_WRITE_MMU2(old2);
     ZXN_WRITE_MMU1(old1);
 }

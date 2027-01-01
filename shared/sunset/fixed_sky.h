@@ -57,11 +57,26 @@ static void forest_moves(uint16_t tile_x, uint8_t control)
 #endif
 }
 
-/* Each gradient stop uses a WAIT and two three-MOVE palette writes.
+#ifdef RIVERBANK
+/* Palette writes advance the index automatically. SKY_INK and
+   MIX_INK are neighbours, so save one MOVE per pair for the path. */
+static void paint_pair(uint8_t i)
+{
+    paint(SKY_INK, stops[i].rgb);
+    move(REG_PALETTE_VALUE_16, stops[i + 1].rgb >> 1);
+    move(REG_PALETTE_VALUE_16, stops[i + 1].rgb & 1);
+}
+#endif
+
+/* Each gradient stop uses a WAIT and two palette writes.
    The split adds another WAIT and two MOVEs before the scroll values.
    All instructions occupy two bytes. */
 enum {
+#ifdef RIVERBANK
+    GRADIENT_WORDS = (INTERVALS - FIRST_CHANGE) * (1 + 5),
+#else
     GRADIENT_WORDS = (INTERVALS - FIRST_CHANGE) * (1 + 2 * 3),
+#endif
     FOREST_ADDRESS = 2 * (GRADIENT_WORDS + BORDER_WORDS + 3)
 };
 
@@ -81,8 +96,12 @@ static void setup_copper(void)
         band = border_until(band, stops[i].y);
 #endif
         emit(CU_WAIT(stops[i].y - TOP_BORDER - 1, HBLANK));
+#ifdef RIVERBANK
+        paint_pair(i);
+#else
         paint(SKY_INK, stops[i].rgb);
         paint(MIX_INK, stops[i + 1].rgb);
+#endif
     }
 
 #ifdef SUNSET_BORDER
@@ -98,8 +117,12 @@ static void setup_copper(void)
 
     /* Palette 1 is now off screen. Restore its first pair below the
        top border for the next pass. Vertical blank restarts the list. */
+#ifdef RIVERBANK
+    paint_pair(FIRST_CHANGE - 1);
+#else
     paint(SKY_INK, stops[FIRST_CHANGE - 1].rgb);
     paint(MIX_INK, stops[FIRST_CHANGE].rgb);
+#endif
 #ifdef SUNSET_BORDER
     finish_border();
 #endif

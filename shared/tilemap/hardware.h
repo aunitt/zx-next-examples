@@ -14,6 +14,14 @@ static void tile_palette(void)
     ZXN_WRITE_REG(REG_PALETTE_CONTROL, RPC_SELECT_TILEMAP_PALETTE_0);
     ZXN_WRITE_REG(REG_PALETTE_INDEX, 1);
     for (i = SUN; i <= RIM; ++i) {
+#ifdef RIVERBANK
+        /* The fallback border has two blue bits. Use the same
+           precision for the three light bands that meet it. */
+        if (i == MEADOW || i == PATH || i == HIGHLIGHT) {
+            ZXN_WRITE_REG(REG_PALETTE_VALUE_8, dusk[i] >> 1);
+            continue;
+        }
+#endif
         ZXN_WRITE_REG(REG_PALETTE_VALUE_16, dusk[i] >> 1);
         ZXN_WRITE_REG(REG_PALETTE_VALUE_16, dusk[i] & 1);
     }
@@ -33,7 +41,9 @@ static void set_tile_scroll(uint16_t tile_x)
     ZXN_WRITE_REG(REG_TILEMAP_OFFSET_X_LSB, (uint8_t)tile_x);
 }
 
-#ifdef APPLE_TREE
+#ifdef RIVERBANK
+#include "patterns.h"
+#elif defined(APPLE_TREE)
 #include "plant_tree.h"
 #endif
 
@@ -54,6 +64,9 @@ static void setup_tilemap(void)
     tile_palette();
 
     memset(map, EMPTY, MAP_ROWS * MAP_COLS);
+#ifdef RIVERBANK
+    load_path();
+#else
     load_tiles(tiles);
 #ifdef FINITE_LANE
     uint8_t previous = ZXN_READ_MMU2();
@@ -81,6 +94,7 @@ static void setup_tilemap(void)
     fill_map(map);
 #ifdef FINITE_LANE
     ZXN_WRITE_MMU2(previous);
+#endif
 #endif
 #ifndef FIXED_SKY
     ZXN_WRITE_REG(REG_TILEMAP_CONTROL, SHOW_TILES);

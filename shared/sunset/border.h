@@ -59,7 +59,13 @@ static void forest_border(uint8_t tiles)
        solid meadow row. T hides the tiles, so turn off the ULA too
        in that case to reveal the mountains behind them. */
     emit(CU_WAIT(164 - TOP_BORDER - 1, HBLANK));
+#ifdef RIVERBANK
+    /* ULA paper would also cover the river wherever the tiles are
+       transparent. Keep it off and colour the margins directly. */
+    move(REG_FALLBACK_COLOR, tiles ? dusk[MEADOW] >> 1 : NIGHT);
+#else
     move(REG_ULA_CONTROL, tiles ? 0 : RUC_DISABLE_ULA_OUTPUT);
+#endif
 }
 
 /* Raster line zero is picture row 32. Rows 0 to 31 use the last
@@ -83,7 +89,11 @@ static uint16_t frame_lines(void)
 static void path_at(uint16_t y, uint8_t ink)
 {
     emit(CU_WAIT(y - TOP_BORDER - 1, HBLANK));
+#ifdef RIVERBANK
+    move(REG_FALLBACK_COLOR, dusk[ink] >> 1);
+#else
     paint(BORDER_INK, dusk[ink]);
+#endif
 }
 
 static void finish_border(void)
@@ -94,21 +104,41 @@ static void finish_border(void)
     /* The DAC list must cover exactly the same raster as the border. */
     init_bird(height);
 #endif
+#ifndef RIVERBANK
     move(REG_PALETTE_CONTROL, RPC_SELECT_ULA_PALETTE_0);
     paint(BORDER_INK, dusk[MEADOW]);
+#endif
     path_at(GROUND, RIM);
+#ifdef RIVERBANK
+    for (uint8_t i = 0; i < PATH_HEIGHT; ++i) {
+        /* The beam is safely inside the picture. Set the right edge,
+           then restore the next left edge after the visible line. */
+        emit(CU_WAIT(PATH_LINE + i, MID_LINE));
+        right_slot[i] = copper_bytes + 1;
+        move(REG_FALLBACK_COLOR, path_colour(i));
+        emit(CU_WAIT(PATH_LINE + i, HBLANK));
+        move(REG_FALLBACK_COLOR, path_colour(i + 1));
+    }
+#else
     /* T hides the path and exposes Layer 2’s dark band at row 192. */
     move(REG_FALLBACK_COLOR, NIGHT);
     path_at(GROUND + 2u, HIGHLIGHT);
     path_at(GROUND + 6u, PATH);
     path_at(GROUND + 18u, SHADE);
+#endif
     path_at(GROUND + 35u, GRASS);
+#ifndef RIVERBANK
     move(REG_PALETTE_CONTROL, RPC_SELECT_TILEMAP_PALETTE_1);
+#endif
 
     /* The 50 Hz HDMI window includes 16 rows above the picture.
        Switch back to the night colour before the first of those rows. */
     emit(CU_WAIT(top - 16 - 1, HBLANK));
+#ifdef RIVERBANK
+    move(REG_FALLBACK_COLOR, NIGHT);
+#else
     move(REG_ULA_CONTROL, RUC_DISABLE_ULA_OUTPUT);
+#endif
     sky_border_at(top + 8, 0x45);
     sky_border_at(top + 24, 0x65);
 }
