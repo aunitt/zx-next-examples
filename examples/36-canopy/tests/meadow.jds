@@ -1,0 +1,42 @@
+# Finish the lower edge before the Copper split, even during birdsong.
+on execute @finish_bird_frame when FRAME >= 170 do
+    assert mmu[2] == 10 and mmu[3] == 11 "Tile pages restored"
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 80 "Before line 80"
+end
+# Prepare the upper edge after the split and before the frame interrupt.
+on execute @next_frame when FRAME >= 170 do
+    assert mmu[1] == 255 and mmu[2] == 10 and mmu[3] == 11 "Canopy pages restored"
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 224 "Ready for the next frame"
+end
+
+on frame 180 do press "4" for 5 end
+on frame 205 do screenshot "build/tree.png" end
+on frame 210 do press "o" end
+on frame 260 do press "d" for 4 end
+on frame 330 do screenshot "build/passed.png" end
+on frame 460 do screenshot "build/edge.png" end
+on frame 600 do assert mem[@in_wood] == 1 "Still scrolling the upper rows" end
+on frame 630 do
+    assert mem[@in_wood] == 0 and mem[@meadow] == 0 "Sky restored after walking under the apple"
+end
+on frame 662 do release "o" press "p" end
+on frame 798 do assert mem[@in_wood] == 0 "Sky until the wood covers it" end
+on frame 830 do assert mem[@in_wood] == 1 "Back in the wood on foot" end
+on frame 960 do screenshot "build/entering.png" end
+on frame 1080 do release "p" end
+on frame 1090 do screenshot "build/back.png" end
+on frame 1100 do press "1" for 5 end
+on frame 1125 do
+    assert mem[@in_wood] == 0 "Shortcut restores the fixed sky"
+    screenshot "build/sky.png"
+end
+on frame 1130 do press "4" for 5 end
+on frame 1150 do press "o" end
+on frame 1222 do release "o" end
+on frame 1235 do screenshot "build/branch.png" end
+on frame 1240 do press "space" for 5 end
+on frame 1255 do
+    assert mem[@meadow] == 1 and mem[@meadow+7] > 0 "Puff from the third apple"
+    screenshot "build/puff.png"
+end
+on frame 1260 do exit 0 end

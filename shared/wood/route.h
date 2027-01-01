@@ -20,7 +20,13 @@ static uint16_t source_column(uint16_t x)
 /* Camera positions divisible by 32 start on both an 8-pixel tile
    and a 16-column DMA block. Keep Pip clear of the four apples. */
 static const World stops_along_lane[] = {
-    {START_FOX, 0}, {736, 576}, {1376, 1216}, {2144, 1984}, {LAST_X, LAST_CAMERA}
+    {START_FOX, 0}, {736, 576}, {1376, 1216},
+#ifdef TALL_WOOD
+    {2368, 2208},  /* Leave room to switch away from the sky before the tree. */
+#else
+    {2144, 1984},
+#endif
+    {LAST_X, LAST_CAMERA}
 };
 
 /* A shift to the right reuses the old left column for the new
