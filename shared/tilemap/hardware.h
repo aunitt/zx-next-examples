@@ -33,7 +33,9 @@ static void set_tile_scroll(uint16_t tile_x)
     ZXN_WRITE_REG(REG_TILEMAP_OFFSET_X_LSB, (uint8_t)tile_x);
 }
 
-#ifdef APPLE_TREE
+#ifdef RIVERBANK
+#include "patterns.h"
+#elif defined(APPLE_TREE)
 #include "plant_tree.h"
 #endif
 
@@ -54,6 +56,9 @@ static void setup_tilemap(void)
     tile_palette();
 
     memset(map, EMPTY, MAP_ROWS * MAP_COLS);
+#ifdef RIVERBANK
+    load_path();
+#else
     load_tiles(tiles);
 #ifdef FINITE_LANE
     uint8_t previous = ZXN_READ_MMU2();
@@ -81,6 +86,7 @@ static void setup_tilemap(void)
     fill_map(map);
 #ifdef FINITE_LANE
     ZXN_WRITE_MMU2(previous);
+#endif
 #endif
 #ifndef FIXED_SKY
     ZXN_WRITE_REG(REG_TILEMAP_CONTROL, SHOW_TILES);

@@ -9,7 +9,12 @@ static const char *const art[] = {
 #include "crown.inc"
 };
 
-enum { LANE_COLS = 400, TILE_SIZE = 32 };
+#ifdef RIVERBANK
+#include "geometry.h"
+#else
+enum { LANE_COLS = 400 };
+#endif
+enum { TILE_SIZE = 32 };
 static uint8_t page[8192];
 
 int main(void)

@@ -7,5 +7,5 @@ all: canopy
 .PHONY: canopy
 canopy:
 	mkdir -p build
-	$(HOSTCC) -std=c99 -Wall -Wextra -Werror $(LANE_FLAGS) $(CANOPY)/pack_canopy.c -o build/pack_canopy
+	$(HOSTCC) -std=c99 -Wall -Wextra -Werror $(CANOPY_FLAGS) $(LANE_FLAGS) $(CANOPY)/pack_canopy.c -o build/pack_canopy
 	build/pack_canopy

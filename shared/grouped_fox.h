@@ -19,12 +19,7 @@ enum {
     UNIFIED = 0x20, RELATIVE = 0x40, PATTERN_OFFSET = 0x01
 };
 
-static uint8_t palette_index(char c)
-{
-    if (c == '.') return 0;
-    if (c <= '9') return c - '0';
-    return c - 'A' + 10;
-}
+#include "palette_index.h"
 
 #ifdef FOUR_BIT_FOX
 #include "packed.h"

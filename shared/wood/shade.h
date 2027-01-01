@@ -48,6 +48,11 @@ static void shade_border(uint16_t camera)
     static uint8_t previous;
     /* The first tall oak enters around camera 1024. Fade over
        768 pixels, rounding to the nearest of eight 96-pixel steps. */
+#ifdef RIVERBANK
+    /* Reverse the border fade as the mirrored canopy opens. */
+    if (camera > CLEARING - 768)
+        camera = camera >= CLEARING ? 0 : 1024 + CLEARING - camera;
+#endif
     uint8_t step = camera <= 1024 ? 0 : camera >= 1792 ? SHADES :
                    (camera - 1024 + 48) / 96;
 #ifdef UNDERGROWTH

@@ -180,12 +180,19 @@ static void pack_tiles(void)
     save("build/tiles.bin", tiles, sizeof tiles);
 }
 
+#ifdef RIVERBANK
+#include "../41-riverbank/exit.h"
+#endif
+
 int main(void)
 {
     sunset();
     mountains();
     water();
     shores();
+#ifdef RIVERBANK
+    paint_exit();
+#endif
     pack_tiles();
     palette("build/dusk.bin", colours, CREAM + 1);
     palette("build/land.bin", land, 16);

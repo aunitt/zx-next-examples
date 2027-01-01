@@ -47,8 +47,28 @@ static void prepare_wood(void)
     ZXN_WRITE_MMU2(old2);
 }
 
+#ifdef RIVERBANK
+/* Wait until the reflection, including its last column, has been
+   shown before reusing the edge of the ring. */
+static uint16_t source, target;
+static void finish_scroll(void)
+{
+    if (source) copy_columns(source, active_bank, target, SCENE_HEIGHT);
+    set_scroll();  /* Clear the last ripple even when standing still. */
+}
+#endif
+
 static void follow_lane(int8_t step)
 {
+#ifdef RIVERBANK
+    uint16_t left = landscape_x(world.camera);
+    uint8_t fast = step > 0 ? world.camera > CLEARING : world.camera >= CLEARING;
+    source = 0;
+    if (advance_layers(&view, step, fast)) {
+        source = source_column(entering_column(left, step));
+        target = edge_slot(&scroll_x, step);
+    }
+#else
     uint16_t left = world.camera / 2;
     /* Reuse the half-speed timing from Example 16. The source
        now depends on absolute position, even when we retrace a step. */
@@ -56,6 +76,7 @@ static void follow_lane(int8_t step)
     copy_columns(source_column(entering_column(left, step)), active_bank,
                  edge_slot(&scroll_x, step), SCENE_HEIGHT);
     set_scroll();
+#endif
 }
 
 /* 1..5 are on the same active-low keyboard row. Caps+5 is cursor
@@ -83,7 +104,11 @@ static uint8_t travel(void)
        the Copper sample stream needs to stop while we change places. */
     for (uint8_t i = 0; i < 2; ++i) {
         uint16_t slot = (VIEW_WIDTH / BLOCK - blocks_left) * BLOCK;
+#ifdef RIVERBANK
+        uint16_t x = landscape_x(stops_along_lane[destination].camera) + slot;
+#else
         uint16_t x = stops_along_lane[destination].camera / 2 + slot;
+#endif
         copy_columns(source_column(x), active_bank == FIRST_BANK ? SPARE_BANK : FIRST_BANK,
                      slot, BLOCK * SCENE_HEIGHT);
         --blocks_left;

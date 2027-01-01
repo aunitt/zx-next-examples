@@ -1,7 +1,8 @@
 include ../../shared/wood/wood.mk
 PLANTS = ../../shared/undergrowth
 LANE_FLAGS += -DUNDERGROWTH -I$(PLANTS)
-EXTRA_ASM += $(PLANTS)/plants.asm
+PLANT_BANK ?= $(PLANTS)/plants.asm
+EXTRA_ASM += $(PLANT_BANK)
 
 all: plants
 .PHONY: plants

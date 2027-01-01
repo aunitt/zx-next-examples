@@ -45,6 +45,10 @@ static void seek_copper(uint16_t address)
     ZXN_NEXTREGA(REG_COPPER_CONTROL_L, (uint8_t)address);
 }
 
+#ifdef RIVERBANK
+#include "ripple.h"
+#endif
+
 /* During setup, merge the DAC writes with the original sunset.
    CU_WAIT stores the low eight line bits in the second byte and the
    ninth in bit 0 of the first byte. Bit 7 distinguishes WAIT from MOVE. */
@@ -73,12 +77,18 @@ static void emit(uint16_t instruction)
                The last WAIT in the program is a stop, not a scanline. */
             uint16_t limit = instruction == CU_STOP ? pairs : ((line + 1) * 2 + 2) / 3;
             while (added < limit) {
+#ifdef RIVERBANK
+                water_before(added + added / 2);
+#endif
                 write_copper(CU_WAIT(added + added / 2, (added & 1) ? 36 : SAMPLE_X));
                 sound_slot[added++] = copper_bytes + 3;
                 write_copper(CU_MOVE(LEFT_DAC, SILENT));
                 write_copper(CU_MOVE(RIGHT_DAC, SILENT));
                 copper_bytes += 6;
             }
+#ifdef RIVERBANK
+            water_before(line + 1);
+#endif
 #else
             while (added <= line) {
                 /* Sound at X=8 precedes any colour changes at X=40.

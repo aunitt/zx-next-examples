@@ -13,7 +13,11 @@
 #define LANE_WINDOW MMU2_BASE
 #endif
 #include "tile_scroll.h"
+#ifdef RIVERBANK
+enum { EMPTY = 0, FOREST_ROW = 19, PATH_ROW = GROUND / CELL };
+#else
 #include "tiles.h"
+#endif
 #include "hardware.h"
 #include "../sign.h"
 #include "../readout.h"
