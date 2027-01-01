@@ -5,7 +5,7 @@
 #endif
 #include "art.h"
 
-/* The apple and puff are the last four patterns we load. Packing
+/* The apple and puff are the last four pickup patterns. Packing
    the fox moves all the 8-bit artwork down together. */
 enum {
 #ifdef MULTI_APPLE

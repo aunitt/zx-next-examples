@@ -6,6 +6,10 @@ Jump jump;
 #include "../pickup/pickup.h"
 #include "../walk/motion.h"
 Motion motion;
+#ifdef FALLEN_LOG
+#include "log.h"
+#include "log_sprite.h"
+#endif
 #include "leap.h"
 
 Meadow meadow;
@@ -69,6 +73,9 @@ int main(void)
     prepare_sky();
     setup_trail();
     load_meadow();
+#ifdef FALLEN_LOG
+    load_log();
+#endif
 #ifdef WOODLAND
     prepare_wood();
 #endif
@@ -102,6 +109,9 @@ int main(void)
         draw_actors(&world, held);
         check_paws(pose, screen_x(world.fox, world.camera));
         show_jump(&world);
+#ifdef FALLEN_LOG
+        show_log(world.camera);
+#endif
 
         /* Give the first 80 scanlines of bird audio priority over
            updating the apples and score further down the picture. */

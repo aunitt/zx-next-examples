@@ -1,0 +1,56 @@
+# Finish the lower edge before the Copper split, even during birdsong.
+on execute @finish_bird_frame when FRAME >= 170 do
+    assert mmu[2] == 10 and mmu[3] == 11 "Tile pages restored"
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 80 "Before line 80"
+end
+# Prepare the upper edge after the split and before the frame interrupt.
+on execute @next_frame when FRAME >= 170 do
+    assert mmu[1] == 255 and mmu[2] == 10 and mmu[3] == 11 "Canopy pages restored"
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 224 "Ready for the next frame"
+end
+
+# Take off too early with a running start. Keep pressing right throughout.
+on frame 180 do press "4" for 5 end
+on frame 205 do screenshot "build/approach.png" end
+on frame 210 do press "p" end
+on frame 266 do press "space" for 5 end
+on frame 292 do press "d" for 4 end
+on frame 301 do
+    assert mem16[@world] == 2454 and mem16[@jump] == 40 "Sliding off at ten pixels"
+    screenshot "build/short.png"
+end
+on frame 315 do
+    assert mem16[@world] == 2449 and mem16[@jump] == 0 "Back at the left face"
+    assert mem[@motion] == 0 and mem[@motion+1] == 0 "No stored movement"
+    assert mem[@pose] == 8 and mem[@paw_request] == 0 "Standing quietly"
+    screenshot "build/stopped.png"
+end
+
+# Jump from rest without releasing right. Turn back and try from the other side.
+on frame 320 do press "space" for 5 end
+on frame 326 do screenshot "build/rise.png" end
+on frame 339 do screenshot "build/above.png" end
+on frame 363 do
+    assert mem16[@world] > 2479 and mem16[@jump] == 0 "Over to the right"
+    screenshot "build/landed.png"
+end
+on frame 390 do release "p" press "o" end
+on frame 470 do
+    assert mem16[@world] == 2479 and mem[@motion] == 0 "Stopped at the right face"
+    assert mem[@pose] == 8 and mem[@paw_request] == 0 "No walking in place"
+    screenshot "build/reverse.png"
+end
+on frame 480 do press "space" for 5 end
+on frame 535 do
+    assert mem16[@world] < 2449 and mem16[@jump] == 0 "Over to the left"
+    screenshot "build/back.png"
+end
+
+# Leave the log behind and use the same jump to collect the tree apple.
+on frame 665 do release "o" end
+on frame 675 do press "space" for 5 end
+on frame 690 do
+    assert mem[@meadow] == 1 and mem[@meadow+7] > 0 "Puff from the third apple"
+    screenshot "build/puff.png"
+end
+on frame 700 do exit 0 end

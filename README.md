@@ -190,13 +190,17 @@ Press **4**, walk left under the red apple and jump with **Space** or **fire**. 
 
 ## [36 · A taller apple tree](examples/36-canopy/)
 
-Press **4** to see a single crown above the forked trunk. Hold **O** to walk back towards the meadow. [See how the sky gives way to scrolling leaves](examples/36-canopy/canopy.h).
+Press **4** to see a single crown above the forked trunk. Hold **O** to walk back towards the meadow. [See how the sky gives way to scrolling leaves](shared/canopy/canopy.h).
+
+## [37 · A fallen log](examples/37-log/)
+
+Press **4**, then hold **P** until Pip stops at the log. Keep holding right and tap **Space**. [See how Pip clears the wood from a standing start](examples/37-log/log.h).
 
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
 2. While signed in to GitHub, download **zx-next-examples** and unzip it. The archive contains all the numbered programs in one folder.
-3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–30 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`. Add `--full-border` for Examples 22–36 to see the surround.
+3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–30 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`. Add `--full-border` for Examples 22–37 to see the surround.
 
 | Example directory | Program |
 | --- | --- |
@@ -236,10 +240,11 @@ Press **4** to see a single crown above the forked trunk. Hold **O** to walk bac
 | `34-undergrowth` | `34-plants.nex` |
 | `35-apple-tree` | `35-tree.nex` |
 | `36-canopy` | `36-canopy.nex` |
+| `37-log` | `37-log.nex` |
 
 ## Build and run
 
-Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09, 11, 25 and 27, the unit tests in 14–16 and 31–32, the artwork packer and tests in 19–30, and the artwork and tests in 33–36 also need a native C99 compiler (`cc` or set `HOSTCC`).
+Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09, 11, 25 and 27, the unit tests in 14–16 and 31–32, the artwork packer and tests in 19–30, and the artwork and tests in 33–37 also need a native C99 compiler (`cc` or set `HOSTCC`).
 
 Keep [shared/](shared/) alongside `examples/` when building from source. The [shared compiler settings](shared/compiler.mk) make ZSDCC warnings fail the build locally and in CI.
 
@@ -292,6 +297,7 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=34-undergrowth` | Compare the woodland borders with G |
 | `make run EXAMPLE=35-apple-tree` | Jump to pick the apple from a low branch |
 | `make run EXAMPLE=36-canopy` | Switch from fixed sky to scrolling treetops |
+| `make run EXAMPLE=37-log` | Jump over a fallen log |
 | `make test` | Rebuild all examples, check motion, input, AY writes, stereo audio, DAC transfers and interrupt timing, and compare rendered frames |
 | `make clean` | Remove local build output |
 
@@ -306,7 +312,7 @@ docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
   -v "$PWD:/src" ghcr.io/aunitt/zx-next-ci:0.1.3 make test collect
 ```
 
-GitHub Actions runs ten groups in parallel using the same image. To repeat one group locally, use the matching command.
+GitHub Actions runs eleven groups in parallel using the same image. To repeat one group locally, use the matching command.
 
 | Examples | Command |
 | --- | --- |
@@ -319,7 +325,8 @@ GitHub Actions runs ten groups in parallel using the same image. To repeat one g
 | 32 | `make test TEST_GROUP=lane` |
 | 33 | `make test TEST_GROUP=woodland` |
 | 34 | `make test TEST_GROUP=undergrowth` |
-| 35 onwards | `make test TEST_GROUP=trees` |
+| 35–36 | `make test TEST_GROUP=trees` |
+| 37 onwards | `make test TEST_GROUP=obstacles` |
 
 Plain `make test` still runs everything. Append new examples to the [root list](Makefile) and the last group picks them up automatically.
 

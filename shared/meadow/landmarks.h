@@ -21,8 +21,13 @@ static const Landmark lane[] = {
     /* Break the last grove into smaller groups, then single pines. */
     {152, GROVE, 6}, {162, GROVE, 2}, {170, GROVE, 2},
     {166, FENCE, 15}, {181, LAMP, 1}, {226, FENCE, 11}, {237, LAMP, 1},
-    {277, LAMP, 1}, {302, LAMP, 1}, {303, FENCE, 17}, {320, LAMP, 1},
-    {349, FENCE, 7},
+    {277, LAMP, 1}, {302, LAMP, 1},
+#ifdef FALLEN_LOG
+    {312, FENCE, 8},  /* Leave clear ground behind the twig at column 308. */
+#else
+    {303, FENCE, 17},
+#endif
+    {320, LAMP, 1}, {349, FENCE, 7},
 #else
     {152, GROVE, 14}, {166, FENCE, 15}, {181, LAMP, 1},
     /* The pines get closer together */
