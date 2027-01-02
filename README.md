@@ -216,11 +216,15 @@ Tap **5** and hold **P** to follow Pip out of the wood. The [sun and its reflect
 
 Tap **5** and walk right with **P**. Watch the ripples reach both banks of [a river twice as wide](examples/42-wide-river/tests/bank.png) as in Example 41.
 
+## [43 · Mr Badger and his punt](examples/43-badger/)
+
+Tap **5** and hold **P** to meet [Mr Badger](examples/43-badger/tests/bank.png). Watch his eye as the boat bobs. Nine linked sprites move together and just one changes when he blinks.
+
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
 2. While signed in to GitHub, download **zx-next-examples** and unzip it. The archive contains all the numbered programs in one folder.
-3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–30 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`. Add `--full-border` for Examples 22–42 to see the surround.
+3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–30 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`. Add `--full-border` for Examples 22–43 to see the surround.
 
 | Example directory | Program |
 | --- | --- |
@@ -266,10 +270,11 @@ Tap **5** and walk right with **P**. Watch the ripples reach both banks of [a ri
 | `40-river` | `40-river.nex` |
 | `41-riverbank` | `41-bank.nex` |
 | `42-wide-river` | `42-wide.nex` |
+| `43-badger` | `43-badger.nex` |
 
 ## Build and run
 
-Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09, 11, 25, 27 and 39, the unit tests in 14–16 and 31–32, the artwork packer and tests in 19–30, and the artwork and tests in 33–42 also need a native C99 compiler (`cc` or set `HOSTCC`).
+Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09, 11, 25, 27 and 39, the unit tests in 14–16 and 31–32, the artwork packer and tests in 19–30, and the artwork and tests in 33–43 also need a native C99 compiler (`cc` or set `HOSTCC`).
 
 Keep [shared/](shared/) alongside `examples/` when building from source. The [shared compiler settings](shared/compiler.mk) make ZSDCC warnings fail the build locally and in CI.
 
@@ -328,6 +333,7 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=40-river` | Ripple the sunset with the Copper |
 | `make run EXAMPLE=41-riverbank` | Follow Pip to the water’s edge |
 | `make run EXAMPLE=42-wide-river` | Widen the crossing and ripple the whole river |
+| `make run EXAMPLE=43-badger` | Meet Mr Badger in his bobbing punt |
 | `make test` | Rebuild all examples, check motion, input, AY writes, stereo audio, DAC transfers and interrupt timing, and compare rendered frames |
 | `make clean` | Remove local build output |
 

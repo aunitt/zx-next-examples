@@ -387,6 +387,14 @@ const examples = [
   ['40 · Sunset on the river', '40-river', river],
   ['41 · Down to the riverbank', '41-riverbank', riverbank],
   ['42 · A wider river', '42-wide-river', riverbank],
+  ['43 · Mr Badger and his punt', '43-badger', [
+    ['approach', 'The stern comes into view'],
+    ['bank', 'Mr Badger at the landing'],
+    ['blink', 'A blink under the flat cap'],
+    ['leap', 'Pip jumps as the punt bobs'],
+    ['return', 'Leaving the ferry behind'],
+    ['home', 'Back home with shortcut 1'],
+  ]],
 ]
 
 function screen(directory, [file, label]) {
