@@ -220,11 +220,15 @@ Tap **5** and walk right with **P**. Watch the ripples reach both banks of [a ri
 
 Tap **5** and hold **P** to meet [Mr Badger](examples/43-badger/tests/bank.png). Watch his eye as the boat bobs. Nine linked sprites move together and just one changes when he blinks.
 
+## [44 · The apple fare](examples/44-fare/)
+
+Tap **5** and hold **P** to see what [Mr Badger asks for](examples/44-fare/tests/price.png). See how his answer changes when you come back with all four apples.
+
 ## Try it without a compiler
 
 1. Open the [builds on main](https://github.com/aunitt/zx-next-examples/actions/workflows/ci.yml?query=branch%3Amain) and choose a successful run.
 2. While signed in to GitHub, download **zx-next-examples** and unzip it. The archive contains all the numbered programs in one folder.
-3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–30 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`. Add `--full-border` for Examples 22–43 to see the surround.
+3. Open any `.nex` file in JNEXT or copy the programs to your Next’s SD card and launch one from the Browser. From a terminal, try `jnext --no-sdcard --load 03-player.nex`. For 19–30 enable the blitter with `--experimental-core-30303`, as in `jnext --no-sdcard --experimental-core-30303 --load 20-flight.nex`. Add `--full-border` for Examples 22–44 to see the surround.
 
 | Example directory | Program |
 | --- | --- |
@@ -271,10 +275,11 @@ Tap **5** and hold **P** to meet [Mr Badger](examples/43-badger/tests/bank.png).
 | `41-riverbank` | `41-bank.nex` |
 | `42-wide-river` | `42-wide.nex` |
 | `43-badger` | `43-badger.nex` |
+| `44-fare` | `44-fare.nex` |
 
 ## Build and run
 
-Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09, 11, 25, 27 and 39, the unit tests in 14–16 and 31–32, the artwork packer and tests in 19–30, and the artwork and tests in 33–43 also need a native C99 compiler (`cc` or set `HOSTCC`).
+Use GNU Make and [z88dk with zsdcc](https://github.com/z88dk/z88dk/wiki/installation). Put z88dk’s `bin` and GNU `m4` on your PATH and set `ZCCCFG` to its `lib/config`. For the emulator tests, install [JNEXT 1.5.46](https://github.com/jorgegv/jnext/releases/tag/v1.5.46) and [ImageMagick](https://imagemagick.org/) with the `compare` command. The audio checks in 09, 11, 25, 27 and 39, the unit tests in 14–16 and 31–32, the artwork packer and tests in 19–30, and the artwork and tests in 33–44 also need a native C99 compiler (`cc` or set `HOSTCC`).
 
 Keep [shared/](shared/) alongside `examples/` when building from source. The [shared compiler settings](shared/compiler.mk) make ZSDCC warnings fail the build locally and in CI.
 
@@ -334,6 +339,7 @@ From the repository root, use the commands below. Inside any example directory, 
 | `make run EXAMPLE=41-riverbank` | Follow Pip to the water’s edge |
 | `make run EXAMPLE=42-wide-river` | Widen the crossing and ripple the whole river |
 | `make run EXAMPLE=43-badger` | Meet Mr Badger in his bobbing punt |
+| `make run EXAMPLE=44-fare` | Ask Mr Badger about the fare |
 | `make test` | Rebuild all examples, check motion, input, AY writes, stereo audio, DAC transfers and interrupt timing, and compare rendered frames |
 | `make clean` | Remove local build output |
 
@@ -348,7 +354,7 @@ docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
   -v "$PWD:/src" ghcr.io/aunitt/zx-next-ci:0.1.3 make test collect
 ```
 
-GitHub Actions runs twelve groups in parallel using the same image. To repeat one group locally, use the matching command.
+GitHub Actions runs thirteen groups in parallel using the same image. To repeat one group locally, use the matching command.
 
 | Examples | Command |
 | --- | --- |
@@ -363,7 +369,8 @@ GitHub Actions runs twelve groups in parallel using the same image. To repeat on
 | 34 | `make test TEST_GROUP=undergrowth` |
 | 35–36 | `make test TEST_GROUP=trees` |
 | 37–40 | `make test TEST_GROUP=obstacles` |
-| 41 onwards | `make test TEST_GROUP=river` |
+| 41–43 | `make test TEST_GROUP=river` |
+| 44 onwards | `make test TEST_GROUP=ferry` |
 
 Plain `make test` still runs everything. Append new examples to the [root list](Makefile) and the last group picks them up automatically.
 

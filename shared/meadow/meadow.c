@@ -19,6 +19,9 @@ Motion motion;
 #endif
 
 Meadow meadow;
+#ifdef FARE
+#include "speech.h"
+#endif
 #ifdef WOODLAND
 #include "wood.h"
 #endif
@@ -112,6 +115,9 @@ int main(void)
     load_panels();
 #ifdef FERRY
     load_ferry();
+#ifdef FARE
+    load_speech();
+#endif
 #endif
 #endif
     setup_copper();
@@ -208,6 +214,10 @@ int main(void)
 #endif
         next_frame();
         if (trip == ARRIVING) arrive();
+#ifdef FARE
+        /* Line 224 leaves the palette ports free until the sky starts. */
+        show_speech();
+#endif
 #ifdef RIVERBANK
         /* The last row of water is now safely behind the beam. */
         finish_scroll();
