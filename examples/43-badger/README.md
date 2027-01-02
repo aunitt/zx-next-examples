@@ -11,12 +11,12 @@ Try **Space** at the water’s edge. Pip still lands on dry ground. Walk away wi
 A full rectangle would take fifteen 16 × 16 sprites. The space above the bow is empty, so we only draw the four squares around Mr Badger and five along the hull. The numbers below are positions in the group.
 
 ```text
-  0 1         face and cap
-  2 3         waistcoat and pole
+  1 0         pole, face and cap
+  2 3         paws and waistcoat
  4 5 6 7 8    boots, hull and glints
 ```
 
-[The ferry code](ferry.h) puts the anchor at the top left of Mr Badger’s head. The stern starts five pixels further left, so sprite 4 has a horizontal offset of −5. We set these offsets once. Each frame we only move the anchor. The [Next’s unified sprites](https://wiki.specnext.dev/Sprites) keep the other eight parts in place as the camera scrolls and the boat bobs.
+[The ferry code](ferry.h) uses the square containing Mr Badger’s eye as the anchor. His nose and the pole sit one square to the left, at an offset of −16 pixels. The stern extends another five pixels left, so sprite 4 has an offset of −21. We set these offsets once. Each frame we only move the anchor. The [Next’s unified sprites](https://wiki.specnext.dev/Sprites) keep the other eight parts in place as the camera scrolls and the boat bobs.
 
 The stern enters first. We check its position before reducing the anchor’s screen coordinate to nine bits. Otherwise the boat could reappear every 512 pixels along the lane.
 

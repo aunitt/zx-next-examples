@@ -25,16 +25,19 @@ static void row(const char *pixels)
 
 int main(void)
 {
-    for (int y = 0; y < 16; ++y) row(badger[y]);
+    /* Put the top right tile first so the eye is on the anchor. */
+    for (int y = 0; y < 16; ++y) row(&badger[y][16]);
     for (int y = 0; y < 16; ++y) {
-        /* Close the eye without changing the cap or muzzle. */
-        if (y == 12) row("....xhhhakkkkkkk");
-        else if (y == 13) row("...xwhhakkkxxxxk");
-        else row(badger[y]);
+        char closed[16];
+        memcpy(closed, &badger[y][16], sizeof closed);
+        if (y == 12) memcpy(closed, "kkkk", 4);
+        if (y == 13) memcpy(closed, "xxxx", 4);
+        row(closed);
     }
-    for (int tile = 1; tile < 4; ++tile)
-        for (int y = 0; y < 16; ++y)
-            row(&badger[16 * (tile / 2) + y][16 * (tile % 2)]);
+    for (int y = 0; y < 16; ++y) row(badger[y]);
+    for (int tile = 0; tile < 2; ++tile)
+        for (int y = 16; y < 32; ++y)
+            row(&badger[y][16 * tile]);
     for (int tile = 0; tile < 5; ++tile)
         for (int y = 0; y < 16; ++y)
             row(&punt[y][16 * tile]);

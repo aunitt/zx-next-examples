@@ -1,7 +1,7 @@
-/* One unified group, with the upper left of Mr Badger's face as
-   anchor. The bottom row starts five pixels to its left.
+/* One unified group, anchored on the eye. The pole is one tile to
+   the left and the stern starts another five pixels further left.
 
-       0 1        0 can blink
+       1 0        0 can blink
        2 3
       4 5 6 7 8   boots, punt and glints
 */
@@ -11,7 +11,7 @@ enum {
     FERRY_BLOCKS = (FERRY_PARTS + 1) / 2,  /* One extra face, two pictures per block. */
     ANCHOR_SECOND_HALF = 0x40,
     /* At the last camera position the water starts at column 45. */
-    MOORING = LAST_CAMERA + 45, CAP_HEIGHT = 36, CAP_INSET = 5
+    MOORING = LAST_CAMERA + 45, CAP_HEIGHT = 36, EYE_INSET = TILE + 5
 };
 extern const uint8_t ferry_pixels[];
 
@@ -37,12 +37,15 @@ static void load_ferry(void)
     for (uint8_t i = 0; i < sizeof colours; ++i)
         ZXN_WRITE_REG(REG_PALETTE_VALUE_8, colours[i]);
 
-    /* Skip the closed eye. Unlike Pip's animation, the followers use
-       absolute pattern numbers so a blink cannot change the boat. */
+    /* The top row starts with the eye on the right. The coat and
+       hull rows run left to right. Use signed offsets from the eye. */
+    static const int8_t body_x[] = {0, -TILE, -TILE, 0};
     for (uint8_t i = 1; i < FERRY_PARTS; ++i) {
+        /* Skip the closed eye. Fixed picture numbers keep the
+           followers still when the anchor changes expression. */
         uint8_t picture = i + 1;
         IO_SPRITE_SLOT = FERRY_SLOT + i;
-        IO_SPRITE_ATTRIBUTE = i < 4 ? (i & 1) * TILE : (i - 4) * TILE - CAP_INSET;
+        IO_SPRITE_ATTRIBUTE = i < 4 ? body_x[i] : (i - 4) * TILE - EYE_INSET;
         IO_SPRITE_ATTRIBUTE = i < 4 ? (i >> 1) * TILE : 2 * TILE;
         IO_SPRITE_ATTRIBUTE = FERRY_PALETTE << 4;
         IO_SPRITE_ATTRIBUTE = VISIBLE | EXTENDED | (FERRY_BLOCK + (picture >> 1));
@@ -55,7 +58,7 @@ static void show_ferry(void)
     static uint8_t phase;
     static const int8_t bob[] = {0, 1, 1, 0, 0, -1, -1, 0};
     uint16_t left = MOORING - world.camera;
-    uint16_t anchor = left + CAP_INSET;
+    uint16_t anchor = left + EYE_INSET;
     /* Test the hull's left edge before narrowing X to nine bits. The
        anchor can still be just outside the picture as the stern enters.
        Clearing its visibility also hides every relative sprite. */
