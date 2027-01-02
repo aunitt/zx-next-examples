@@ -14,6 +14,9 @@ Motion motion;
 #ifdef POSITIONAL_BIRD
 #include "wren.h"
 #endif
+#ifdef FERRY
+#include "ferry.h"
+#endif
 
 Meadow meadow;
 #ifdef WOODLAND
@@ -107,6 +110,9 @@ int main(void)
 #ifdef RIVERBANK
     select_patterns(0);
     load_panels();
+#ifdef FERRY
+    load_ferry();
+#endif
 #endif
     setup_copper();
     start_background_music();
@@ -166,6 +172,9 @@ int main(void)
             update_edge(map, tiles, world.camera, view.tile_x, camera_step);
             ZXN_WRITE_MMU2(previous);
         }
+#endif
+#ifdef FERRY
+        show_ferry();
 #endif
         wait_for_sky();
         finish_bird_frame();
