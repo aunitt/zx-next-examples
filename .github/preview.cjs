@@ -395,6 +395,16 @@ const examples = [
     ['return', 'Leaving the ferry behind'],
     ['home', 'Back home with shortcut 1'],
   ]],
+  ['44 · The apple fare', '44-fare', [
+    ['approach', 'The ferry comes into view'],
+    ['price', 'Mr Badger names his fare'],
+    ['hint', 'A hint for Pip'],
+    ['away', 'The bubble disappears as Pip leaves'],
+    ['full', 'The last apple in the basket'],
+    ['welcome', 'Four apples and an invitation'],
+    ['jump', 'The bubble makes room for a jump'],
+    ['reset', 'A fresh count after R'],
+  ]],
 ]
 
 function screen(directory, [file, label]) {

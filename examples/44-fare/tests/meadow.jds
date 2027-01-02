@@ -1,0 +1,99 @@
+on frame 1 do
+    assert @__BSS_END_tail + 1536 <= @__register_sp "Stack reserve"
+    assert @__BANK_17_size == 192 * 32 + 60 + 36 + (10 + 1 + 16) * 128 "Ferry, mouth and bubble"
+    assert @__BANK_17_size <= 16384 "Shared bank"
+end
+# The first 54 pairs are ready before the raster wraps. Finish the
+# rest before the Copper reaches pair 54 on line 81.
+on execute @show_wren when FRAME >= 170 do
+    assert nextreg[0x43] == 0x70 "Tile palette restored for the Copper"
+    assert nextreg[0x1e] == 1 or nextreg[0x1f] >= 224 "First batch before line zero"
+end
+var filling = 0
+on execute @finish_bird_frame when FRAME >= 170 do
+    set filling = 1
+    assert mmu[1] == 255 and mmu[2] == 10 and mmu[3] == 11 "Map restored"
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 80 "Before line 80"
+end
+on execute @update_water when filling == 1 do
+    set filling = 2
+    assert mmu[1] == 255 and mmu[2] == 10 "Sample and gain pages restored"
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 81 "Second batch before line 81"
+end
+on execute @wait_for_foothills when filling == 2 do
+    set filling = 0
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 87 "Water before line 87"
+end
+on execute @next_frame when FRAME >= 170 do
+    assert mem16[@copper_bytes] <= 2048 "Copper list fits"
+    assert mem16[@copper_bytes] == 788 + 6 * mem16[@pairs] "Picture and stereo pairs"
+    assert nextreg[0x1e] == 0 and nextreg[0x1f] < 224 "Ready for the next frame"
+end
+
+# Take the quick route to the bank. Run a stereo call across each
+# message change, including the move from the price to the hint.
+on frame 180 do press "5" for 4 end
+on frame 200 do press "p" end
+on frame 470 do screenshot "build/approach.png" end
+on frame 570 do press "d" for 4 end
+on frame 625 do
+    assert mem16[@world] == 3232 and mem16[@world + 2] == 3200 "At the landing"
+    assert mem[@meadow] == 1 and mem[@conversation] == 1 "One apple and the price"
+    screenshot "build/price.png"
+end
+on frame 715 do press "d" for 4 end
+on frame 780 do
+    assert mem[@conversation] == 2 and mem[@meadow] == 1 "Hint keeps the apple"
+    screenshot "build/hint.png"
+end
+on frame 800 do release "p" press "o" end
+on frame 840 do
+    release "o"
+    assert mem[@conversation] == 0 "Free to walk back"
+    screenshot "build/away.png"
+end
+
+# Collect the other three with ordinary inputs. The third needs a jump.
+on frame 850 do press "1" for 4 end
+on frame 870 do press "p" end
+on frame 975 do release "p" end
+on frame 990 do press "2" for 4 end
+on frame 1010 do press "p" end
+on frame 1130 do release "p" end
+on frame 1140 do press "4" for 4 end
+on frame 1160 do press "o" end
+on frame 1218 do press "space" for 4 end
+on frame 1234 do release "o" end
+on frame 1240 do
+    assert mem[@meadow] == 4 and mem16[@jump] > 0 "Jumped for the fourth pickup"
+    screenshot "build/full.png"
+end
+
+# Return past the empty spot. The example stops before payment.
+on frame 1270 do press "5" for 4 end
+on frame 1290 do press "p" end
+on frame 1690 do release "p" end
+on frame 1720 do
+    assert mem[@conversation] == 1 and mem[@meadow] == 4 "Same price with a full basket"
+end
+on frame 1850 do
+    assert mem[@conversation] == 4 and mem[@meadow] == 4 "Invitation keeps all four"
+    screenshot "build/welcome.png"
+end
+
+# Jump without leaving the bank. The reply should resume, then
+# pressing R should cancel it even if Pip never walks away.
+on frame 1860 do press "space" for 4 end
+on frame 1876 do screenshot "build/jump.png" end
+on frame 1910 do
+    assert mem16[@jump] == 0 and mem[@conversation] == 4 "Landed during the invitation"
+end
+on frame 1920 do press "r" for 4 end
+on frame 1940 do
+    assert mem[@conversation] == 1 and mem[@meadow] == 0 "Price after reset"
+end
+on frame 2090 do
+    assert mem[@conversation] == 2 and mem[@meadow] == 0 "Empty basket needs another look"
+    screenshot "build/reset.png"
+end
+on frame 2100 do exit 0 end
